@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "leafbyte_artefacts",
+  "version": "${version}",
+  "name": "Leafbyte Interactive Artefacts",
+  "description": "Unique legendary artefacts and abilities for Leafbyte Interactive Minecraft servers.",
+  "authors": ["Leafbyte Interactive"],
+  "contact": {
+    "sources": "https://github.com/Leafbyte-Interactive/Leafbyte_Artefacts_Mod"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["site.leafbyteinteractive.artefacts.LeafbyteArtefacts"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
