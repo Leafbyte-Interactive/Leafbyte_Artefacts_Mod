@@ -1,4 +1,4 @@
 {
   "parent": "leafbyte_artefacts:block/fusion_altar",
-  "textures": { "accent": "minecraft:block/respawn_anchor" }
+  "textures": { "accent": "leafbyte_artefacts:block/altar_core" }
 }
