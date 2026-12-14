@@ -34,8 +34,9 @@ public final class StaffItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (isStaffOnCooldown(player, player.getItemInHand(player.getUsedItemHand()))) return InteractionResult.CONSUME;
+        if (isStaffOnCooldown(player, stack)) return InteractionResult.CONSUME;
 
         if (player.isCrouching()) {
             Vec3 direction = player.getLookAngle().normalize();
@@ -53,7 +54,7 @@ public final class StaffItem extends Item {
             LargeFireball fireball = new LargeFireball(level, player, direction, 3);
             fireball.setPos(player.getX(), player.getEyeY(), player.getZ());
             level.addFreshEntity(fireball);
-            startStaffCooldown(player, player.getItemInHand(player.getUsedItemHand()), 20);
+            startStaffCooldown(player, stack, 20);
             level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
@@ -65,7 +66,7 @@ public final class StaffItem extends Item {
         if (!(attacker instanceof Player player) || target.level().isClientSide()) return;
 
         if (player.isCrouching()) {
-            if (isStaffOnCooldown(player)) return;
+            if (isStaffOnCooldown(player, stack)) return;
             target.hurt(player.damageSources().playerAttack(player), 6.0F);
             player.heal(4.0F);
             target.level().addParticle(ParticleTypes.SOUL,
@@ -73,12 +74,14 @@ public final class StaffItem extends Item {
                     0.0, 0.08, 0.0);
             target.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
                     SoundSource.PLAYERS, 0.35F, 1.6F);
-            startStaffCooldown(player, 60);
+            startStaffCooldown(player, stack, 60);
         } else if (!isStaffOnCooldown(player, stack)) {
             @SuppressWarnings("unchecked")
-            EntityType<? extends LightningBolt> lightningType = (EntityType<? extends LightningBolt>) BuiltInRegistries.ENTITY_TYPE.getValue(
-                    Identifier.fromNamespaceAndPath("minecraft", "lightning_bolt"));
+            EntityType<? extends LightningBolt> lightningType =
+                    (EntityType<? extends LightningBolt>) BuiltInRegistries.ENTITY_TYPE.getValue(
+                            Identifier.fromNamespaceAndPath("minecraft", "lightning_bolt"));
             if (lightningType == null) return;
+
             LightningBolt lightning = new LightningBolt(lightningType, target.level());
             lightning.setPos(target.getX(), target.getY(), target.getZ());
             if (player instanceof ServerPlayer serverPlayer) {
@@ -88,7 +91,7 @@ public final class StaffItem extends Item {
             target.level().addParticle(ParticleTypes.ELECTRIC_SPARK,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     0.2, 0.2, 0.2);
-            startStaffCooldown(player, 60);
+            startStaffCooldown(player, stack, 60);
         } else {
             Vec3 awayFromPlayer = target.position().subtract(player.position());
             if (awayFromPlayer.lengthSqr() < 1.0E-6) {
