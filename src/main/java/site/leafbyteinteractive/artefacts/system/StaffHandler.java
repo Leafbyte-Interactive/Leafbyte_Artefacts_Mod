@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
@@ -70,6 +71,20 @@ public final class StaffHandler {
                     level.sendParticles(ParticleTypes.SMOKE,
                             fireball.getX(), fireball.getY(), fireball.getZ(),
                             1, 0.035, 0.035, 0.035, 0.005);
+                }
+            }
+
+            // Staff-launched TNT carries a visible soul-fire trail while travelling.
+            if (player.tickCount % 2 == 0) {
+                for (PrimedTnt tnt : level.getEntitiesOfClass(
+                        PrimedTnt.class, player.getBoundingBox().inflate(64.0),
+                        projectile -> projectile.getOwner() == player)) {
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(),
+                            4, 0.07, 0.07, 0.07, 0.012);
+                    level.sendParticles(ParticleTypes.SOUL,
+                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(),
+                            1, 0.04, 0.04, 0.04, 0.008);
                 }
             }
 
