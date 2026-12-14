@@ -91,8 +91,6 @@ public final class FusionAltarBlock extends Block {
                 90, 0.55, 0.55, 0.55, 0.12);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, centre.x, centre.y, centre.z,
                 70, 0.45, 0.5, 0.45, 0.08);
-        level.sendParticles(ParticleTypes.FLASH, centre.x, centre.y, centre.z, 1,
-                0, 0, 0, 0);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE,
                 SoundSource.BLOCKS, 2.0F, 0.65F);
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
