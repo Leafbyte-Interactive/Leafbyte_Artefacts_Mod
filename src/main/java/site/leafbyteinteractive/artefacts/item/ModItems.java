@@ -2,16 +2,25 @@ package site.leafbyteinteractive.artefacts.item;
 
 import java.util.function.Function;
 
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import site.leafbyteinteractive.artefacts.block.ModBlocks;
 
 public final class ModItems {
+    private static final ResourceKey<CreativeModeTab> ARTEFACTS_TAB_KEY =
+            ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(),
+                    Identifier.fromNamespaceAndPath("leafbyte_artefacts", "artefacts"));
+
     public static final Item CROWN = register("crown", CrownItem::new,
             new Item.Properties()
                     .setId(key("crown"))
@@ -26,6 +35,19 @@ public final class ModItems {
                     .stacksTo(1)
                     .rarity(Rarity.EPIC)
                     .fireResistant());
+
+    public static final CreativeModeTab ARTEFACTS_TAB = Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB,
+            ARTEFACTS_TAB_KEY,
+            FabricCreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.leafbyte_artefacts.artefacts"))
+                    .icon(() -> new ItemStack(STAFF))
+                    .displayItems((parameters, output) -> {
+                        output.accept(CROWN);
+                        output.accept(STAFF);
+                        output.accept(ModBlocks.PEDESTAL_ITEM);
+                    })
+                    .build());
 
     private ModItems() {}
 
