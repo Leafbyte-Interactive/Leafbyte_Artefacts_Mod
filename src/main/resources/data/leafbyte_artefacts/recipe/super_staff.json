@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "leafbyte_artefacts:crown" },
-    { "item": "leafbyte_artefacts:staff" }
+    "leafbyte_artefacts:crown",
+    "leafbyte_artefacts:staff"
   ],
   "result": {
     "id": "leafbyte_artefacts:super_staff",
