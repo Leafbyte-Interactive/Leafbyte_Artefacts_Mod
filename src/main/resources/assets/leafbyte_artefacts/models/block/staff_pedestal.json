@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "stone": "leafbyte_artefacts:block/altar_stone",
-    "amethyst": "leafbyte_artefacts:item/staff_crystal",
-    "copper": "leafbyte_artefacts:item/staff_wood",
+    "gold": "leafbyte_artefacts:block/altar_gold",
+    "crystal": "leafbyte_artefacts:item/staff_crystal",
     "particle": "leafbyte_artefacts:block/altar_stone"
   },
   "elements": [
@@ -20,54 +20,126 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "up": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         }
       }
     },
     {
       "from": [
-        3,
         2,
-        3
+        2,
+        2
       ],
       "to": [
-        13,
+        14,
         4,
-        13
+        14
       ],
       "faces": {
         "north": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "south": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "east": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "west": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "up": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "down": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         }
       }
     },
@@ -79,26 +151,62 @@
       ],
       "to": [
         10,
-        13,
+        12,
         10
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         },
         "up": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#stone"
         }
       }
@@ -106,64 +214,136 @@
     {
       "from": [
         4,
-        13,
+        12,
         4
       ],
       "to": [
         12,
-        15,
+        14,
         12
       ],
       "faces": {
         "north": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "south": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "east": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "west": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "up": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "down": {
-          "texture": "#copper"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         }
       }
     },
     {
       "from": [
-        7,
-        15,
-        7
+        6,
+        14,
+        6
       ],
       "to": [
-        9,
+        10,
         16,
-        9
+        10
       ],
       "faces": {
         "north": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         },
         "south": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         },
         "east": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         },
         "west": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         },
         "up": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         },
         "down": {
-          "texture": "#amethyst"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#crystal"
         }
       }
     }

@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "obsidian": "leafbyte_artefacts:block/altar_stone",
+    "stone": "leafbyte_artefacts:block/altar_stone",
     "gold": "leafbyte_artefacts:block/altar_gold",
-    "accent": "leafbyte_artefacts:item/crown_gem",
+    "gem": "leafbyte_artefacts:item/crown_gem",
     "particle": "leafbyte_artefacts:block/altar_stone"
   },
   "elements": [
@@ -20,22 +20,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "south": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "east": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "west": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "up": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "down": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         }
       }
     },
@@ -52,21 +88,57 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         }
       }
@@ -84,22 +156,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "south": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "east": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "west": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "up": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         },
         "down": {
-          "texture": "#obsidian"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
         }
       }
     },
@@ -116,21 +224,57 @@
       ],
       "faces": {
         "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         },
         "up": {
-          "texture": "#accent"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
         },
         "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
           "texture": "#gold"
         }
       }
@@ -148,22 +292,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         },
         "south": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         },
         "east": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         },
         "west": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         },
         "up": {
-          "texture": "#accent"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         },
         "down": {
-          "texture": "#gold"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gem"
         }
       }
     }
