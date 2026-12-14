@@ -7,13 +7,14 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EquipmentSlot;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import site.leafbyteinteractive.artefacts.block.ModBlocks;
 import site.leafbyteinteractive.artefacts.item.ModItems;
+import site.leafbyteinteractive.artefacts.network.SuperExplosionPayload;
 import site.leafbyteinteractive.artefacts.network.ToggleShieldPayload;
 import site.leafbyteinteractive.artefacts.system.CrownHandler;
 import site.leafbyteinteractive.artefacts.system.StaffHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class LeafbyteArtefacts implements ModInitializer {
     public static final String MOD_ID = "leafbyte_artefacts";
@@ -29,6 +30,9 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
         PayloadTypeRegistry.serverboundPlay().register(
                 ToggleShieldPayload.TYPE, ToggleShieldPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(
+                SuperExplosionPayload.TYPE, SuperExplosionPayload.CODEC);
+
         ServerPlayNetworking.registerGlobalReceiver(ToggleShieldPayload.TYPE, (payload, context) -> {
             var player = context.player();
             if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN)) {
@@ -38,6 +42,10 @@ public final class LeafbyteArtefacts implements ModInitializer {
             boolean enabled = CrownHandler.toggleLightningShield(player);
             player.sendSystemMessage(Component.literal(
                     "Lightning Shield " + (enabled ? "enabled" : "disabled") + "."));
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(SuperExplosionPayload.TYPE, (payload, context) -> {
+            StaffHandler.superExplosion(context.player());
         });
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
