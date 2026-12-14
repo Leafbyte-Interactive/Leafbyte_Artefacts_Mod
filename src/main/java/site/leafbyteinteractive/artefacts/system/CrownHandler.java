@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -78,9 +79,9 @@ public final class CrownHandler {
                             double angle = Math.PI * 2.0 * i / 12.0 + player.tickCount * 0.035;
                             double x = player.getX() + Math.cos(angle) * 0.82;
                             double z = player.getZ() + Math.sin(angle) * 0.82;
-                            player.level().addParticle(ParticleTypes.ELECTRIC_SPARK,
+                            ((ServerLevel) player.level()).sendParticles(ParticleTypes.ELECTRIC_SPARK,
                                     x, player.getY() + 0.65 + Math.sin(angle * 2.0) * 0.18, z,
-                                    0.0, 0.025, 0.0);
+                                    1, 0.0, 0.025, 0.0, 0.0);
                         }
                     }
                     if (LIGHTNING_TYPE != null && player.tickCount % 40 == 0) {
