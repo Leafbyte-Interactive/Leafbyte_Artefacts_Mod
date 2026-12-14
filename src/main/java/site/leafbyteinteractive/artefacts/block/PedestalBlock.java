@@ -60,7 +60,9 @@ public final class PedestalBlock extends Block {
         if (!player.getAbilities().instabuild) heldStack.shrink(1);
         level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT,
                 SoundSource.BLOCKS, 0.8F, 1.25F);
-        return InteractionResult.SUCCESS;
+        level.sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
+                pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -78,8 +80,10 @@ public final class PedestalBlock extends Block {
         ItemStack stack = display.getItem().copy();
         display.discard();
         if (!player.getInventory().add(stack)) {
-            level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY() + 1.0,
-                    player.getZ(), stack));
+            ItemEntity dropped = new ItemEntity(level, player.getX(), player.getY() + 1.0,
+                    player.getZ(), stack);
+            dropped.setPickUpDelay(0);
+            level.addFreshEntity(dropped);
         }
 
         double x = pos.getX() + 0.5;
@@ -93,7 +97,7 @@ public final class PedestalBlock extends Block {
         }
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
                 SoundSource.BLOCKS, 0.65F, 1.35F);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -105,7 +109,9 @@ public final class PedestalBlock extends Block {
                 display.discard();
                 ItemEntity dropped = new ItemEntity(level,
                         pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
-                dropped.setDeltaMovement(0.0, 0.18, 0.0);
+                dropped.setNoGravity(false);
+                dropped.setPickUpDelay(0);
+                dropped.setDeltaMovement(0.0, 0.08, 0.0);
                 level.addFreshEntity(dropped);
             }
         }
