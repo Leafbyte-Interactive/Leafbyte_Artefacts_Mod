@@ -23,8 +23,9 @@ import site.leafbyteinteractive.artefacts.item.ModItems;
 /** A server-driven fusion sequence visible to everyone nearby. */
 public final class AnvilFusionAnimation {
     private static final List<Fusion> ACTIVE = new ArrayList<>();
-    private static final int ORBIT_DURATION = 84;
-    private static final int DURATION = 126;
+    private static final int ORBIT_DURATION = 100;
+    private static final int REVEAL_DURATION = 42;
+    private static final int DURATION = ORBIT_DURATION + REVEAL_DURATION;
 
     private AnvilFusionAnimation() {}
 
@@ -53,9 +54,14 @@ public final class AnvilFusionAnimation {
     private static ItemEntity display(ServerLevel level, double x, double y, double z, ItemStack stack) {
         ItemEntity entity = new ItemEntity(level, x, y, z, stack.copyWithCount(1));
         entity.setNoGravity(true);
-        entity.setPickUpDelay(32767);
+        entity.setNeverPickUp();
         entity.setDeltaMovement(Vec3.ZERO);
         return entity;
+    }
+
+    /** Cubic smoothstep: zero velocity at both ends of a movement segment. */
+    private static double ease(double t) {
+        return t * t * (3.0 - 2.0 * t);
     }
 
     public static void tick(MinecraftServer server) {
@@ -66,60 +72,78 @@ public final class AnvilFusionAnimation {
             f.age++;
 
             if (f.age <= ORBIT_DURATION) {
-                // Ease in and out so the artefacts accelerate gently, then settle into the core.
                 double raw = f.age / (double) ORBIT_DURATION;
-                double p = raw * raw * (3.0 - 2.0 * raw);
-                double radius = 0.9 * (1.0 - p);
-                double rise = 0.18 + p * 1.65;
-                double angle = raw * Math.PI * 5.0;
-                Vec3 a = new Vec3(f.centre.x + Math.cos(angle) * radius,
-                        f.centre.y + rise + Math.sin(angle * 1.6) * 0.12,
-                        f.centre.z + Math.sin(angle) * radius);
-                Vec3 b = new Vec3(f.centre.x - Math.cos(angle) * radius,
-                        f.centre.y + rise - Math.sin(angle * 1.6) * 0.12,
-                        f.centre.z - Math.sin(angle) * radius);
-                f.crown.setPos(a.x, a.y, a.z);
-                f.staff.setPos(b.x, b.y, b.z);
+                double p = ease(raw);
 
-                for (int i = 0; i < 4; i++) {
-                    double theta = angle * 1.4 + i * Math.PI / 2.0;
-                    double ring = 0.35 + Math.sin(raw * Math.PI) * 0.9;
-                    double px = f.centre.x + Math.cos(theta) * ring;
-                    double pz = f.centre.z + Math.sin(theta) * ring;
-                    f.level.sendParticles(ParticleTypes.END_ROD, px, f.centre.y + rise * 0.7, pz,
-                            3, 0.025, 0.035, 0.025, 0.004);
-                    f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, px, f.centre.y + rise * 0.7, pz,
-                            2, 0.02, 0.03, 0.02, 0.003);
+                // Start exactly where the item entities were spawned. The old animation
+                // started the crown on the opposite side, causing a visible first-tick snap.
+                // Both artefacts now follow the same eased spiral and arrive with zero velocity.
+                double angle = Math.PI + p * Math.PI * 4.0;
+                double radius = 0.9 * (1.0 - p);
+                double height = 1.82 * p + Math.sin(raw * Math.PI) * 0.075;
+                double sway = Math.sin(p * Math.PI * 2.0) * 0.045;
+
+                Vec3 crownPos = new Vec3(
+                        f.centre.x + Math.cos(angle) * radius,
+                        f.centre.y + height + sway,
+                        f.centre.z + Math.sin(angle) * radius);
+                Vec3 staffPos = new Vec3(
+                        f.centre.x - Math.cos(angle) * radius,
+                        f.centre.y + height - sway,
+                        f.centre.z - Math.sin(angle) * radius);
+
+                f.crown.setPos(crownPos.x, crownPos.y, crownPos.z);
+                f.staff.setPos(staffPos.x, staffPos.y, staffPos.z);
+
+                // A restrained particle trail follows the orbit instead of filling the
+                // whole area with fast, noisy enchantment particles every tick.
+                if (f.age % 2 == 0) {
+                    f.level.sendParticles(ParticleTypes.END_ROD,
+                            crownPos.x, crownPos.y, crownPos.z, 1, 0.012, 0.012, 0.012, 0.002);
+                    f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                            staffPos.x, staffPos.y, staffPos.z, 1, 0.012, 0.012, 0.012, 0.002);
                 }
-                f.level.sendParticles(ParticleTypes.ENCHANT, f.centre.x, f.centre.y + rise,
-                        f.centre.z, 10, 0.4, 0.3, 0.4, 0.7);
-                if (f.age == 24 || f.age == 52 || f.age == 76) {
+                if (f.age % 5 == 0) {
+                    f.level.sendParticles(ParticleTypes.ENCHANT,
+                            f.centre.x, f.centre.y + 0.45 + height * 0.55, f.centre.z,
+                            3, 0.16, 0.12, 0.16, 0.025);
+                }
+
+                if (f.age == 28 || f.age == 62 || f.age == 90) {
                     f.level.playSound(null, f.pos, SoundEvents.BEACON_POWER_SELECT,
-                            SoundSource.BLOCKS, 1.2F, f.age == 24 ? 1.0F : (f.age == 52 ? 1.25F : 1.55F));
+                            SoundSource.BLOCKS, 0.9F,
+                            f.age == 28 ? 0.9F : (f.age == 62 ? 1.1F : 1.35F));
                 }
             } else if (f.age == ORBIT_DURATION + 1) {
                 f.crown.discard();
                 f.staff.discard();
+
+                // A short, deliberate fusion pulse separates the convergence from the reveal.
                 f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                        f.centre.x, f.centre.y + 1.5, f.centre.z, 1, 0, 0, 0, 0);
+                        f.centre.x, f.centre.y + 1.82, f.centre.z, 1, 0, 0, 0, 0);
                 f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                        f.centre.x, f.centre.y + 1.2, f.centre.z, 120, 0.55, 0.7, 0.55, 0.13);
+                        f.centre.x, f.centre.y + 1.35, f.centre.z, 72, 0.38, 0.48, 0.38, 0.055);
                 f.level.sendParticles(ParticleTypes.END_ROD,
-                        f.centre.x, f.centre.y + 1.2, f.centre.z, 110, 0.7, 0.85, 0.7, 0.16);
+                        f.centre.x, f.centre.y + 1.35, f.centre.z, 64, 0.42, 0.52, 0.42, 0.075);
                 f.level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                        f.centre.x, f.centre.y + 1.2, f.centre.z, 150, 0.75, 0.75, 0.75, 0.2);
+                        f.centre.x, f.centre.y + 1.35, f.centre.z, 80, 0.45, 0.48, 0.45, 0.08);
+
                 ItemStack result = namedAetherion();
-                f.resultDisplay = display(f.level, f.centre.x, f.centre.y + 1.75, f.centre.z, result);
+                f.resultDisplay = display(f.level, f.centre.x, f.centre.y + 1.82, f.centre.z, result);
                 f.level.addFreshEntity(f.resultDisplay);
-                f.level.playSound(null, f.pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 2.0F, 0.55F);
-                f.level.playSound(null, f.pos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.4F, 1.25F);
-                f.level.playSound(null, f.pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.8F, 0.7F);
+                f.level.playSound(null, f.pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.8F, 0.6F);
+                f.level.playSound(null, f.pos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.2F, 1.3F);
+                f.level.playSound(null, f.pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.6F, 0.8F);
             } else if (f.age < DURATION && f.resultDisplay != null) {
-                double bob = Math.sin((f.age - ORBIT_DURATION - 1) * 0.12) * 0.10;
+                double reveal = (f.age - ORBIT_DURATION - 1) / (double) (REVEAL_DURATION - 1);
+                double bob = Math.sin(reveal * Math.PI * 2.0) * 0.055;
                 f.resultDisplay.setPos(f.centre.x, f.centre.y + 1.82 + bob, f.centre.z);
-                f.level.sendParticles(ParticleTypes.END_ROD,
-                        f.centre.x, f.centre.y + 1.92 + bob, f.centre.z, 4,
-                        0.12, 0.14, 0.12, 0.012);
+
+                if (f.age % 3 == 0) {
+                    f.level.sendParticles(ParticleTypes.END_ROD,
+                            f.centre.x, f.centre.y + 1.96 + bob, f.centre.z, 2,
+                            0.07, 0.10, 0.07, 0.004);
+                }
             } else {
                 f.crown.discard();
                 f.staff.discard();
