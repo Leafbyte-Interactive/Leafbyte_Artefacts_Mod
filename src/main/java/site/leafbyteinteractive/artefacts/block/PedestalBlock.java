@@ -115,7 +115,7 @@ public final class PedestalBlock extends Block {
     }
 
     private void spawnDisplayedItem(Level level, BlockPos pos) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(acceptedItem));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(acceptedItem));
         level.addFreshEntity(createDisplayEntity(level, pos, stack));
         playPlacementEffects((ServerLevel) level, pos);
     }
