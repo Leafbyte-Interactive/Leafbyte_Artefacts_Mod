@@ -38,10 +38,10 @@ public final class StaffHandler {
 
             level.sendParticles(ParticleTypes.PORTAL,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    12, 0.22, 0.28, 0.22, 0.08);
+                    18, 0.22, 0.28, 0.22, 0.08);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    5, 0.12, 0.18, 0.12, 0.04);
+                    8, 0.12, 0.18, 0.12, 0.04);
         }
 
         // A brief expanding-looking ring marks the centre of the gravity burst.
@@ -51,6 +51,9 @@ public final class StaffHandler {
             double z = player.getZ() + Math.sin(angle) * 2.2;
             level.sendParticles(ParticleTypes.PORTAL, x, player.getY() + 0.15, z,
                     2, 0.08, 0.18, 0.08, 0.03);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                    player.getX() + Math.cos(angle) * 1.25, player.getY() + 0.25,
+                    player.getZ() + Math.sin(angle) * 1.25, 1, 0.035, 0.12, 0.035, 0.015);
         }
         level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
                 SoundSource.PLAYERS, 0.7F, 0.6F);
@@ -101,18 +104,25 @@ public final class StaffHandler {
 
             if (player.isCrouching()) {
                 // Draw a flowing soul stream from the target towards the wielder.
-                if (player.tickCount % 3 == 0) {
+                if (player.tickCount % 2 == 0) {
                     Vec3 start = target.position().add(0.0, target.getBbHeight() * 0.65, 0.0);
                     Vec3 end = player.position().add(0.0, player.getBbHeight() * 0.65, 0.0);
-                    for (int i = 0; i <= 8; i++) {
-                        Vec3 point = start.lerp(end, i / 8.0);
+                    for (int i = 0; i <= 12; i++) {
+                        double progress = i / 12.0;
+                        Vec3 point = start.lerp(end, progress);
+                        double wave = player.tickCount * 0.32 + i * 0.8;
+                        Vec3 sway = new Vec3(Math.sin(wave) * 0.12, Math.cos(wave) * 0.07,
+                                Math.cos(wave) * 0.12);
+                        point = point.add(sway);
                         level.sendParticles(ParticleTypes.SOUL,
-                                point.x, point.y, point.z, 1, 0.025, 0.025, 0.025, 0.01);
+                                point.x, point.y, point.z, 2, 0.025, 0.025, 0.025, 0.012);
                         if (i % 2 == 0) {
                             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                                     point.x, point.y, point.z, 1, 0.015, 0.015, 0.015, 0.005);
                         }
                     }
+                    level.sendParticles(ParticleTypes.SOUL,
+                            end.x, end.y, end.z, 3, 0.12, 0.14, 0.12, 0.025);
                 }
 
                 if (player.tickCount % 10 == 0) {
