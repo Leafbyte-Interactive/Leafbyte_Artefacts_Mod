@@ -2,11 +2,16 @@ package site.leafbyteinteractive.artefacts;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.EquipmentSlot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import site.leafbyteinteractive.artefacts.block.ModBlocks;
 import site.leafbyteinteractive.artefacts.item.ModItems;
+import site.leafbyteinteractive.artefacts.network.ToggleShieldPayload;
 import site.leafbyteinteractive.artefacts.system.CrownHandler;
 import site.leafbyteinteractive.artefacts.system.StaffHandler;
 
@@ -21,6 +26,19 @@ public final class LeafbyteArtefacts implements ModInitializer {
     public void onInitialize() {
         ModBlocks.initialize();
         ModItems.initialize();
+
+        PayloadTypeRegistry.serverboundPlay().register(
+                ToggleShieldPayload.TYPE, ToggleShieldPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ToggleShieldPayload.TYPE, (payload, context) -> {
+            var player = context.player();
+            if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN)) {
+                player.displayClientMessage(Component.literal("You must be wearing the Crown."), true);
+                return;
+            }
+            boolean enabled = CrownHandler.toggleLightningShield(player);
+            player.displayClientMessage(Component.literal(
+                    "Lightning Shield " + (enabled ? "enabled" : "disabled") + "."), true);
+        });
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
         LOGGER.info("Leafbyte Interactive Artefacts initialised for Minecraft 26.3.");
