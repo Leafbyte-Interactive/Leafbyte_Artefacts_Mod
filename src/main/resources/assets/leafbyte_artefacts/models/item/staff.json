@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "minecraft:block/block",
   "textures": {
     "wood": "leafbyte_artefacts:item/staff_wood",
     "crystal": "leafbyte_artefacts:item/staff_crystal",
