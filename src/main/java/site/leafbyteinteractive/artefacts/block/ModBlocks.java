@@ -22,9 +22,8 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops());
     public static final Item STAFF_PEDESTAL_ITEM = registerBlockItem("staff_pedestal", STAFF_PEDESTAL);
 
-    public static final Block FUSION_ALTAR = registerBlock("fusion_altar",
-            new FusionAltarBlock(BlockBehaviour.Properties.of().strength(4.0F)
-                    .requiresCorrectToolForDrops()));
+    public static final Block FUSION_ALTAR = registerFusionAltar("fusion_altar",
+            BlockBehaviour.Properties.of().strength(4.0F).requiresCorrectToolForDrops());
     public static final Item FUSION_ALTAR_ITEM = registerBlockItem("fusion_altar", FUSION_ALTAR);
 
     private ModBlocks() {}
@@ -38,8 +37,9 @@ public final class ModBlocks {
                         Identifier.fromNamespaceAndPath("leafbyte_artefacts", itemName), particle));
     }
 
-    private static Block registerBlock(String name, Block block) {
+    private static Block registerFusionAltar(String name, BlockBehaviour.Properties properties) {
         Identifier id = Identifier.fromNamespaceAndPath("leafbyte_artefacts", name);
+        Block block = new FusionAltarBlock(properties.setId(ResourceKey.create(Registries.BLOCK, id)));
         return Registry.register(BuiltInRegistries.BLOCK, id, block);
     }
 
