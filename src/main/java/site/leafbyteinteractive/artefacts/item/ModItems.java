@@ -36,6 +36,13 @@ public final class ModItems {
                     .rarity(Rarity.EPIC)
                     .fireResistant());
 
+    public static final Item SUPER_STAFF = register("super_staff", SuperStaffItem::new,
+            new Item.Properties()
+                    .setId(key("super_staff"))
+                    .stacksTo(1)
+                    .rarity(Rarity.EPIC)
+                    .fireResistant());
+
     public static final CreativeModeTab ARTEFACTS_TAB = Registry.register(
             BuiltInRegistries.CREATIVE_MODE_TAB,
             ARTEFACTS_TAB_KEY,
@@ -45,6 +52,7 @@ public final class ModItems {
                     .displayItems((parameters, output) -> {
                         output.accept(CROWN);
                         output.accept(STAFF);
+                        output.accept(SUPER_STAFF);
                         output.accept(ModBlocks.CROWN_PEDESTAL_ITEM);
                         output.accept(ModBlocks.STAFF_PEDESTAL_ITEM);
                     })
