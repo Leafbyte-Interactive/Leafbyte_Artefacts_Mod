@@ -6,11 +6,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
 
 public final class StaffHandler {
@@ -24,23 +26,53 @@ public final class StaffHandler {
     public static void gravityBurst(Player player) {
         if (player.level().isClientSide()) return;
 
-        for (LivingEntity target : player.level().getEntitiesOfClass(
+        ServerLevel level = (ServerLevel) player.level();
+        for (LivingEntity target : level.getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(8.0),
                 entity -> entity != player && entity.isAlive() && !(entity instanceof Player))) {
             Vec3 towardPlayer = player.position().subtract(target.position());
             double distance = Math.max(1.0, towardPlayer.length());
             Vec3 pull = towardPlayer.normalize().scale(Math.min(1.15, 5.0 / distance));
             target.setDeltaMovement(target.getDeltaMovement().add(pull));
-            target.level().addParticle(ParticleTypes.PORTAL,
+
+            level.sendParticles(ParticleTypes.PORTAL,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    0.0, 0.08, 0.0);
+                    12, 0.22, 0.28, 0.22, 0.08);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                    5, 0.12, 0.18, 0.12, 0.04);
         }
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+
+        // A brief expanding-looking ring marks the centre of the gravity burst.
+        for (int i = 0; i < 32; i++) {
+            double angle = Math.PI * 2.0 * i / 32.0;
+            double x = player.getX() + Math.cos(angle) * 2.2;
+            double z = player.getZ() + Math.sin(angle) * 2.2;
+            level.sendParticles(ParticleTypes.PORTAL, x, player.getY() + 0.15, z,
+                    2, 0.08, 0.18, 0.08, 0.03);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
                 SoundSource.PLAYERS, 0.7F, 0.6F);
     }
 
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+
+            // Staff-launched fireballs leave a visible flame and smoke trail.
+            if (player.tickCount % 2 == 0) {
+                for (LargeFireball fireball : level.getEntitiesOfClass(
+                        LargeFireball.class, player.getBoundingBox().inflate(64.0),
+                        projectile -> projectile.getOwner() == player)) {
+                    level.sendParticles(ParticleTypes.FLAME,
+                            fireball.getX(), fireball.getY(), fireball.getZ(),
+                            3, 0.07, 0.07, 0.07, 0.015);
+                    level.sendParticles(ParticleTypes.SMOKE,
+                            fireball.getX(), fireball.getY(), fireball.getZ(),
+                            1, 0.035, 0.035, 0.035, 0.005);
+                }
+            }
+
             LivingEntity target = SOUL_DRAINS.get(player.getUUID());
             if (target == null) continue;
 
@@ -52,14 +84,31 @@ public final class StaffHandler {
                 continue;
             }
 
-            if (player.isCrouching() && player.tickCount % 10 == 0) {
-                float healthBefore = target.getHealth();
-                target.hurt(player.damageSources().magic(), 1.0F);
-                if (target.getHealth() < healthBefore) {
-                    player.heal(1.0F);
-                    target.level().addParticle(ParticleTypes.SOUL,
-                            target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ(),
-                            0.0, 0.08, 0.0);
+            if (player.isCrouching()) {
+                // Draw a flowing soul stream from the target towards the wielder.
+                if (player.tickCount % 3 == 0) {
+                    Vec3 start = target.position().add(0.0, target.getBbHeight() * 0.65, 0.0);
+                    Vec3 end = player.position().add(0.0, player.getBbHeight() * 0.65, 0.0);
+                    for (int i = 0; i <= 8; i++) {
+                        Vec3 point = start.lerp(end, i / 8.0);
+                        level.sendParticles(ParticleTypes.SOUL,
+                                point.x, point.y, point.z, 1, 0.025, 0.025, 0.025, 0.01);
+                        if (i % 2 == 0) {
+                            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                                    point.x, point.y, point.z, 1, 0.015, 0.015, 0.015, 0.005);
+                        }
+                    }
+                }
+
+                if (player.tickCount % 10 == 0) {
+                    float healthBefore = target.getHealth();
+                    target.hurt(player.damageSources().magic(), 1.0F);
+                    if (target.getHealth() < healthBefore) {
+                        player.heal(1.0F);
+                        level.sendParticles(ParticleTypes.SOUL,
+                                target.getX(), target.getY() + target.getBbHeight() * 0.65,
+                                target.getZ(), 8, 0.18, 0.22, 0.18, 0.04);
+                    }
                 }
             }
         }
