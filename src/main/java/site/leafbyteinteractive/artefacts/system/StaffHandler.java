@@ -14,11 +14,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
-import site.leafbyteinteractive.artefacts.item.ModItems;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import site.leafbyteinteractive.artefacts.item.ModItems;
 
 public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
@@ -27,6 +29,7 @@ public final class StaffHandler {
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
     private static final double SOUL_DRAIN_RANGE = 16.0;
     private static final double SUPER_EXPLOSION_RADIUS = 48.0;
+    private static final float CATACLYSM_BLOCK_RADIUS = 30.0F;
     private static final int SUPER_EXPLOSION_COOLDOWN = 600;
 
     public static void attachSoulDrain(Player player, LivingEntity target) {
@@ -37,7 +40,7 @@ public final class StaffHandler {
         if (player.level().isClientSide()) return;
         if (!player.getMainHandItem().is(ModItems.SUPER_STAFF)
                 && !player.getOffhandItem().is(ModItems.SUPER_STAFF)) {
-            player.sendSystemMessage(Component.literal("You must be holding the Super Staff."));
+            player.sendSystemMessage(Component.literal("You must be holding Aetherion."));
             return;
         }
 
@@ -50,48 +53,57 @@ public final class StaffHandler {
         EXPLOSION_READY_AT.put(player.getUUID(), player.tickCount + SUPER_EXPLOSION_COOLDOWN);
 
         ServerLevel level = (ServerLevel) player.level();
-        Vec3 centre = player.position().add(0.0, 0.15, 0.0);
+        Vec3 centre = player.position().add(0.0, 0.5, 0.0);
 
+        // A real vanilla explosion: it damages entities and destroys terrain, rather than
+        // merely drawing explosion particles. TNT interaction gives it normal block-breaking rules.
+        level.explode(player, centre.x, centre.y, centre.z,
+                CATACLYSM_BLOCK_RADIUS, false, Level.ExplosionInteraction.TNT);
+
+        // The visible shockwave and extra reach extend beyond the terrain blast.
         for (LivingEntity target : level.getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(SUPER_EXPLOSION_RADIUS),
                 entity -> entity != player && entity.isAlive()
                         && entity.distanceToSqr(player) <= SUPER_EXPLOSION_RADIUS * SUPER_EXPLOSION_RADIUS)) {
             double distance = Math.sqrt(target.distanceToSqr(player));
             double strength = 1.0 - distance / SUPER_EXPLOSION_RADIUS;
-            float damage = (float) (8.0 + 52.0 * strength);
-            target.hurt(player.damageSources().magic(), damage);
-
-            Vec3 away = target.position().subtract(player.position());
-            if (away.lengthSqr() > 0.0001) {
-                double push = 1.2 + 3.8 * strength;
-                target.setDeltaMovement(target.getDeltaMovement().add(
-                        away.normalize().scale(push).add(0.0, 0.65 + strength, 0.0)));
+            if (distance > CATACLYSM_BLOCK_RADIUS) {
+                target.hurt(player.damageSources().magic(), (float) (8.0 + 52.0 * strength));
             }
-
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0, 0, 0, 0);
+            if (distance > CATACLYSM_BLOCK_RADIUS && strength > 0.0) {
+                Vec3 away = target.position().subtract(player.position());
+                if (away.lengthSqr() > 0.0001) {
+                    double push = 1.2 + 3.8 * strength;
+                    target.setDeltaMovement(target.getDeltaMovement().add(
+                            away.normalize().scale(push).add(0.0, 0.65 + strength, 0.0)));
+                }
+            }
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    30, 0.45, 0.55, 0.45, 0.12);
+                    18, 0.35, 0.45, 0.35, 0.09);
         }
 
-        for (int ring = 1; ring <= 4; ring++) {
-            double radius = SUPER_EXPLOSION_RADIUS * ring / 4.0;
-            int points = ring * 48;
+        for (int ring = 1; ring <= 6; ring++) {
+            double radius = SUPER_EXPLOSION_RADIUS * ring / 6.0;
+            int points = ring * 56;
             for (int i = 0; i < points; i++) {
                 double angle = Math.PI * 2.0 * i / points;
                 double x = centre.x + Math.cos(angle) * radius;
                 double z = centre.z + Math.sin(angle) * radius;
                 level.sendParticles(ParticleTypes.EXPLOSION,
-                        x, centre.y, z, 2, 0.35, 0.55, 0.35, 0.08);
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                        x, centre.y, z, 3, 0.25, 0.5, 0.25, 0.06);
+                        x, centre.y, z, 1, 0.25, 0.45, 0.25, 0.06);
+                if (i % 2 == 0) {
+                    level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                            x, centre.y, z, 2, 0.18, 0.4, 0.18, 0.055);
+                }
             }
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
                 centre.x, centre.y, centre.z, 1, 0, 0, 0, 0);
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.PLAYERS, 5.0F, 0.55F);
+        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
+                SoundSource.PLAYERS, 2.0F, 0.65F);
     }
 
     public static void superGravityBurst(Player player) {
@@ -197,7 +209,9 @@ public final class StaffHandler {
                 Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
                 if (original != null) player.setPermanentlyInvulnerable(original);
                 Boolean hadFlight = ORIGINAL_SUPER_FLIGHT.remove(player.getUUID());
-                if (hadFlight != null && !hadFlight && !player.isCreative() && !player.isSpectator()) {
+                boolean stillHasCrown = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN);
+                if (hadFlight != null && !hadFlight && !stillHasCrown
+                        && !player.isCreative() && !player.isSpectator()) {
                     player.getAbilities().flying = false;
                     player.getAbilities().mayfly = false;
                     player.onUpdateAbilities();
