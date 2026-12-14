@@ -29,8 +29,8 @@ public final class StaffItem extends Item {
             StaffHandler.gravityBurst(player);
         } else {
             Vec3 look = player.getLookAngle().normalize();
-            Vec3 spawn = player.position().add(look.scale(0.9))
-                    .add(0.0, player.getBbHeight() * 0.62, 0.0);
+            Vec3 spawn = player.position().add(look.scale(1.65))
+                    .add(0.0, player.getBbHeight() * 0.48, 0.0);
             LargeFireball fireball = new LargeFireball(level, player, look.scale(1.6), 3);
             fireball.setPos(spawn.x, spawn.y, spawn.z);
             level.addFreshEntity(fireball);
