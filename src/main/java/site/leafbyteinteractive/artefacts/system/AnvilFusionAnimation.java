@@ -16,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -55,7 +55,7 @@ public final class AnvilFusionAnimation {
     }
 
     private static ItemDisplay display(ServerLevel level, double x, double y, double z, ItemStack stack) {
-        ItemDisplay entity = new ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        ItemDisplay entity = new ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
         entity.setPos(x, y, z);
         entity.setItemStack(stack.copyWithCount(1));
         entity.setNoGravity(true);
