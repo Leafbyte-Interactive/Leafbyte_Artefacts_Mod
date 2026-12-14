@@ -1,6 +1,7 @@
 {
   "item.leafbyte_artefacts.crown": "The Crown",
   "item.leafbyte_artefacts.staff": "The Staff",
-  "block.leafbyte_artefacts.pedestal": "Artefact Pedestal",
-  "itemGroup.leafbyte_artefacts.artefacts": "Artefacts"
+  "itemGroup.leafbyte_artefacts.artefacts": "Artefacts",
+  "block.leafbyte_artefacts.crown_pedestal": "Crown Pedestal",
+  "block.leafbyte_artefacts.staff_pedestal": "Staff Pedestal"
 }
