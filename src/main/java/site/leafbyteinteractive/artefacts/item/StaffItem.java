@@ -4,8 +4,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
@@ -23,12 +26,18 @@ public final class StaffItem extends Item {
         super(properties);
     }
 
+    private static boolean isStaffOnCooldown(Player player) {
+        return player.getCooldowns().isOnCooldown(STAFF_COOLDOWN);
+    }
+
+    private static void startStaffCooldown(Player player, int ticks) {
+        player.getCooldowns().addCooldown(STAFF_COOLDOWN, ticks);
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-
-        if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.CONSUME;
+        if (isStaffOnCooldown(player)) return InteractionResult.CONSUME;
 
         if (player.isCrouching()) {
             Vec3 direction = player.getLookAngle().normalize();
@@ -39,14 +48,14 @@ public final class StaffItem extends Item {
                     player);
             tnt.setFuse(50);
             level.addFreshEntity(tnt);
-            player.getCooldowns().addCooldown(STAFF_COOLDOWN, 60);
+            startStaffCooldown(player, 60);
             level.playSound(null, player.blockPosition(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 1.0F, 1.0F);
         } else {
             Vec3 direction = player.getLookAngle().scale(1.6);
             LargeFireball fireball = new LargeFireball(level, player, direction, 3);
             fireball.setPos(player.getX(), player.getEyeY(), player.getZ());
             level.addFreshEntity(fireball);
-            player.getCooldowns().addCooldown(STAFF_COOLDOWN, 20);
+            startStaffCooldown(player, 20);
             level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
@@ -58,7 +67,7 @@ public final class StaffItem extends Item {
         if (!(attacker instanceof Player player) || target.level().isClientSide()) return;
 
         if (player.isCrouching()) {
-            if (player.getCooldowns().isOnCooldown(stack)) return;
+            if (isStaffOnCooldown(player)) return;
             target.hurt(player.damageSources().playerAttack(player), 6.0F);
             player.heal(4.0F);
             target.level().addParticle(ParticleTypes.SOUL,
@@ -66,16 +75,25 @@ public final class StaffItem extends Item {
                     0.0, 0.08, 0.0);
             target.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
                     SoundSource.PLAYERS, 0.35F, 1.6F);
-            player.getCooldowns().addCooldown(STAFF_COOLDOWN, 60);
-        } else if (!player.getCooldowns().isOnCooldown(stack)) {
-            target.hurt(player.damageSources().lightningBolt(), 12.0F);
+            startStaffCooldown(player, 60);
+        } else if (!isStaffOnCooldown(player)) {
+            LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, target.level());
+            lightning.setPos(target.getX(), target.getY(), target.getZ());
+            if (player instanceof ServerPlayer serverPlayer) {
+                lightning.setCause(serverPlayer);
+            }
+            target.level().addFreshEntity(lightning);
             target.level().addParticle(ParticleTypes.ELECTRIC_SPARK,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     0.2, 0.2, 0.2);
-            player.getCooldowns().addCooldown(STAFF_COOLDOWN, 60);
+            startStaffCooldown(player, 60);
         } else {
-            Vec3 direction = target.position().subtract(player.position()).normalize();
-            target.push(direction.x * 2.4, 0.75, direction.z * 2.4);
+            Vec3 awayFromPlayer = target.position().subtract(player.position());
+            if (awayFromPlayer.lengthSqr() < 1.0E-6) {
+                awayFromPlayer = player.getLookAngle();
+            }
+            target.knockback(2.4, -awayFromPlayer.x, -awayFromPlayer.z,
+                    player.damageSources().playerAttack(player), 0.0F);
         }
     }
 }
