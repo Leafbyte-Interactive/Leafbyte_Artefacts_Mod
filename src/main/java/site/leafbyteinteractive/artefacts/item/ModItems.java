@@ -55,6 +55,7 @@ public final class ModItems {
                         output.accept(SUPER_STAFF);
                         output.accept(ModBlocks.CROWN_PEDESTAL_ITEM);
                         output.accept(ModBlocks.STAFF_PEDESTAL_ITEM);
+                        output.accept(ModBlocks.FUSION_ALTAR_ITEM);
                     })
                     .build());
 
