@@ -49,12 +49,17 @@ public final class CrownHandler {
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             boolean wearingCrown = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN);
+            boolean wieldingAetherion = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                    || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+            boolean empowered = wearingCrown || wieldingAetherion;
             boolean canReceiveEffects = !player.isCreative() && !player.isSpectator();
 
-            if (wearingCrown && canReceiveEffects) {
+            if (empowered && canReceiveEffects) {
                 PREVIOUS_FLIGHT.putIfAbsent(player.getUUID(), player.getAbilities().mayfly);
-                player.getAbilities().mayfly = true;
-                player.onUpdateAbilities();
+                if (!player.getAbilities().mayfly) {
+                    player.getAbilities().mayfly = true;
+                    player.onUpdateAbilities();
+                }
 
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2, true, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, true));
@@ -85,7 +90,9 @@ public final class CrownHandler {
 
     private void restoreFlight(ServerPlayer player) {
         Boolean hadFlight = PREVIOUS_FLIGHT.remove(player.getUUID());
-        if (hadFlight != null && !hadFlight
+        boolean stillHasSuperStaff = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+        if (hadFlight != null && !hadFlight && !stillHasSuperStaff
                 && !player.isCreative() && !player.isSpectator()) {
             player.getAbilities().flying = false;
             player.getAbilities().mayfly = false;
