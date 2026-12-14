@@ -35,8 +35,11 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(ToggleShieldPayload.TYPE, (payload, context) -> {
             var player = context.player();
-            if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN)) {
-                player.sendSystemMessage(Component.literal("You must be wearing the Crown."));
+            boolean wearingCrown = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN);
+            boolean wieldingAetherion = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                    || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+            if (!wearingCrown && !wieldingAetherion) {
+                player.sendSystemMessage(Component.literal("You must wear the Crown or hold Aetherion."));
                 return;
             }
             boolean enabled = CrownHandler.toggleLightningShield(player);
