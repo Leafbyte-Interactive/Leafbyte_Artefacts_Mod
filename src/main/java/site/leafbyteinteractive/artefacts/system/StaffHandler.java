@@ -66,8 +66,7 @@ public final class StaffHandler {
             }
 
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    1, 0, 0, 0, 0);
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     30, 0.45, 0.55, 0.45, 0.12);
@@ -121,7 +120,7 @@ public final class StaffHandler {
                     2, 0.12, 0.18, 0.12, 0.025);
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                player.getX(), player.getY() + 1.0, player.getZ(), 1, 0, 0, 0, 0);
+                player.getX(), player.getY() + 0.2, player.getZ(), 1, 0, 0, 0, 0);
         level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.PLAYERS, 1.2F, 0.8F);
     }
@@ -173,8 +172,8 @@ public final class StaffHandler {
                 player.heal(0.5F);
                 player.clearFire();
                 level.sendParticles(ParticleTypes.END_ROD,
-                        player.getX(), player.getY() + player.getBbHeight() * 0.55, player.getZ(),
-                        2, 0.22, 0.32, 0.22, 0.012);
+                        player.getX(), player.getY() + player.getBbHeight() * 0.4, player.getZ(),
+                        2, 0.22, 0.18, 0.22, 0.012);
             } else {
                 Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
                 if (original != null) player.setPermanentlyInvulnerable(original);
@@ -185,21 +184,17 @@ public final class StaffHandler {
                         LargeFireball.class, player.getBoundingBox().inflate(64.0),
                         projectile -> projectile.getOwner() == player)) {
                     level.sendParticles(ParticleTypes.FLAME,
-                            fireball.getX(), fireball.getY(), fireball.getZ(),
-                            3, 0.07, 0.07, 0.07, 0.015);
+                            fireball.getX(), fireball.getY(), fireball.getZ(), 3, 0.07, 0.07, 0.07, 0.015);
                     level.sendParticles(ParticleTypes.SMOKE,
-                            fireball.getX(), fireball.getY(), fireball.getZ(),
-                            1, 0.035, 0.035, 0.035, 0.005);
+                            fireball.getX(), fireball.getY(), fireball.getZ(), 1, 0.035, 0.035, 0.035, 0.005);
                 }
                 for (PrimedTnt tnt : level.getEntitiesOfClass(
                         PrimedTnt.class, player.getBoundingBox().inflate(64.0),
                         projectile -> projectile.getOwner() == player)) {
                     level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(),
-                            4, 0.07, 0.07, 0.07, 0.012);
+                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(), 4, 0.07, 0.07, 0.07, 0.012);
                     level.sendParticles(ParticleTypes.SOUL,
-                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(),
-                            1, 0.04, 0.04, 0.04, 0.008);
+                            tnt.getX(), tnt.getY() + 0.15, tnt.getZ(), 1, 0.04, 0.04, 0.04, 0.008);
                 }
             }
 
@@ -215,9 +210,8 @@ public final class StaffHandler {
 
             if (player.tickCount % 2 == 0) {
                 Vec3 start = target.position().add(0.0, target.getBbHeight() * 0.65, 0.0);
-                Vec3 end = player.position()
-                        .add(player.getLookAngle().normalize().scale(0.7))
-                        .add(0.0, player.getBbHeight() * 0.48, 0.0);
+                Vec3 side = player.getLookAngle().cross(new Vec3(0.0, 1.0, 0.0)).normalize().scale(0.38);
+                Vec3 end = player.position().add(side).add(0.0, 0.38, 0.0);
                 for (int i = 0; i <= 12; i++) {
                     double progress = i / 12.0;
                     Vec3 point = start.lerp(end, progress);
@@ -233,7 +227,7 @@ public final class StaffHandler {
                     }
                 }
                 level.sendParticles(ParticleTypes.SOUL,
-                        end.x, end.y, end.z, 3, 0.12, 0.14, 0.12, 0.025);
+                        end.x, end.y, end.z, 3, 0.08, 0.08, 0.08, 0.025);
             }
 
             if (player.tickCount % 10 == 0) {
