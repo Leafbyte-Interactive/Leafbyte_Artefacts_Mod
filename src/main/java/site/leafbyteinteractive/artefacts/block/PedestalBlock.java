@@ -36,6 +36,15 @@ public final class PedestalBlock extends Block {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos,
+                           BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide() && !oldState.is(this)) {
+            spawnDisplayedItem(level, pos);
+        }
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level,
                                            BlockPos pos, Player player, InteractionHand hand,
                                            BlockHitResult hit) {
@@ -45,26 +54,14 @@ public final class PedestalBlock extends Block {
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!findDisplayedItems(level, pos).isEmpty()) {
-            player.sendSystemMessage(Component.literal(
-                    "This pedestal already has an artefact displayed."));
+            player.sendSystemMessage(Component.literal("This pedestal already has its artefact."));
             return InteractionResult.CONSUME;
         }
 
-        ItemEntity display = new ItemEntity(level,
-                pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5,
-                heldStack.copyWithCount(1));
-        display.setCustomName(Component.literal(DISPLAY_TAG));
-        display.setCustomNameVisible(false);
-        display.setNoGravity(true);
-        display.setDeltaMovement(Vec3.ZERO);
-        display.setNeverPickUp();
+        ItemEntity display = createDisplayEntity(level, pos, heldStack.copyWithCount(1));
         level.addFreshEntity(display);
-
         if (!player.getAbilities().instabuild) heldStack.shrink(1);
-        level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT,
-                SoundSource.BLOCKS, 0.8F, 1.25F);
-        ((ServerLevel) level).sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
-                pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
+        playPlacementEffects((ServerLevel) level, pos);
         return InteractionResult.CONSUME;
     }
 
@@ -74,8 +71,7 @@ public final class PedestalBlock extends Block {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         List<ItemEntity> displayedItems = findDisplayedItems(level, pos);
         if (displayedItems.isEmpty()) {
-            player.sendSystemMessage(Component.literal(
-                    "Place the matching artefact here to display it."));
+            player.sendSystemMessage(Component.literal("This pedestal is empty."));
             return InteractionResult.CONSUME;
         }
 
@@ -89,15 +85,9 @@ public final class PedestalBlock extends Block {
             level.addFreshEntity(dropped);
         }
 
-        double x = pos.getX() + 0.5;
-        double y = pos.getY() + 1.15;
-        double z = pos.getZ() + 0.5;
-        for (int i = 0; i < 24; i++) {
-            double angle = Math.PI * 2.0 * i / 24.0;
-            double dx = Math.cos(angle) * 0.28;
-            double dz = Math.sin(angle) * 0.28;
-            ((ServerLevel) level).sendParticles(pickupParticle, x, y, z, 1, dx, 0.12 + (i % 3) * 0.04, dz, 0.01);
-        }
+        ServerLevel serverLevel = (ServerLevel) level;
+        serverLevel.sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
+                pos.getZ() + 0.5, 24, 0.22, 0.22, 0.22, 0.035);
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
                 SoundSource.BLOCKS, 0.65F, 1.35F);
         return InteractionResult.CONSUME;
@@ -116,6 +106,30 @@ public final class PedestalBlock extends Block {
             level.addFreshEntity(dropped);
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+
+    private void spawnDisplayedItem(Level level, BlockPos pos) {
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(acceptedItem));
+        level.addFreshEntity(createDisplayEntity(level, pos, stack));
+        playPlacementEffects((ServerLevel) level, pos);
+    }
+
+    private ItemEntity createDisplayEntity(Level level, BlockPos pos, ItemStack stack) {
+        ItemEntity display = new ItemEntity(level,
+                pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5, stack);
+        display.setCustomName(Component.literal(DISPLAY_TAG));
+        display.setCustomNameVisible(false);
+        display.setNoGravity(true);
+        display.setDeltaMovement(Vec3.ZERO);
+        display.setNeverPickUp();
+        return display;
+    }
+
+    private void playPlacementEffects(ServerLevel level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT,
+                SoundSource.BLOCKS, 0.8F, 1.25F);
+        level.sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
+                pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
     }
 
     private static List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
