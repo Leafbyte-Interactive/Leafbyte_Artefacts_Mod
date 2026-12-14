@@ -6,10 +6,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
@@ -23,6 +25,15 @@ public final class CrownHandler {
     private static final Set<UUID> LIGHTNING_SHIELD_ENABLED = new HashSet<>();
     private static final Map<UUID, Boolean> PREVIOUS_FLIGHT = new HashMap<>();
     private static final Map<UUID, Long> NEXT_LIGHTNING_TICK = new HashMap<>();
+    private static final EntityType<? extends LightningBolt> LIGHTNING_TYPE = findLightningType();
+
+    private static EntityType<? extends LightningBolt> findLightningType() {
+        @SuppressWarnings("unchecked")
+        EntityType<? extends LightningBolt> type =
+                (EntityType<? extends LightningBolt>) BuiltInRegistries.ENTITY_TYPE.getValue(
+                        Identifier.fromNamespaceAndPath("minecraft", "lightning_bolt"));
+        return type;
+    }
 
     public static boolean toggleLightningShield(ServerPlayer player) {
         UUID id = player.getUUID();
@@ -93,7 +104,7 @@ public final class CrownHandler {
                 LivingEntity.class, player.getBoundingBox().inflate(6.0),
                 entity -> entity != player && entity.isAlive()
                         && !(entity instanceof ServerPlayer))) {
-            LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
+            LightningBolt bolt = new LightningBolt(LIGHTNING_TYPE, level);
             bolt.setPos(target.getX(), target.getY(), target.getZ());
             bolt.setCause(player);
             level.addFreshEntity(bolt);
