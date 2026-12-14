@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Final;
@@ -32,11 +33,10 @@ public abstract class AnvilMenuMixin {
         if (!validPair) return;
 
         ItemStack result = new ItemStack(ModItems.SUPER_STAFF);
-        result.setHoverName(Component.translatable("item.leafbyte_artefacts.super_staff"));
+        result.set(DataComponents.CUSTOM_NAME, Component.translatable("item.leafbyte_artefacts.super_staff"));
         resultSlots.setItem(0, result);
         resultSlots.setChanged();
         repairItemCountCost = 1;
-        ((AnvilMenu) (Object) this).setCost(12);
     }
 
     @Inject(method = "onTake", at = @At("HEAD"))
