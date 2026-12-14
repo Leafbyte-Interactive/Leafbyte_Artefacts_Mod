@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "minecraft:block/block",
   "textures": {
     "gold": "leafbyte_artefacts:item/crown_gold",
     "gem": "leafbyte_artefacts:item/crown_gem"
