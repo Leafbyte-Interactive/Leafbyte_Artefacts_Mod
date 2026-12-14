@@ -23,7 +23,8 @@ import site.leafbyteinteractive.artefacts.item.ModItems;
 /** A server-driven fusion sequence visible to everyone nearby. */
 public final class AnvilFusionAnimation {
     private static final List<Fusion> ACTIVE = new ArrayList<>();
-    private static final int DURATION = 78;
+    private static final int ORBIT_DURATION = 84;
+    private static final int DURATION = 126;
 
     private AnvilFusionAnimation() {}
 
@@ -64,11 +65,13 @@ public final class AnvilFusionAnimation {
             if (f.level.getServer() != server) continue;
             f.age++;
 
-            if (f.age <= 54) {
-                double p = f.age / 54.0;
+            if (f.age <= ORBIT_DURATION) {
+                // Ease in and out so the artefacts accelerate gently, then settle into the core.
+                double raw = f.age / (double) ORBIT_DURATION;
+                double p = raw * raw * (3.0 - 2.0 * raw);
                 double radius = 0.9 * (1.0 - p);
-                double rise = 0.18 + p * 1.5;
-                double angle = f.age * 0.22;
+                double rise = 0.18 + p * 1.65;
+                double angle = raw * Math.PI * 5.0;
                 Vec3 a = new Vec3(f.centre.x + Math.cos(angle) * radius,
                         f.centre.y + rise + Math.sin(angle * 1.6) * 0.12,
                         f.centre.z + Math.sin(angle) * radius);
@@ -80,7 +83,7 @@ public final class AnvilFusionAnimation {
 
                 for (int i = 0; i < 4; i++) {
                     double theta = angle * 1.4 + i * Math.PI / 2.0;
-                    double ring = 0.45 + Math.sin(p * Math.PI) * 0.8;
+                    double ring = 0.35 + Math.sin(raw * Math.PI) * 0.9;
                     double px = f.centre.x + Math.cos(theta) * ring;
                     double pz = f.centre.z + Math.sin(theta) * ring;
                     f.level.sendParticles(ParticleTypes.END_ROD, px, f.centre.y + rise * 0.7, pz,
@@ -90,11 +93,11 @@ public final class AnvilFusionAnimation {
                 }
                 f.level.sendParticles(ParticleTypes.ENCHANT, f.centre.x, f.centre.y + rise,
                         f.centre.z, 10, 0.4, 0.3, 0.4, 0.7);
-                if (f.age == 18 || f.age == 36) {
+                if (f.age == 24 || f.age == 52 || f.age == 76) {
                     f.level.playSound(null, f.pos, SoundEvents.BEACON_POWER_SELECT,
-                            SoundSource.BLOCKS, 1.2F, f.age == 18 ? 1.1F : 1.5F);
+                            SoundSource.BLOCKS, 1.2F, f.age == 24 ? 1.0F : (f.age == 52 ? 1.25F : 1.55F));
                 }
-            } else if (f.age == 55) {
+            } else if (f.age == ORBIT_DURATION + 1) {
                 f.crown.discard();
                 f.staff.discard();
                 f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
@@ -112,10 +115,10 @@ public final class AnvilFusionAnimation {
                 f.level.playSound(null, f.pos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.4F, 1.25F);
                 f.level.playSound(null, f.pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.8F, 0.7F);
             } else if (f.age < DURATION && f.resultDisplay != null) {
-                double bob = Math.sin((f.age - 55) * 0.18) * 0.09;
-                f.resultDisplay.setPos(f.centre.x, f.centre.y + 1.75 + bob, f.centre.z);
+                double bob = Math.sin((f.age - ORBIT_DURATION - 1) * 0.12) * 0.10;
+                f.resultDisplay.setPos(f.centre.x, f.centre.y + 1.82 + bob, f.centre.z);
                 f.level.sendParticles(ParticleTypes.END_ROD,
-                        f.centre.x, f.centre.y + 1.85 + bob, f.centre.z, 4,
+                        f.centre.x, f.centre.y + 1.92 + bob, f.centre.z, 4,
                         0.12, 0.14, 0.12, 0.012);
             } else {
                 f.crown.discard();
