@@ -4,8 +4,8 @@
     "stone": "leafbyte_artefacts:block/altar_stone",
     "gold": "leafbyte_artefacts:block/altar_gold",
     "core": "leafbyte_artefacts:block/altar_core",
-    "wood": "leafbyte_artefacts:block/staff_wood",
-    "crystal": "leafbyte_artefacts:block/staff_crystal"
+    "wood": "leafbyte_artefacts:item/staff_wood",
+    "crystal": "leafbyte_artefacts:item/staff_crystal"
   },
   "elements": [
     {
