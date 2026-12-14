@@ -22,7 +22,7 @@ public abstract class AnvilMenuMixin {
         return (ItemCombinerMenuAccessor) (Object) this;
     }
 
-    @Inject(method = "createResultInternal", at = @At("TAIL"))
+    @Inject(method = "createResult", at = @At("TAIL"))
     private void leafbyteArtefacts$combineArtefacts(CallbackInfo ci) {
         var slots = leafbyteArtefacts$accessor();
         ItemStack first = slots.leafbyteArtefacts$getInputSlots().getItem(0);
