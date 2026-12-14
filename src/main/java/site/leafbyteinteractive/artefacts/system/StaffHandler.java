@@ -12,9 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
@@ -25,7 +22,6 @@ import site.leafbyteinteractive.artefacts.item.ModItems;
 public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> ORIGINAL_INVULNERABILITY = new ConcurrentHashMap<>();
-    private static final Map<UUID, Boolean> ORIGINAL_SUPER_FLIGHT = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
     private static final double SOUL_DRAIN_RANGE = 16.0;
     private static final double SUPER_EXPLOSION_RADIUS = 48.0;
@@ -184,15 +180,6 @@ public final class StaffHandler {
                 ORIGINAL_INVULNERABILITY.putIfAbsent(player.getUUID(),
                         player.isPermanentlyInvulnerable());
                 player.setPermanentlyInvulnerable(true);
-                ORIGINAL_SUPER_FLIGHT.putIfAbsent(player.getUUID(), player.getAbilities().mayfly);
-                if (!player.getAbilities().mayfly) {
-                    player.getAbilities().mayfly = true;
-                    player.onUpdateAbilities();
-                }
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, true, false, true));
                 player.heal(0.5F);
                 player.clearFire();
                 if (player.tickCount % 2 == 0) {
@@ -208,14 +195,6 @@ public final class StaffHandler {
             } else {
                 Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
                 if (original != null) player.setPermanentlyInvulnerable(original);
-                Boolean hadFlight = ORIGINAL_SUPER_FLIGHT.remove(player.getUUID());
-                boolean stillHasCrown = player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN);
-                if (hadFlight != null && !hadFlight && !stillHasCrown
-                        && !player.isCreative() && !player.isSpectator()) {
-                    player.getAbilities().flying = false;
-                    player.getAbilities().mayfly = false;
-                    player.onUpdateAbilities();
-                }
             }
 
             if (player.tickCount % 2 == 0) {
