@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "stone": "minecraft:block:polished_deepslate",
+    "stone": "minecraft:block/polished_deepslate",
     "amethyst": "minecraft:block:amethyst_block",
     "copper": "minecraft:block:oxidized_copper"
   },
