@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import site.leafbyteinteractive.artefacts.block.ModBlocks;
 import site.leafbyteinteractive.artefacts.item.ModItems;
 import site.leafbyteinteractive.artefacts.system.CrownHandler;
 import site.leafbyteinteractive.artefacts.system.StaffHandler;
@@ -18,6 +19,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModBlocks.initialize();
         ModItems.initialize();
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
