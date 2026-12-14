@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
+import site.leafbyteinteractive.artefacts.item.ModItems;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,6 +23,40 @@ public final class StaffHandler {
 
     public static void attachSoulDrain(Player player, LivingEntity target) {
         SOUL_DRAINS.put(player.getUUID(), target);
+    }
+
+    public static void superGravityBurst(Player player) {
+        if (player.level().isClientSide()) return;
+
+        ServerLevel level = (ServerLevel) player.level();
+        for (LivingEntity target : level.getEntitiesOfClass(
+                LivingEntity.class, player.getBoundingBox().inflate(20.0),
+                entity -> entity != player && entity.isAlive() && !(entity instanceof Player))) {
+            Vec3 towardPlayer = player.position().subtract(target.position());
+            double distance = Math.max(1.0, towardPlayer.length());
+            Vec3 pull = towardPlayer.normalize().scale(Math.min(2.8, 18.0 / distance));
+            target.setDeltaMovement(target.getDeltaMovement().add(pull));
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                    32, 0.32, 0.38, 0.32, 0.12);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                    12, 0.2, 0.25, 0.2, 0.045);
+        }
+
+        for (int i = 0; i < 64; i++) {
+            double angle = Math.PI * 2.0 * i / 64.0;
+            double x = player.getX() + Math.cos(angle) * 5.0;
+            double z = player.getZ() + Math.sin(angle) * 5.0;
+            level.sendParticles(ParticleTypes.END_ROD, x, player.getY() + 0.2, z,
+                    2, 0.08, 0.22, 0.08, 0.045);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, player.getY() + 0.2, z,
+                    2, 0.12, 0.18, 0.12, 0.025);
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
+                player.getX(), player.getY() + 1.0, player.getZ(), 1, 0, 0, 0, 0);
+        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
+                SoundSource.PLAYERS, 1.2F, 0.8F);
     }
 
     public static void gravityBurst(Player player) {
@@ -62,6 +97,17 @@ public final class StaffHandler {
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
+
+            // The combined artefact rapidly restores its wielder and suppresses fire/fall damage.
+            if (player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                    || player.getOffhandItem().is(ModItems.SUPER_STAFF)) {
+                player.heal(0.5F);
+                player.clearFire();
+                player.setFallDistance(0.0F);
+                level.sendParticles(ParticleTypes.END_ROD,
+                        player.getX(), player.getY() + player.getBbHeight() * 0.55, player.getZ(),
+                        2, 0.22, 0.32, 0.22, 0.012);
+            }
 
             // Staff-launched fireballs leave a visible flame and smoke trail.
             if (player.tickCount % 2 == 0) {
