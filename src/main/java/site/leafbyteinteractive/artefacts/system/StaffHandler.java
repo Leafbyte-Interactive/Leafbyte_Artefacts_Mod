@@ -88,9 +88,7 @@ public final class StaffHandler {
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
                 centre.x, centre.y, centre.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.FLASH,
-                centre.x, centre.y, centre.z, 1, 0, 0, 0, 0);
-        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE,
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.PLAYERS, 5.0F, 0.55F);
     }
 
