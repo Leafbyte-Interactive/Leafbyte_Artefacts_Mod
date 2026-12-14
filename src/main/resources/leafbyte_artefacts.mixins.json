@@ -3,7 +3,8 @@
   "package": "site.leafbyteinteractive.artefacts.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "AnvilMenuMixin"
+    "AnvilMenuMixin",
+    "ItemCombinerMenuAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
