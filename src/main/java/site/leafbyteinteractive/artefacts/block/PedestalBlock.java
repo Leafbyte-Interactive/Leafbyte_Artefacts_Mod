@@ -48,15 +48,16 @@ public final class PedestalBlock extends Block {
     protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level,
                                            BlockPos pos, Player player, InteractionHand hand,
                                            BlockHitResult hit) {
+        if (!findDisplayedItems(level, pos).isEmpty()) {
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            return collectDisplayedItem(level, pos, player);
+        }
+
         if (heldStack.isEmpty()
                 || !BuiltInRegistries.ITEM.getKey(heldStack.getItem()).equals(acceptedItem)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!findDisplayedItems(level, pos).isEmpty()) {
-            player.sendSystemMessage(Component.literal("This pedestal already has its artefact."));
-            return InteractionResult.CONSUME;
-        }
 
         ItemEntity display = createDisplayEntity(level, pos, heldStack.copyWithCount(1));
         level.addFreshEntity(display);
@@ -69,11 +70,16 @@ public final class PedestalBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        List<ItemEntity> displayedItems = findDisplayedItems(level, pos);
-        if (displayedItems.isEmpty()) {
+        if (findDisplayedItems(level, pos).isEmpty()) {
             player.sendSystemMessage(Component.literal("This pedestal is empty."));
             return InteractionResult.CONSUME;
         }
+        return collectDisplayedItem(level, pos, player);
+    }
+
+    private InteractionResult collectDisplayedItem(Level level, BlockPos pos, Player player) {
+        List<ItemEntity> displayedItems = findDisplayedItems(level, pos);
+        if (displayedItems.isEmpty()) return InteractionResult.CONSUME;
 
         ItemEntity display = displayedItems.getFirst();
         ItemStack stack = display.getItem().copy();
