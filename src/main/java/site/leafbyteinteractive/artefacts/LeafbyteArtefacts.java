@@ -11,6 +11,7 @@ import site.leafbyteinteractive.artefacts.block.ModBlocks;
 import site.leafbyteinteractive.artefacts.item.ModItems;
 import site.leafbyteinteractive.artefacts.network.SuperExplosionPayload;
 import site.leafbyteinteractive.artefacts.network.ToggleShieldPayload;
+import site.leafbyteinteractive.artefacts.system.AnvilFusionAnimation;
 import site.leafbyteinteractive.artefacts.system.CrownHandler;
 import site.leafbyteinteractive.artefacts.system.StaffHandler;
 import org.slf4j.Logger;
@@ -56,6 +57,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
     }
 
     private void onServerTick(MinecraftServer server) {
+        AnvilFusionAnimation.tick(server);
         crownHandler.tick(server);
         staffHandler.tick(server);
     }
