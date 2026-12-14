@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class PedestalBlock extends Block {
-    private static final String DISPLAY_TAG = "leafbyte_artefacts_pedestal_display";
+    private static final String DISPLAY_TAG_PREFIX = "leafbyte_artefacts_pedestal_display_";
     private final Identifier acceptedItem;
     private final ParticleOptions pickupParticle;
 
@@ -123,8 +123,7 @@ public final class PedestalBlock extends Block {
     private ItemEntity createDisplayEntity(Level level, BlockPos pos, ItemStack stack) {
         ItemEntity display = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5, stack);
-        display.setCustomName(Component.literal(DISPLAY_TAG));
-        display.setCustomNameVisible(false);
+        display.addTag(displayTag(pos));
         display.setNoGravity(true);
         display.setDeltaMovement(Vec3.ZERO);
         display.setNeverPickUp();
@@ -138,11 +137,15 @@ public final class PedestalBlock extends Block {
                 pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
     }
 
+    private static String displayTag(BlockPos pos) {
+        return DISPLAY_TAG_PREFIX + pos.asLong();
+    }
+
     private static List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
         AABB area = new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
                 pos.getX() + 0.9, pos.getY() + 1.8, pos.getZ() + 0.9);
+        String tag = displayTag(pos);
         return level.getEntitiesOfClass(ItemEntity.class, area,
-                item -> !item.isRemoved() && item.hasCustomName()
-                        && DISPLAY_TAG.equals(item.getCustomName().getString()));
+                item -> !item.isRemoved() && item.getTags().contains(tag));
     }
 }
