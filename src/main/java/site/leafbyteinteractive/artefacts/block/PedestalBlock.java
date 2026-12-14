@@ -24,7 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class PedestalBlock extends Block {
-    private static final String DISPLAY_TAG_PREFIX = "leafbyte_artefacts_pedestal_display_";
     private final Identifier acceptedItem;
     private final ParticleOptions pickupParticle;
 
@@ -39,7 +38,8 @@ public final class PedestalBlock extends Block {
     protected void onPlace(BlockState state, Level level, BlockPos pos,
                            BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide() && !oldState.is(this)) {
+        if (!level.isClientSide() && !oldState.is(this)
+                && findDisplayedItems(level, pos).isEmpty()) {
             spawnDisplayedItem(level, pos);
         }
     }
@@ -123,7 +123,6 @@ public final class PedestalBlock extends Block {
     private ItemEntity createDisplayEntity(Level level, BlockPos pos, ItemStack stack) {
         ItemEntity display = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5, stack);
-        display.addTag(displayTag(pos));
         display.setNoGravity(true);
         display.setDeltaMovement(Vec3.ZERO);
         display.setNeverPickUp();
@@ -137,15 +136,11 @@ public final class PedestalBlock extends Block {
                 pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
     }
 
-    private static String displayTag(BlockPos pos) {
-        return DISPLAY_TAG_PREFIX + pos.asLong();
-    }
-
-    private static List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
+    private List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
         AABB area = new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
-                pos.getX() + 0.9, pos.getY() + 1.8, pos.getZ() + 0.9);
-        String tag = displayTag(pos);
+                pos.getX() + 0.9, pos.getY() + 2.0, pos.getZ() + 0.9);
         return level.getEntitiesOfClass(ItemEntity.class, area,
-                item -> !item.isRemoved() && item.getTags().contains(tag));
+                item -> !item.isRemoved()
+                        && BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).equals(acceptedItem));
     }
 }
