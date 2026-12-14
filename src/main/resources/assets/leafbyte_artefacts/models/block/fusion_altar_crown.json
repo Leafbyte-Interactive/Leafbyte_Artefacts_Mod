@@ -1,4 +1,4 @@
 {
   "parent": "leafbyte_artefacts:block/fusion_altar",
-  "textures": { "accent": "minecraft:block/gold_block" }
+  "textures": { "accent": "leafbyte_artefacts:item/crown_gem" }
 }
