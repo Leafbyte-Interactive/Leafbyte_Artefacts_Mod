@@ -3,6 +3,11 @@ package site.leafbyteinteractive.artefacts.block;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -17,8 +22,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class PedestalBlock extends Block {
-    public PedestalBlock(BlockBehaviour.Properties properties) {
+    private final Identifier acceptedItem;
+    private final ParticleOptions pickupParticle;
+
+    public PedestalBlock(BlockBehaviour.Properties properties, Identifier acceptedItem,
+                         ParticleOptions pickupParticle) {
         super(properties);
+        this.acceptedItem = acceptedItem;
+        this.pickupParticle = pickupParticle;
     }
 
     @Override
@@ -26,19 +37,23 @@ public final class PedestalBlock extends Block {
                                            BlockPos pos, Player player, InteractionHand hand,
                                            BlockHitResult hit) {
         if (heldStack.isEmpty()) return InteractionResult.PASS;
+        if (!BuiltInRegistries.ITEM.getKey(heldStack.getItem()).equals(acceptedItem)) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!findDisplayedItems(level, pos).isEmpty()) return InteractionResult.CONSUME;
 
-        ItemStack displayedStack = heldStack.copyWithCount(1);
         ItemEntity display = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5,
-                displayedStack);
+                heldStack.copyWithCount(1));
         display.setNoGravity(true);
         display.setDeltaMovement(Vec3.ZERO);
         display.setNeverPickUp();
         level.addFreshEntity(display);
 
         if (!player.getAbilities().instabuild) heldStack.shrink(1);
+        level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT,
+                SoundSource.BLOCKS, 0.8F, 1.25F);
         return InteractionResult.SUCCESS;
     }
 
@@ -56,6 +71,18 @@ public final class PedestalBlock extends Block {
             level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY() + 1.0,
                     player.getZ(), stack));
         }
+
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 1.15;
+        double z = pos.getZ() + 0.5;
+        for (int i = 0; i < 24; i++) {
+            double angle = Math.PI * 2.0 * i / 24.0;
+            double dx = Math.cos(angle) * 0.28;
+            double dz = Math.sin(angle) * 0.28;
+            level.addParticle(pickupParticle, x, y, z, dx, 0.12 + (i % 3) * 0.04, dz);
+        }
+        level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
+                SoundSource.BLOCKS, 0.65F, 1.35F);
         return InteractionResult.SUCCESS;
     }
 
