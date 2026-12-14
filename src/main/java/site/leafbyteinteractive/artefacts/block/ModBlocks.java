@@ -22,6 +22,11 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops());
     public static final Item STAFF_PEDESTAL_ITEM = registerBlockItem("staff_pedestal", STAFF_PEDESTAL);
 
+    public static final Block FUSION_ALTAR = registerBlock("fusion_altar",
+            new FusionAltarBlock(BlockBehaviour.Properties.of().strength(4.0F)
+                    .requiresCorrectToolForDrops()));
+    public static final Item FUSION_ALTAR_ITEM = registerBlockItem("fusion_altar", FUSION_ALTAR);
+
     private ModBlocks() {}
 
     private static Block registerPedestal(String name, String itemName,
@@ -31,6 +36,11 @@ public final class ModBlocks {
         return Registry.register(BuiltInRegistries.BLOCK, id,
                 new PedestalBlock(properties.setId(ResourceKey.create(Registries.BLOCK, id)),
                         Identifier.fromNamespaceAndPath("leafbyte_artefacts", itemName), particle));
+    }
+
+    private static Block registerBlock(String name, Block block) {
+        Identifier id = Identifier.fromNamespaceAndPath("leafbyte_artefacts", name);
+        return Registry.register(BuiltInRegistries.BLOCK, id, block);
     }
 
     private static Item registerBlockItem(String name, Block block) {
