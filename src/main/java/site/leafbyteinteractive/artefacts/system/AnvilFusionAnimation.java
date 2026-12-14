@@ -52,7 +52,6 @@ public final class AnvilFusionAnimation {
     private static ItemEntity display(ServerLevel level, double x, double y, double z, ItemStack stack) {
         ItemEntity entity = new ItemEntity(level, x, y, z, stack.copyWithCount(1));
         entity.setNoGravity(true);
-        entity.setInvulnerable(true);
         entity.setPickUpDelay(32767);
         entity.setDeltaMovement(Vec3.ZERO);
         return entity;
