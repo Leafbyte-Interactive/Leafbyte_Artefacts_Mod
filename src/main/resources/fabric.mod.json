@@ -11,7 +11,8 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["site.leafbyteinteractive.artefacts.LeafbyteArtefacts"]
+    "main": ["site.leafbyteinteractive.artefacts.LeafbyteArtefacts"],
+    "client": ["site.leafbyteinteractive.artefacts.client.LeafbyteArtefactsClient"]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
