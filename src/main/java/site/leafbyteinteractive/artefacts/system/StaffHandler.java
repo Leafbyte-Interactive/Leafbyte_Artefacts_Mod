@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Boolean> ORIGINAL_INVULNERABILITY = new ConcurrentHashMap<>();
     private static final double SOUL_DRAIN_RANGE = 16.0;
 
     public static void attachSoulDrain(Player player, LivingEntity target) {
@@ -99,13 +100,20 @@ public final class StaffHandler {
             ServerLevel level = (ServerLevel) player.level();
 
             // The combined artefact rapidly restores its wielder and suppresses fire/fall damage.
-            if (player.getMainHandItem().is(ModItems.SUPER_STAFF)
-                    || player.getOffhandItem().is(ModItems.SUPER_STAFF)) {
+            boolean wieldingSuperStaff = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                    || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+            if (wieldingSuperStaff) {
+                ORIGINAL_INVULNERABILITY.putIfAbsent(player.getUUID(),
+                        player.isPermanentlyInvulnerable());
+                player.setPermanentlyInvulnerable(true);
                 player.heal(0.5F);
                 player.clearFire();
                 level.sendParticles(ParticleTypes.END_ROD,
                         player.getX(), player.getY() + player.getBbHeight() * 0.55, player.getZ(),
                         2, 0.22, 0.32, 0.22, 0.012);
+            } else {
+                Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
+                if (original != null) player.setPermanentlyInvulnerable(original);
             }
 
             // Staff-launched fireballs leave a visible flame and smoke trail.
