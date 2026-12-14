@@ -96,14 +96,13 @@ public final class StaffHandler {
 
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = (ServerLevel) player.level();
 
             // The combined artefact rapidly restores its wielder and suppresses fire/fall damage.
             if (player.getMainHandItem().is(ModItems.SUPER_STAFF)
                     || player.getOffhandItem().is(ModItems.SUPER_STAFF)) {
                 player.heal(0.5F);
                 player.clearFire();
-                player.setFallDistance(0.0F);
                 level.sendParticles(ParticleTypes.END_ROD,
                         player.getX(), player.getY() + player.getBbHeight() * 0.55, player.getZ(),
                         2, 0.22, 0.32, 0.22, 0.012);
