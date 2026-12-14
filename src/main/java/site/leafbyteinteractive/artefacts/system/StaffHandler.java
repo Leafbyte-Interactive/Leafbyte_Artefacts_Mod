@@ -32,7 +32,6 @@ public final class StaffHandler {
             double distance = Math.max(1.0, towardPlayer.length());
             Vec3 pull = towardPlayer.normalize().scale(Math.min(1.15, 5.0 / distance));
             target.setDeltaMovement(target.getDeltaMovement().add(pull));
-            target.hurtMarked = true;
             target.level().addParticle(ParticleTypes.PORTAL,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     0.0, 0.08, 0.0);
