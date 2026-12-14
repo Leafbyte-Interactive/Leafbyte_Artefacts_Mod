@@ -1,45 +1,202 @@
 {
   "textures": {
     "particle": "leafbyte_artefacts:block/altar_stone",
-    "stone": "leafbyte_artefacts:block/altar_stone",
-    "gold": "leafbyte_artefacts:block/altar_gold"
+    "stone": "leafbyte_artefacts:block/altar_stone_dark",
+    "gold": "leafbyte_artefacts:block/altar_gold_dark"
   },
   "elements": [
     {
       "name": "base_foot",
-      "from": [1, 0, 1],
-      "to": [15, 4, 15],
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        4,
+        15
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "down"
+        }
       }
     },
     {
       "name": "core_column",
-      "from": [3, 4, 3],
-      "to": [13, 10, 13],
+      "from": [
+        3,
+        4,
+        3
+      ],
+      "to": [
+        13,
+        10,
+        13
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        }
       }
     },
     {
       "name": "altar_tabletop",
-      "from": [0, 10, 0],
-      "to": [16, 14, 16],
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "north"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "east"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "south"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "west"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        }
       }
     }
   ]
