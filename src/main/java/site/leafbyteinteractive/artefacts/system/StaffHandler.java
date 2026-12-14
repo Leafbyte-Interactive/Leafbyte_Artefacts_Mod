@@ -25,7 +25,7 @@ public final class StaffHandler {
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
     private static final double SOUL_DRAIN_RANGE = 16.0;
     private static final double SUPER_EXPLOSION_RADIUS = 48.0;
-    private static final float CATACLYSM_BLOCK_RADIUS = 30.0F;
+    private static final float CATACLYSM_BLOCK_RADIUS = 42.0F;
     private static final int SUPER_EXPLOSION_COOLDOWN = 600;
 
     public static void attachSoulDrain(Player player, LivingEntity target) {
