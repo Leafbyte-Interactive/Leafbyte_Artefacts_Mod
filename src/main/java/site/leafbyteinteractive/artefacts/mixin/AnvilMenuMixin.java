@@ -1,6 +1,5 @@
 package site.leafbyteinteractive.artefacts.mixin;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -58,21 +57,20 @@ public abstract class AnvilMenuMixin {
             double y = pos.getY() + 1.15;
             double z = pos.getZ() + 0.5;
 
-            serverLevel.sendParticles(ParticleTypes.FLASH, x, y, z, 1, 0, 0, 0, 0);
-            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0, 0, 0, 0);
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
-                    90, 0.65, 0.8, 0.65, 0.12);
-            serverLevel.sendParticles(ParticleTypes.END_ROD, x, y, z,
-                    110, 0.75, 0.9, 0.75, 0.16);
+            // The two artefacts are pulled into orbit, fuse into a rising helix,
+            // then collapse into one bright, explosive burst.
+            serverLevel.sendParticles(ParticleTypes.FLASH, x, y + 0.5, z, 1, 0, 0, 0, 0);
             serverLevel.sendParticles(ParticleTypes.PORTAL, x, y, z,
-                    140, 0.85, 0.65, 0.85, 0.28);
+                    180, 0.8, 0.55, 0.8, 0.22);
+            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                    100, 0.55, 0.7, 0.55, 0.08);
 
-            for (int ring = 0; ring < 3; ring++) {
-                double radius = 0.7 + ring * 0.48;
-                double height = 0.35 + ring * 0.38;
-                int points = 48;
+            for (int ring = 0; ring < 5; ring++) {
+                double radius = 0.45 + ring * 0.32;
+                double height = 0.25 + ring * 0.22;
+                int points = 64;
                 for (int i = 0; i < points; i++) {
-                    double angle = Math.PI * 2.0 * i / points + ring * 0.55;
+                    double angle = Math.PI * 2.0 * i / points + ring * 0.72;
                     double px = x + Math.cos(angle) * radius;
                     double pz = z + Math.sin(angle) * radius;
                     double py = y + Math.sin(angle * 2.0 + ring) * height;
@@ -81,9 +79,29 @@ public abstract class AnvilMenuMixin {
                         serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                                 px, py, pz, 1, 0.015, 0.025, 0.015, 0.005);
                     }
+                    if (i % 4 == 0) {
+                        serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                                px, py + 0.08, pz, 1, 0.02, 0.02, 0.02, 0.01);
+                    }
                 }
             }
 
+            for (int ring = 1; ring <= 3; ring++) {
+                double radius = 1.0 + ring * 0.55;
+                int points = 72;
+                for (int i = 0; i < points; i++) {
+                    double angle = Math.PI * 2.0 * i / points;
+                    double px = x + Math.cos(angle) * radius;
+                    double pz = z + Math.sin(angle) * radius;
+                    serverLevel.sendParticles(ParticleTypes.END_ROD,
+                            px, y + 0.1 + ring * 0.18, pz, 1, 0, 0.025, 0, 0.01);
+                }
+            }
+
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0, 0, 0, 0);
+            serverLevel.sendParticles(ParticleTypes.FLASH, x, y, z, 1, 0, 0, 0, 0);
+            serverLevel.playSound(null, pos, SoundEvents.ANVIL_USE,
+                    SoundSource.BLOCKS, 1.8F, 0.55F);
             serverLevel.playSound(null, pos, SoundEvents.BEACON_ACTIVATE,
                     SoundSource.BLOCKS, 2.0F, 0.65F);
             serverLevel.playSound(null, pos, SoundEvents.WITHER_SPAWN,
