@@ -1,6 +1,46 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "minecraft:block/chiseled_stone_bricks"
-  }
+    "particle": "leafbyte_artefacts:block/altar_stone",
+    "stone": "leafbyte_artefacts:block/altar_stone",
+    "gold": "leafbyte_artefacts:block/altar_gold"
+  },
+  "elements": [
+    {
+      "name": "bottom_plinth",
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
+      "faces": {
+        "north": {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "east":  {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "south": {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "west":  {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "up":    {"uv": [2, 2, 14, 14],  "texture": "#stone"},
+        "down":  {"uv": [2, 2, 14, 14],  "texture": "#stone", "cullface": "down"}
+      }
+    },
+    {
+      "name": "pillar",
+      "from": [5, 3, 5],
+      "to": [11, 13, 11],
+      "faces": {
+        "north": {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "east":  {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "south": {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "west":  {"uv": [5, 3, 11, 13], "texture": "#stone"}
+      }
+    },
+    {
+      "name": "top_plate",
+      "from": [2, 13, 2],
+      "to": [14, 16, 14],
+      "faces": {
+        "north": {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "east":  {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "south": {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "west":  {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "up":    {"uv": [2, 2, 14, 14], "texture": "#stone"},
+        "down":  {"uv": [2, 2, 14, 14], "texture": "#stone"}
+      }
+    }
+  ]
 }

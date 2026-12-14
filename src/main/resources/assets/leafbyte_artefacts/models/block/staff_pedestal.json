@@ -1,350 +1,71 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
+    "particle": "leafbyte_artefacts:block/altar_stone",
     "stone": "leafbyte_artefacts:block/altar_stone",
     "gold": "leafbyte_artefacts:block/altar_gold",
-    "crystal": "leafbyte_artefacts:item/staff_crystal",
-    "particle": "leafbyte_artefacts:block/altar_stone"
+    "wood": "leafbyte_artefacts:item/staff_wood",
+    "crystal": "leafbyte_artefacts:item/staff_crystal"
   },
   "elements": [
     {
-      "from": [
-        1,
-        0,
-        1
-      ],
-      "to": [
-        15,
-        2,
-        15
-      ],
+      "name": "bottom_plinth",
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        }
+        "north": {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "east":  {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "south": {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "west":  {"uv": [2, 13, 14, 16], "texture": "#stone"},
+        "up":    {"uv": [2, 2, 14, 14],  "texture": "#stone"},
+        "down":  {"uv": [2, 2, 14, 14],  "texture": "#stone", "cullface": "down"}
       }
     },
     {
-      "from": [
-        2,
-        2,
-        2
-      ],
-      "to": [
-        14,
-        4,
-        14
-      ],
+      "name": "pillar",
+      "from": [5, 3, 5],
+      "to": [11, 13, 11],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        }
+        "north": {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "east":  {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "south": {"uv": [5, 3, 11, 13], "texture": "#stone"},
+        "west":  {"uv": [5, 3, 11, 13], "texture": "#stone"}
       }
     },
     {
-      "from": [
-        6,
-        4,
-        6
-      ],
-      "to": [
-        10,
-        12,
-        10
-      ],
+      "name": "top_plate",
+      "from": [2, 13, 2],
+      "to": [14, 16, 14],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone"
-        }
+        "north": {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "east":  {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "south": {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "west":  {"uv": [2, 0, 14, 3],  "texture": "#gold"},
+        "up":    {"uv": [2, 2, 14, 14], "texture": "#stone"},
+        "down":  {"uv": [2, 2, 14, 14], "texture": "#stone"}
       }
     },
     {
-      "from": [
-        4,
-        12,
-        4
-      ],
-      "to": [
-        12,
-        14,
-        12
-      ],
+      "name": "staff_shaft",
+      "from": [7.5, 16, 7.5],
+      "to": [8.5, 28, 8.5],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#gold"
-        }
+        "north": {"uv": [7, 4, 9, 16], "texture": "#wood"},
+        "east":  {"uv": [7, 4, 9, 16], "texture": "#wood"},
+        "south": {"uv": [7, 4, 9, 16], "texture": "#wood"},
+        "west":  {"uv": [7, 4, 9, 16], "texture": "#wood"}
       }
     },
     {
-      "from": [
-        6,
-        14,
-        6
-      ],
-      "to": [
-        10,
-        16,
-        10
-      ],
+      "name": "staff_crystal",
+      "from": [7, 28, 7],
+      "to": [9, 30.5, 9],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#crystal"
-        }
+        "north": {"uv": [7, 6, 9, 9], "texture": "#crystal"},
+        "east":  {"uv": [7, 6, 9, 9], "texture": "#crystal"},
+        "south": {"uv": [7, 6, 9, 9], "texture": "#crystal"},
+        "west":  {"uv": [7, 6, 9, 9], "texture": "#crystal"},
+        "up":    {"uv": [7, 7, 9, 9], "texture": "#crystal"},
+        "down":  {"uv": [7, 7, 9, 9], "texture": "#crystal"}
       }
     }
   ]
