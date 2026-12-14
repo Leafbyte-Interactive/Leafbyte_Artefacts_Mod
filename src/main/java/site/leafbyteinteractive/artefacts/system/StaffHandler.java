@@ -63,7 +63,6 @@ public final class StaffHandler {
                 double push = 1.2 + 3.8 * strength;
                 target.setDeltaMovement(target.getDeltaMovement().add(
                         away.normalize().scale(push).add(0.0, 0.65 + strength, 0.0)));
-                target.hurtMarked = true;
             }
 
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
