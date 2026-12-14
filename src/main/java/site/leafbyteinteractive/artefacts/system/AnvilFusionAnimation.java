@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import site.leafbyteinteractive.artefacts.block.FusionAltarBlock;
@@ -42,8 +44,8 @@ public final class AnvilFusionAnimation {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 1.35;
         double z = pos.getZ() + 0.5;
-        ItemEntity crownDisplay = display(level, x - 0.9, y, z, crown);
-        ItemEntity staffDisplay = display(level, x + 0.9, y, z, staff);
+        ItemDisplay crownDisplay = display(level, x - 0.9, y, z, crown);
+        ItemDisplay staffDisplay = display(level, x + 0.9, y, z, staff);
         level.addFreshEntity(crownDisplay);
         level.addFreshEntity(staffDisplay);
         ACTIVE.add(new Fusion(level, pos.immutable(), new Vec3(x, y, z),
@@ -51,11 +53,11 @@ public final class AnvilFusionAnimation {
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.75F);
     }
 
-    private static ItemEntity display(ServerLevel level, double x, double y, double z, ItemStack stack) {
-        ItemEntity entity = new ItemEntity(level, x, y, z, stack.copyWithCount(1));
+    private static ItemDisplay display(ServerLevel level, double x, double y, double z, ItemStack stack) {
+        ItemDisplay entity = new ItemDisplay(level, x, y, z);
+        entity.setItemStack(stack.copyWithCount(1));
+        entity.setTeleportDuration(2);
         entity.setNoGravity(true);
-        entity.setNeverPickUp();
-        entity.setDeltaMovement(Vec3.ZERO);
         return entity;
     }
 
@@ -78,7 +80,7 @@ public final class AnvilFusionAnimation {
                 // Start exactly where the item entities were spawned. The old animation
                 // started the crown on the opposite side, causing a visible first-tick snap.
                 // Both artefacts now follow the same eased spiral and arrive with zero velocity.
-                double angle = Math.PI + p * Math.PI * 4.0;
+                double angle = Math.PI + raw * Math.PI * 4.0;
                 double radius = 0.9 * (1.0 - p);
                 double height = 1.82 * p + Math.sin(raw * Math.PI) * 0.075;
                 double sway = Math.sin(p * Math.PI * 2.0) * 0.045;
@@ -94,6 +96,10 @@ public final class AnvilFusionAnimation {
 
                 f.crown.setPos(crownPos.x, crownPos.y, crownPos.z);
                 f.staff.setPos(staffPos.x, staffPos.y, staffPos.z);
+                // Spin each artefact independently while the pair circles the altar.
+                float spin = (float) (raw * 720.0);
+                f.crown.setYRot(spin);
+                f.staff.setYRot(-spin);
 
                 // A restrained particle trail follows the orbit instead of filling the
                 // whole area with fast, noisy enchantment particles every tick.
@@ -184,14 +190,14 @@ public final class AnvilFusionAnimation {
         private final ServerLevel level;
         private final BlockPos pos;
         private final Vec3 centre;
-        private final ItemEntity crown;
-        private final ItemEntity staff;
+        private final ItemDisplay crown;
+        private final ItemDisplay staff;
         private final UUID owner;
-        private ItemEntity resultDisplay;
+        private ItemDisplay resultDisplay;
         private int age;
 
         private Fusion(ServerLevel level, BlockPos pos, Vec3 centre,
-                       ItemEntity crown, ItemEntity staff, UUID owner) {
+                       ItemDisplay crown, ItemDisplay staff, UUID owner) {
             this.level = level;
             this.pos = pos;
             this.centre = centre;
