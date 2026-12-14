@@ -23,7 +23,7 @@ public final class StaffHandler {
     private static final Map<UUID, Boolean> ORIGINAL_INVULNERABILITY = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
     private static final double SOUL_DRAIN_RANGE = 16.0;
-    private static final double SUPER_EXPLOSION_RADIUS = 32.0;
+    private static final double SUPER_EXPLOSION_RADIUS = 48.0;
     private static final int SUPER_EXPLOSION_COOLDOWN = 600;
 
     public static void attachSoulDrain(Player player, LivingEntity target) {
@@ -47,7 +47,7 @@ public final class StaffHandler {
         EXPLOSION_READY_AT.put(player.getUUID(), player.tickCount + SUPER_EXPLOSION_COOLDOWN);
 
         ServerLevel level = (ServerLevel) player.level();
-        Vec3 centre = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+        Vec3 centre = player.position().add(0.0, 0.15, 0.0);
 
         for (LivingEntity target : level.getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(SUPER_EXPLOSION_RADIUS),
@@ -171,9 +171,16 @@ public final class StaffHandler {
                 player.setPermanentlyInvulnerable(true);
                 player.heal(0.5F);
                 player.clearFire();
-                level.sendParticles(ParticleTypes.END_ROD,
-                        player.getX(), player.getY() + player.getBbHeight() * 0.4, player.getZ(),
-                        2, 0.22, 0.18, 0.22, 0.012);
+                if (player.tickCount % 2 == 0) {
+                    for (int i = 0; i < 8; i++) {
+                        double angle = Math.PI * 2.0 * i / 8.0;
+                        level.sendParticles(ParticleTypes.END_ROD,
+                                player.getX() + Math.cos(angle) * 0.72,
+                                player.getY() + 0.12,
+                                player.getZ() + Math.sin(angle) * 0.72,
+                                1, 0.025, 0.035, 0.025, 0.008);
+                    }
+                }
             } else {
                 Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
                 if (original != null) player.setPermanentlyInvulnerable(original);
@@ -211,7 +218,7 @@ public final class StaffHandler {
             if (player.tickCount % 2 == 0) {
                 Vec3 start = target.position().add(0.0, target.getBbHeight() * 0.65, 0.0);
                 Vec3 side = player.getLookAngle().cross(new Vec3(0.0, 1.0, 0.0)).normalize().scale(0.38);
-                Vec3 end = player.position().add(side).add(0.0, 0.38, 0.0);
+                Vec3 end = player.position().add(side).add(0.0, 0.12, 0.0);
                 for (int i = 0; i <= 12; i++) {
                     double progress = i / 12.0;
                     Vec3 point = start.lerp(end, progress);
