@@ -10,12 +10,12 @@
       "from": [1, 0, 1],
       "to": [15, 4, 15],
       "faces": {
-        "north": {"uv": [1, 12, 15, 16], "texture": "#stone"},
-        "east":  {"uv": [1, 12, 15, 16], "texture": "#stone"},
-        "south": {"uv": [1, 12, 15, 16], "texture": "#stone"},
-        "west":  {"uv": [1, 12, 15, 16], "texture": "#stone"},
-        "up":    {"uv": [1, 1, 15, 15],  "texture": "#stone"},
-        "down":  {"uv": [1, 1, 15, 15],  "texture": "#stone", "cullface": "down"}
+        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down"}
       }
     },
     {
@@ -23,10 +23,10 @@
       "from": [3, 4, 3],
       "to": [13, 10, 13],
       "faces": {
-        "north": {"uv": [3, 6, 13, 12], "texture": "#stone"},
-        "east":  {"uv": [3, 6, 13, 12], "texture": "#stone"},
-        "south": {"uv": [3, 6, 13, 12], "texture": "#stone"},
-        "west":  {"uv": [3, 6, 13, 12], "texture": "#stone"}
+        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
+        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
       }
     },
     {
@@ -34,10 +34,10 @@
       "from": [0, 10, 0],
       "to": [16, 14, 16],
       "faces": {
-        "north": {"uv": [0, 2, 16, 6],  "texture": "#gold", "cullface": "north"},
-        "east":  {"uv": [0, 2, 16, 6],  "texture": "#gold", "cullface": "east"},
-        "south": {"uv": [0, 2, 16, 6],  "texture": "#gold", "cullface": "south"},
-        "west":  {"uv": [0, 2, 16, 6],  "texture": "#gold", "cullface": "west"},
+        "north": {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "north"},
+        "east":  {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "east"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "south"},
+        "west":  {"uv": [0, 0, 16, 16], "texture": "#gold", "cullface": "west"},
         "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
         "down":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
       }
