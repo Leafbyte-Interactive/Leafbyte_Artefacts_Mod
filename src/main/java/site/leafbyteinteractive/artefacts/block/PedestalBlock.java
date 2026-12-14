@@ -43,15 +43,16 @@ public final class PedestalBlock extends Block {
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!findDisplayedItems(level, pos).isEmpty()) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "This pedestal already has an artefact displayed."), true);
+            player.sendSystemMessage(Component.literal(
+                    "This pedestal already has an artefact displayed."));
             return InteractionResult.CONSUME;
         }
 
         ItemEntity display = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5,
                 heldStack.copyWithCount(1));
-        display.addTag(DISPLAY_TAG);
+        display.setCustomName(Component.literal(DISPLAY_TAG));
+        display.setCustomNameVisible(false);
         display.setNoGravity(true);
         display.setDeltaMovement(Vec3.ZERO);
         display.setNeverPickUp();
@@ -60,7 +61,7 @@ public final class PedestalBlock extends Block {
         if (!player.getAbilities().instabuild) heldStack.shrink(1);
         level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT,
                 SoundSource.BLOCKS, 0.8F, 1.25F);
-        level.sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
+        ((ServerLevel) level).sendParticles(pickupParticle, pos.getX() + 0.5, pos.getY() + 1.15,
                 pos.getZ() + 0.5, 18, 0.2, 0.18, 0.2, 0.025);
         return InteractionResult.CONSUME;
     }
@@ -71,8 +72,8 @@ public final class PedestalBlock extends Block {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         List<ItemEntity> displayedItems = findDisplayedItems(level, pos);
         if (displayedItems.isEmpty()) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "Place the matching artefact here to display it."), true);
+            player.sendSystemMessage(Component.literal(
+                    "Place the matching artefact here to display it."));
             return InteractionResult.CONSUME;
         }
 
@@ -93,7 +94,7 @@ public final class PedestalBlock extends Block {
             double angle = Math.PI * 2.0 * i / 24.0;
             double dx = Math.cos(angle) * 0.28;
             double dz = Math.sin(angle) * 0.28;
-            level.sendParticles(pickupParticle, x, y, z, 1, dx, 0.12 + (i % 3) * 0.04, dz, 0.01);
+            ((ServerLevel) level).sendParticles(pickupParticle, x, y, z, 1, dx, 0.12 + (i % 3) * 0.04, dz, 0.01);
         }
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
                 SoundSource.BLOCKS, 0.65F, 1.35F);
@@ -101,27 +102,25 @@ public final class PedestalBlock extends Block {
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos,
-                         BlockState newState, boolean movedByPiston) {
-        if (state.getBlock() != newState.getBlock() && !level.isClientSide()) {
-            for (ItemEntity display : findDisplayedItems(level, pos)) {
-                ItemStack stack = display.getItem().copy();
-                display.discard();
-                ItemEntity dropped = new ItemEntity(level,
-                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
-                dropped.setNoGravity(false);
-                dropped.setPickUpDelay(0);
-                dropped.setDeltaMovement(0.0, 0.08, 0.0);
-                level.addFreshEntity(dropped);
-            }
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level,
+                                                BlockPos pos, boolean movedByPiston) {
+        for (ItemEntity display : findDisplayedItems(level, pos)) {
+            ItemStack stack = display.getItem().copy();
+            display.discard();
+            ItemEntity dropped = new ItemEntity(level,
+                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
+            dropped.setPickUpDelay(0);
+            dropped.setDeltaMovement(0.0, 0.08, 0.0);
+            level.addFreshEntity(dropped);
         }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     private static List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
         AABB area = new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
                 pos.getX() + 0.9, pos.getY() + 1.8, pos.getZ() + 0.9);
         return level.getEntitiesOfClass(ItemEntity.class, area,
-                item -> !item.isRemoved() && item.getTags().contains(DISPLAY_TAG));
+                item -> !item.isRemoved() && item.hasCustomName()
+                        && DISPLAY_TAG.equals(item.getCustomName().getString()));
     }
 }
