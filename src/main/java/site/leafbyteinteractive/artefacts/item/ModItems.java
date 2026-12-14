@@ -45,7 +45,7 @@ public final class ModItems {
                     .displayItems((parameters, output) -> {
                         output.accept(CROWN);
                         output.accept(STAFF);
-                        output.accept(ModBlocks.PEDESTAL_ITEM);
+                        output.accept(ModBlocks.CROWN_PEDESTAL_ITEM);\n                        output.accept(ModBlocks.STAFF_PEDESTAL_ITEM);
                     })
                     .build());
 
