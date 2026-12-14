@@ -3,6 +3,7 @@ package site.leafbyteinteractive.artefacts.item;
 import java.util.function.Function;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -33,7 +34,7 @@ public final class ModItems {
     }
 
     private static Item register(String path, Function<Item.Properties, Item> factory, Item.Properties properties) {
-        return Registry.register(Registries.ITEM,
+        return Registry.register(BuiltInRegistries.ITEM,
                 Identifier.fromNamespaceAndPath("leafbyte_artefacts", path),
                 factory.apply(properties));
     }
