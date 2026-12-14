@@ -71,7 +71,9 @@ public final class PedestalBlock extends Block {
         display.discard();
 
         if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            ItemEntity dropped = new ItemEntity(level, player.getX(), player.getY() + 1.0,
+                    player.getZ(), stack);
+            level.addFreshEntity(dropped);
         }
 
         return InteractionResult.SUCCESS;
@@ -81,6 +83,6 @@ public final class PedestalBlock extends Block {
         AABB area = new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
                 pos.getX() + 0.9, pos.getY() + 1.8, pos.getZ() + 0.9);
         return level.getEntitiesOfClass(ItemEntity.class, area,
-                item -> !item.isRemoved() && item.hasNoGravity());
+                item -> !item.isRemoved() && item.getPickUpDelay() == 32767);
     }
 }
