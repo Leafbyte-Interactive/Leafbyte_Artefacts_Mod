@@ -28,21 +28,20 @@ public final class StaffItem extends Item {
         if (player.isCrouching()) {
             StaffHandler.gravityBurst(player);
         } else {
-            Vec3 direction = player.getLookAngle().scale(1.6);
-            LargeFireball fireball = new LargeFireball(level, player, direction, 3);
-            fireball.setPos(player.getX(), player.getEyeY(), player.getZ());
+            Vec3 look = player.getLookAngle().normalize();
+            Vec3 spawn = player.position().add(look.scale(0.9))
+                    .add(0.0, player.getBbHeight() * 0.62, 0.0);
+            LargeFireball fireball = new LargeFireball(level, player, look.scale(1.6), 3);
+            fireball.setPos(spawn.x, spawn.y, spawn.z);
             level.addFreshEntity(fireball);
 
             ServerLevel serverLevel = (ServerLevel) level;
             serverLevel.sendParticles(ParticleTypes.FLAME,
-                    fireball.getX(), fireball.getY(), fireball.getZ(),
-                    14, 0.18, 0.18, 0.18, 0.035);
+                    spawn.x, spawn.y, spawn.z, 14, 0.18, 0.18, 0.18, 0.035);
             serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    fireball.getX(), fireball.getY(), fireball.getZ(),
-                    7, 0.12, 0.12, 0.12, 0.025);
+                    spawn.x, spawn.y, spawn.z, 7, 0.12, 0.12, 0.12, 0.025);
             serverLevel.sendParticles(ParticleTypes.SOUL,
-                    player.getX(), player.getEyeY(), player.getZ(),
-                    8, 0.18, 0.18, 0.18, 0.025);
+                    spawn.x, spawn.y, spawn.z, 8, 0.18, 0.18, 0.18, 0.025);
             level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
         }
@@ -56,7 +55,6 @@ public final class StaffItem extends Item {
         ServerLevel level = (ServerLevel) target.level();
 
         if (player.isCrouching()) {
-            // Crouching attacks are exclusively Soul Drain. They never launch TNT.
             StaffHandler.attachSoulDrain(player, target);
             level.sendParticles(ParticleTypes.SOUL,
                     target.getX(), target.getY() + target.getBbHeight() * 0.7, target.getZ(),
@@ -69,11 +67,10 @@ public final class StaffItem extends Item {
             return;
         }
 
-        // Normal attacks launch TNT. Soul Drain is not attached in this mode.
         Vec3 direction = player.getLookAngle().normalize();
         PrimedTnt tnt = new PrimedTnt(player.level(),
                 player.getX() + direction.x * 0.8,
-                player.getEyeY() + direction.y * 0.8,
+                player.getEyeY() + direction.y * 0.5,
                 player.getZ() + direction.z * 0.8,
                 player);
         tnt.setFuse(40);
