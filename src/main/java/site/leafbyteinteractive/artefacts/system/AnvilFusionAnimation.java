@@ -3,146 +3,175 @@ package site.leafbyteinteractive.artefacts.system;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import site.leafbyteinteractive.artefacts.block.FusionAltarBlock;
 import site.leafbyteinteractive.artefacts.item.ModItems;
 
-/**
- * A server-driven, visible-to-everyone fusion sequence for the Crown and Staff.
- */
+/** A server-driven fusion sequence visible to everyone nearby. */
 public final class AnvilFusionAnimation {
     private static final List<Fusion> ACTIVE = new ArrayList<>();
-    private static final int DURATION = 58;
+    private static final int DURATION = 78;
 
     private AnvilFusionAnimation() {}
 
-    public static void start(ServerLevel level, BlockPos anvilPos, ItemStack crown, ItemStack staff) {
-        double x = anvilPos.getX() + 0.5;
-        double y = anvilPos.getY() + 1.25;
-        double z = anvilPos.getZ() + 0.5;
+    /** Legacy entry point retained for compatibility with the former anvil integration. */
+    public static void start(ServerLevel level, BlockPos pos, ItemStack crown, ItemStack staff) {
+        begin(level, pos, crown, staff, null);
+    }
 
-        ItemEntity crownDisplay = new ItemEntity(level, x - 0.85, y, z, crown.copyWithCount(1));
-        ItemEntity staffDisplay = new ItemEntity(level, x + 0.85, y, z, staff.copyWithCount(1));
-        crownDisplay.setNoGravity(true);
-        staffDisplay.setNoGravity(true);
-        crownDisplay.setPickUpDelay(32767);
-        staffDisplay.setPickUpDelay(32767);
-        crownDisplay.setDeltaMovement(Vec3.ZERO);
-        staffDisplay.setDeltaMovement(Vec3.ZERO);
+    public static void startAltar(ServerLevel level, BlockPos pos, UUID owner) {
+        begin(level, pos, new ItemStack(ModItems.CROWN), new ItemStack(ModItems.STAFF), owner);
+    }
+
+    private static void begin(ServerLevel level, BlockPos pos, ItemStack crown, ItemStack staff, UUID owner) {
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 1.35;
+        double z = pos.getZ() + 0.5;
+        ItemEntity crownDisplay = display(level, x - 0.9, y, z, crown);
+        ItemEntity staffDisplay = display(level, x + 0.9, y, z, staff);
         level.addFreshEntity(crownDisplay);
         level.addFreshEntity(staffDisplay);
+        ACTIVE.add(new Fusion(level, pos.immutable(), new Vec3(x, y, z),
+                crownDisplay, staffDisplay, owner));
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.75F);
+    }
 
-        ACTIVE.add(new Fusion(level, new Vec3(x, y, z), crownDisplay, staffDisplay));
+    private static ItemEntity display(ServerLevel level, double x, double y, double z, ItemStack stack) {
+        ItemEntity entity = new ItemEntity(level, x, y, z, stack.copyWithCount(1));
+        entity.setNoGravity(true);
+        entity.setInvulnerable(true);
+        entity.setPickUpDelay(32767);
+        entity.setDeltaMovement(Vec3.ZERO);
+        return entity;
     }
 
     public static void tick(MinecraftServer server) {
         Iterator<Fusion> iterator = ACTIVE.iterator();
         while (iterator.hasNext()) {
-            Fusion fusion = iterator.next();
-            if (fusion.level.getServer() != server) continue;
+            Fusion f = iterator.next();
+            if (f.level.getServer() != server) continue;
+            f.age++;
 
-            fusion.age++;
-            if (fusion.age <= 42) {
-                double progress = fusion.age / 42.0;
-                double radius = 0.85 * (1.0 - progress);
-                double height = 0.18 + progress * 1.25;
-                double angle = fusion.age * 0.19;
+            if (f.age <= 54) {
+                double p = f.age / 54.0;
+                double radius = 0.9 * (1.0 - p);
+                double rise = 0.18 + p * 1.5;
+                double angle = f.age * 0.22;
+                Vec3 a = new Vec3(f.centre.x + Math.cos(angle) * radius,
+                        f.centre.y + rise + Math.sin(angle * 1.6) * 0.12,
+                        f.centre.z + Math.sin(angle) * radius);
+                Vec3 b = new Vec3(f.centre.x - Math.cos(angle) * radius,
+                        f.centre.y + rise - Math.sin(angle * 1.6) * 0.12,
+                        f.centre.z - Math.sin(angle) * radius);
+                f.crown.setPos(a.x, a.y, a.z);
+                f.staff.setPos(b.x, b.y, b.z);
 
-                Vec3 crownPos = new Vec3(
-                        fusion.centre.x + Math.cos(angle) * radius,
-                        fusion.centre.y + height + Math.sin(angle * 1.7) * 0.12,
-                        fusion.centre.z + Math.sin(angle) * radius);
-                Vec3 staffPos = new Vec3(
-                        fusion.centre.x + Math.cos(angle + Math.PI) * radius,
-                        fusion.centre.y + height + Math.sin(angle * 1.7 + Math.PI) * 0.12,
-                        fusion.centre.z + Math.sin(angle + Math.PI) * radius);
-                fusion.crown.setPos(crownPos.x, crownPos.y, crownPos.z);
-                fusion.staff.setPos(staffPos.x, staffPos.y, staffPos.z);
-
-                for (int i = 0; i < 3; i++) {
-                    double spin = angle + i * Math.PI * 2.0 / 3.0;
-                    double ringRadius = 0.55 + Math.sin(progress * Math.PI) * 0.65;
-                    double px = fusion.centre.x + Math.cos(spin) * ringRadius;
-                    double pz = fusion.centre.z + Math.sin(spin) * ringRadius;
-                    fusion.level.sendParticles(ParticleTypes.END_ROD, px,
-                            fusion.centre.y + height * 0.65, pz, 2, 0.025, 0.04, 0.025, 0.005);
-                    fusion.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, px,
-                            fusion.centre.y + height * 0.65, pz, 1, 0.02, 0.03, 0.02, 0.003);
+                for (int i = 0; i < 4; i++) {
+                    double theta = angle * 1.4 + i * Math.PI / 2.0;
+                    double ring = 0.45 + Math.sin(p * Math.PI) * 0.8;
+                    double px = f.centre.x + Math.cos(theta) * ring;
+                    double pz = f.centre.z + Math.sin(theta) * ring;
+                    f.level.sendParticles(ParticleTypes.END_ROD, px, f.centre.y + rise * 0.7, pz,
+                            3, 0.025, 0.035, 0.025, 0.004);
+                    f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, px, f.centre.y + rise * 0.7, pz,
+                            2, 0.02, 0.03, 0.02, 0.003);
                 }
-
-                fusion.level.sendParticles(ParticleTypes.ENCHANT,
-                        fusion.centre.x, fusion.centre.y + height, fusion.centre.z,
-                        8, 0.35, 0.28, 0.35, 0.8);
-                if (fusion.age == 1 || fusion.age == 22) {
-                    fusion.level.playSound(null, BlockPos.containing(fusion.centre.x, fusion.centre.y, fusion.centre.z),
-                            SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.1F, 1.25F);
+                f.level.sendParticles(ParticleTypes.ENCHANT, f.centre.x, f.centre.y + rise,
+                        f.centre.z, 10, 0.4, 0.3, 0.4, 0.7);
+                if (f.age == 18 || f.age == 36) {
+                    f.level.playSound(null, f.pos, SoundEvents.BEACON_POWER_SELECT,
+                            SoundSource.BLOCKS, 1.2F, f.age == 18 ? 1.1F : 1.5F);
                 }
-            } else if (fusion.age == 43) {
-                fusion.crown.discard();
-                fusion.staff.discard();
-                fusion.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                        fusion.centre.x, fusion.centre.y + 1.2, fusion.centre.z, 1, 0, 0, 0, 0);
-                fusion.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                        fusion.centre.x, fusion.centre.y + 1.0, fusion.centre.z,
-                        100, 0.5, 0.65, 0.5, 0.12);
-                fusion.level.sendParticles(ParticleTypes.END_ROD,
-                        fusion.centre.x, fusion.centre.y + 1.0, fusion.centre.z,
-                        90, 0.65, 0.8, 0.65, 0.16);
-                fusion.level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                        fusion.centre.x, fusion.centre.y + 1.0, fusion.centre.z,
-                        140, 0.7, 0.7, 0.7, 0.22);
-
-                ItemEntity result = new ItemEntity(fusion.level,
-                        fusion.centre.x, fusion.centre.y + 1.55, fusion.centre.z,
-                        new ItemStack(ModItems.SUPER_STAFF));
-                result.setNoGravity(true);
-                result.setPickUpDelay(32767);
-                fusion.level.addFreshEntity(result);
-                fusion.resultDisplay = result;
-
-                fusion.level.playSound(null, BlockPos.containing(fusion.centre),
-                        SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 2.0F, 0.55F);
-                fusion.level.playSound(null, BlockPos.containing(fusion.centre),
-                        SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.7F);
-                fusion.level.playSound(null, BlockPos.containing(fusion.centre),
-                        SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.2F, 1.3F);
-            } else if (fusion.age < DURATION && fusion.resultDisplay != null) {
-                double bob = Math.sin((fusion.age - 43) * 0.18) * 0.08;
-                fusion.resultDisplay.setPos(fusion.centre.x,
-                        fusion.centre.y + 1.55 + bob, fusion.centre.z);
-                fusion.level.sendParticles(ParticleTypes.END_ROD,
-                        fusion.centre.x, fusion.centre.y + 1.65 + bob, fusion.centre.z,
-                        3, 0.12, 0.12, 0.12, 0.015);
+            } else if (f.age == 55) {
+                f.crown.discard();
+                f.staff.discard();
+                f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
+                        f.centre.x, f.centre.y + 1.5, f.centre.z, 1, 0, 0, 0, 0);
+                f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        f.centre.x, f.centre.y + 1.2, f.centre.z, 120, 0.55, 0.7, 0.55, 0.13);
+                f.level.sendParticles(ParticleTypes.END_ROD,
+                        f.centre.x, f.centre.y + 1.2, f.centre.z, 110, 0.7, 0.85, 0.7, 0.16);
+                f.level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                        f.centre.x, f.centre.y + 1.2, f.centre.z, 150, 0.75, 0.75, 0.75, 0.2);
+                ItemStack result = namedAetherion();
+                f.resultDisplay = display(f.level, f.centre.x, f.centre.y + 1.75, f.centre.z, result);
+                f.level.addFreshEntity(f.resultDisplay);
+                f.level.playSound(null, f.pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 2.0F, 0.55F);
+                f.level.playSound(null, f.pos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 1.4F, 1.25F);
+                f.level.playSound(null, f.pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.8F, 0.7F);
+            } else if (f.age < DURATION && f.resultDisplay != null) {
+                double bob = Math.sin((f.age - 55) * 0.18) * 0.09;
+                f.resultDisplay.setPos(f.centre.x, f.centre.y + 1.75 + bob, f.centre.z);
+                f.level.sendParticles(ParticleTypes.END_ROD,
+                        f.centre.x, f.centre.y + 1.85 + bob, f.centre.z, 4,
+                        0.12, 0.14, 0.12, 0.012);
             } else {
-                fusion.crown.discard();
-                fusion.staff.discard();
-                if (fusion.resultDisplay != null) fusion.resultDisplay.discard();
+                f.crown.discard();
+                f.staff.discard();
+                if (f.resultDisplay != null) f.resultDisplay.discard();
+                if (f.owner != null) {
+                    ServerPlayer player = f.level.getServer().getPlayerList().getPlayer(f.owner);
+                    ItemStack reward = namedAetherion();
+                    if (player != null) {
+                        if (!player.getInventory().add(reward)) {
+                            ItemEntity dropped = new ItemEntity(f.level, f.centre.x, f.centre.y + 1.0,
+                                    f.centre.z, reward);
+                            f.level.addFreshEntity(dropped);
+                        }
+                        player.sendSystemMessage(Component.literal(
+                                "THE WORLDFORGING IS COMPLETE. Aetherion, the Worldforged, is yours."));
+                    } else {
+                        f.level.addFreshEntity(new ItemEntity(f.level, f.centre.x,
+                                f.centre.y + 1.0, f.centre.z, reward));
+                    }
+                    if (f.level.getBlockState(f.pos).hasProperty(FusionAltarBlock.HAS_CROWN)) {
+                        f.level.setBlock(f.pos, f.level.getBlockState(f.pos)
+                                .setValue(FusionAltarBlock.HAS_CROWN, false)
+                                .setValue(FusionAltarBlock.HAS_STAFF, false), 3);
+                    }
+                }
                 iterator.remove();
             }
         }
     }
 
+    private static ItemStack namedAetherion() {
+        ItemStack stack = new ItemStack(ModItems.SUPER_STAFF);
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.leafbyte_artefacts.super_staff"));
+        return stack;
+    }
+
     private static final class Fusion {
         private final ServerLevel level;
+        private final BlockPos pos;
         private final Vec3 centre;
         private final ItemEntity crown;
         private final ItemEntity staff;
+        private final UUID owner;
         private ItemEntity resultDisplay;
         private int age;
 
-        private Fusion(ServerLevel level, Vec3 centre, ItemEntity crown, ItemEntity staff) {
+        private Fusion(ServerLevel level, BlockPos pos, Vec3 centre,
+                       ItemEntity crown, ItemEntity staff, UUID owner) {
             this.level = level;
+            this.pos = pos;
             this.centre = centre;
             this.crown = crown;
             this.staff = staff;
+            this.owner = owner;
         }
     }
 }
