@@ -30,18 +30,18 @@ public final class SuperStaffItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        Vec3 direction = player.getLookAngle().scale(1.8);
-        LargeFireball fireball = new LargeFireball(level, player, direction, 12);
-        fireball.setPos(player.getX(), player.getEyeY(), player.getZ());
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 spawn = player.position().add(look.scale(1.0))
+                .add(0.0, player.getBbHeight() * 0.62, 0.0);
+        LargeFireball fireball = new LargeFireball(level, player, look.scale(1.8), 12);
+        fireball.setPos(spawn.x, spawn.y, spawn.z);
         level.addFreshEntity(fireball);
 
         ServerLevel serverLevel = (ServerLevel) level;
         serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                fireball.getX(), fireball.getY(), fireball.getZ(),
-                36, 0.28, 0.28, 0.28, 0.06);
+                spawn.x, spawn.y, spawn.z, 36, 0.28, 0.28, 0.28, 0.06);
         serverLevel.sendParticles(ParticleTypes.END_ROD,
-                fireball.getX(), fireball.getY(), fireball.getZ(),
-                22, 0.2, 0.2, 0.2, 0.045);
+                spawn.x, spawn.y, spawn.z, 22, 0.2, 0.2, 0.2, 0.045);
         level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SHOOT,
                 SoundSource.PLAYERS, 1.4F, 0.65F);
         return InteractionResult.SUCCESS;
@@ -68,7 +68,7 @@ public final class SuperStaffItem extends Item {
         Vec3 direction = player.getLookAngle().normalize();
         PrimedTnt tnt = new PrimedTnt(player.level(),
                 player.getX() + direction.x * 0.8,
-                player.getEyeY() + direction.y * 0.8,
+                player.getEyeY() + direction.y * 0.5,
                 player.getZ() + direction.z * 0.8,
                 player);
         tnt.setFuse(20);
