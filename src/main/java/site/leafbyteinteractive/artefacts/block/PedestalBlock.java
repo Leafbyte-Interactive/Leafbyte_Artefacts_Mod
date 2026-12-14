@@ -22,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class PedestalBlock extends Block {
+    private static final String DISPLAY_TAG = "leafbyte_artefacts_pedestal_display";
     private final Identifier acceptedItem;
     private final ParticleOptions pickupParticle;
 
@@ -36,16 +37,21 @@ public final class PedestalBlock extends Block {
     protected InteractionResult useItemOn(ItemStack heldStack, BlockState state, Level level,
                                            BlockPos pos, Player player, InteractionHand hand,
                                            BlockHitResult hit) {
-        if (heldStack.isEmpty()) return InteractionResult.PASS;
-        if (!BuiltInRegistries.ITEM.getKey(heldStack.getItem()).equals(acceptedItem)) {
+        if (heldStack.isEmpty()
+                || !BuiltInRegistries.ITEM.getKey(heldStack.getItem()).equals(acceptedItem)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!findDisplayedItems(level, pos).isEmpty()) return InteractionResult.CONSUME;
+        if (!findDisplayedItems(level, pos).isEmpty()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "This pedestal already has an artefact displayed."), true);
+            return InteractionResult.CONSUME;
+        }
 
         ItemEntity display = new ItemEntity(level,
                 pos.getX() + 0.5, pos.getY() + 1.08, pos.getZ() + 0.5,
                 heldStack.copyWithCount(1));
+        display.addTag(DISPLAY_TAG);
         display.setNoGravity(true);
         display.setDeltaMovement(Vec3.ZERO);
         display.setNeverPickUp();
@@ -62,7 +68,11 @@ public final class PedestalBlock extends Block {
                                                 Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         List<ItemEntity> displayedItems = findDisplayedItems(level, pos);
-        if (displayedItems.isEmpty()) return InteractionResult.PASS;
+        if (displayedItems.isEmpty()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Place the matching artefact here to display it."), true);
+            return InteractionResult.CONSUME;
+        }
 
         ItemEntity display = displayedItems.getFirst();
         ItemStack stack = display.getItem().copy();
@@ -79,17 +89,33 @@ public final class PedestalBlock extends Block {
             double angle = Math.PI * 2.0 * i / 24.0;
             double dx = Math.cos(angle) * 0.28;
             double dz = Math.sin(angle) * 0.28;
-            level.addParticle(pickupParticle, x, y, z, dx, 0.12 + (i % 3) * 0.04, dz);
+            level.sendParticles(pickupParticle, x, y, z, 1, dx, 0.12 + (i % 3) * 0.04, dz, 0.01);
         }
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP,
                 SoundSource.BLOCKS, 0.65F, 1.35F);
         return InteractionResult.SUCCESS;
     }
 
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos,
+                         BlockState newState, boolean movedByPiston) {
+        if (state.getBlock() != newState.getBlock() && !level.isClientSide()) {
+            for (ItemEntity display : findDisplayedItems(level, pos)) {
+                ItemStack stack = display.getItem().copy();
+                display.discard();
+                ItemEntity dropped = new ItemEntity(level,
+                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
+                dropped.setDeltaMovement(0.0, 0.18, 0.0);
+                level.addFreshEntity(dropped);
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     private static List<ItemEntity> findDisplayedItems(Level level, BlockPos pos) {
         AABB area = new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
                 pos.getX() + 0.9, pos.getY() + 1.8, pos.getZ() + 0.9);
         return level.getEntitiesOfClass(ItemEntity.class, area,
-                item -> !item.isRemoved() && item.isNoGravity());
+                item -> !item.isRemoved() && item.getTags().contains(DISPLAY_TAG));
     }
 }
