@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import site.leafbyteinteractive.artefacts.block.FusionAltarBlock;
 import site.leafbyteinteractive.artefacts.item.ModItems;
@@ -124,6 +125,13 @@ public final class AnvilFusionAnimation {
             } else if (f.age == ORBIT_DURATION + 1) {
                 f.crown.discard();
                 f.staff.discard();
+
+                ServerPlayer forger = f.owner == null ? null
+                        : f.level.getServer().getPlayerList().getPlayer(f.owner);
+                // The forger is the explosion source, protecting them from the blast.
+                // Terrain and nearby entities still receive normal explosion effects.
+                f.level.explode(forger, f.centre.x, f.centre.y + 0.55, f.centre.z,
+                        4.5F, false, Level.ExplosionInteraction.TNT);
 
                 // A short, deliberate fusion pulse separates the convergence from the reveal.
                 f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,

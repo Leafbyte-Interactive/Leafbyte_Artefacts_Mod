@@ -2,114 +2,197 @@
   "textures": {
     "particle": "leafbyte_artefacts:block/altar_stone",
     "stone": "leafbyte_artefacts:block/altar_stone",
-    "gold": "leafbyte_artefacts:block/altar_gold",
-    "crown_gold": "leafbyte_artefacts:block/crown_gold",
-    "crown_gem": "leafbyte_artefacts:block/crown_gem"
+    "gold": "leafbyte_artefacts:block/altar_gold"
   },
   "elements": [
     {
       "name": "bottom_plinth",
-      "from": [2, 0, 2],
-      "to": [14, 3, 14],
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone",
+          "cullface": "down"
+        }
       }
     },
     {
       "name": "pillar",
-      "from": [5, 3, 5],
-      "to": [11, 13, 11],
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        }
       }
     },
     {
       "name": "top_plate",
-      "from": [2, 13, 2],
-      "to": [14, 16, 14],
+      "from": [
+        2,
+        13,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#gold"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#gold"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#gold"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#gold"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#stone"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#stone"}
-      }
-    },
-    {
-      "name": "crown_band_north",
-      "from": [4.5, 16, 4.5],
-      "to": [11.5, 18.5, 5.5],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#crown_gold"}
-      }
-    },
-    {
-      "name": "crown_band_south",
-      "from": [4.5, 16, 10.5],
-      "to": [11.5, 18.5, 11.5],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#crown_gold"}
-      }
-    },
-    {
-      "name": "crown_band_west",
-      "from": [4.5, 16, 5.5],
-      "to": [5.5, 18.5, 10.5],
-      "faces": {
-        "east": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "up":   {"uv": [0, 0, 16, 16], "texture": "#crown_gold"}
-      }
-    },
-    {
-      "name": "crown_band_east",
-      "from": [10.5, 16, 5.5],
-      "to": [11.5, 18.5, 10.5],
-      "faces": {
-        "east": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "up":   {"uv": [0, 0, 16, 16], "texture": "#crown_gold"}
-      }
-    },
-    {
-      "name": "crown_spire",
-      "from": [6.75, 18.5, 4.5],
-      "to": [9.25, 20.5, 5.5],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#crown_gold"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#crown_gold"}
-      }
-    },
-    {
-      "name": "crown_gem",
-      "from": [7.25, 17, 4.2],
-      "to": [8.75, 18.5, 4.7],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#crown_gem"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#crown_gem"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#crown_gem"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#crown_gem"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#crown_gem"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#stone"
+        }
       }
     }
   ]

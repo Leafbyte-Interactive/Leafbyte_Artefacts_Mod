@@ -1,8 +1,16 @@
 {
   "variants": {
-    "has_crown=false,has_staff=false": { "model": "leafbyte_artefacts:block/fusion_altar" },
-    "has_crown=true,has_staff=false": { "model": "leafbyte_artefacts:block/fusion_altar_crown" },
-    "has_crown=false,has_staff=true": { "model": "leafbyte_artefacts:block/fusion_altar_staff" },
-    "has_crown=true,has_staff=true": { "model": "leafbyte_artefacts:block/fusion_altar_awakened" }
+    "has_crown=false,has_staff=false": {
+      "model": "leafbyte_artefacts:block/fusion_altar"
+    },
+    "has_crown=true,has_staff=false": {
+      "model": "leafbyte_artefacts:block/fusion_altar"
+    },
+    "has_crown=false,has_staff=true": {
+      "model": "leafbyte_artefacts:block/fusion_altar"
+    },
+    "has_crown=true,has_staff=true": {
+      "model": "leafbyte_artefacts:block/fusion_altar"
+    }
   }
 }
