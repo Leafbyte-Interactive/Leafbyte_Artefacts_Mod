@@ -1,6 +1,7 @@
 package site.leafbyteinteractive.artefacts.item;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,25 +20,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class StaffItem extends Item {
-    private static final Identifier STAFF_COOLDOWN =
-            Identifier.fromNamespaceAndPath("leafbyte_artefacts", "staff_ability");
-
     public StaffItem(Properties properties) {
         super(properties);
     }
 
-    private static boolean isStaffOnCooldown(Player player) {
-        return player.getCooldowns().isOnCooldown(STAFF_COOLDOWN);
+    private static boolean isStaffOnCooldown(Player player, ItemStack stack) {
+        return player.getCooldowns().isOnCooldown(stack);
     }
 
-    private static void startStaffCooldown(Player player, int ticks) {
-        player.getCooldowns().addCooldown(STAFF_COOLDOWN, ticks);
+    private static void startStaffCooldown(Player player, ItemStack stack, int ticks) {
+        player.getCooldowns().addCooldown(stack, ticks);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (isStaffOnCooldown(player)) return InteractionResult.CONSUME;
+        if (isStaffOnCooldown(player, player.getItemInHand(player.getUsedItemHand()))) return InteractionResult.CONSUME;
 
         if (player.isCrouching()) {
             Vec3 direction = player.getLookAngle().normalize();
@@ -48,14 +46,14 @@ public final class StaffItem extends Item {
                     player);
             tnt.setFuse(50);
             level.addFreshEntity(tnt);
-            startStaffCooldown(player, 60);
+            startStaffCooldown(player, stack, 60);
             level.playSound(null, player.blockPosition(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 1.0F, 1.0F);
         } else {
             Vec3 direction = player.getLookAngle().scale(1.6);
             LargeFireball fireball = new LargeFireball(level, player, direction, 3);
             fireball.setPos(player.getX(), player.getEyeY(), player.getZ());
             level.addFreshEntity(fireball);
-            startStaffCooldown(player, 20);
+            startStaffCooldown(player, player.getItemInHand(player.getUsedItemHand()), 20);
             level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
@@ -76,8 +74,12 @@ public final class StaffItem extends Item {
             target.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
                     SoundSource.PLAYERS, 0.35F, 1.6F);
             startStaffCooldown(player, 60);
-        } else if (!isStaffOnCooldown(player)) {
-            LightningBolt lightning = new LightningBolt(EntityType.LIGHTNING_BOLT, target.level());
+        } else if (!isStaffOnCooldown(player, stack)) {
+            @SuppressWarnings("unchecked")
+            EntityType<? extends LightningBolt> lightningType = (EntityType<? extends LightningBolt>) BuiltInRegistries.ENTITY_TYPE.getValue(
+                    Identifier.fromNamespaceAndPath("minecraft", "lightning_bolt"));
+            if (lightningType == null) return;
+            LightningBolt lightning = new LightningBolt(lightningType, target.level());
             lightning.setPos(target.getX(), target.getY(), target.getZ());
             if (player instanceof ServerPlayer serverPlayer) {
                 lightning.setCause(serverPlayer);
