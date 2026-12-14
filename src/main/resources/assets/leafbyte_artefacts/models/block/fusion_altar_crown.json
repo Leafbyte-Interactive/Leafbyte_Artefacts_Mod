@@ -4,8 +4,8 @@
     "stone": "leafbyte_artefacts:block/altar_stone",
     "gold": "leafbyte_artefacts:block/altar_gold",
     "core": "leafbyte_artefacts:block/altar_core",
-    "crown_gold": "leafbyte_artefacts:block/crown_gold",
-    "crown_gem": "leafbyte_artefacts:block/crown_gem"
+    "crown_gold": "leafbyte_artefacts:item/crown_gold",
+    "crown_gem": "leafbyte_artefacts:item/crown_gem"
   },
   "elements": [
     {
