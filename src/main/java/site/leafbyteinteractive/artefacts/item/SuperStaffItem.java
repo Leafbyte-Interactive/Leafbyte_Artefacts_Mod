@@ -31,8 +31,8 @@ public final class SuperStaffItem extends Item {
         }
 
         Vec3 look = player.getLookAngle().normalize();
-        Vec3 spawn = player.position().add(look.scale(1.0))
-                .add(0.0, player.getBbHeight() * 0.62, 0.0);
+        Vec3 spawn = player.position().add(look.scale(1.9))
+                .add(0.0, player.getBbHeight() * 0.48, 0.0);
         LargeFireball fireball = new LargeFireball(level, player, look.scale(1.8), 12);
         fireball.setPos(spawn.x, spawn.y, spawn.z);
         level.addFreshEntity(fireball);
@@ -67,9 +67,9 @@ public final class SuperStaffItem extends Item {
 
         Vec3 direction = player.getLookAngle().normalize();
         PrimedTnt tnt = new PrimedTnt(player.level(),
-                player.getX() + direction.x * 0.8,
-                player.getEyeY() + direction.y * 0.5,
-                player.getZ() + direction.z * 0.8,
+                player.getX() + direction.x * 1.0,
+                player.getEyeY() + direction.y * 0.4,
+                player.getZ() + direction.z * 1.0,
                 player);
         tnt.setFuse(20);
         tnt.setDeltaMovement(direction.scale(1.6).add(0.0, 0.25, 0.0));
