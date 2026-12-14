@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import site.leafbyteinteractive.artefacts.item.ModItems;
 
 public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
@@ -54,7 +53,9 @@ public final class StaffHandler {
             }
 
             if (player.isCrouching() && player.tickCount % 10 == 0) {
-                if (target.hurt(player.damageSources().magic(), 1.0F)) {
+                float healthBefore = target.getHealth();
+                target.hurt(player.damageSources().magic(), 1.0F);
+                if (target.getHealth() < healthBefore) {
                     player.heal(1.0F);
                     target.level().addParticle(ParticleTypes.SOUL,
                             target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ(),
