@@ -88,8 +88,6 @@ public final class AnvilFusionAnimation {
             } else if (fusion.age == 43) {
                 fusion.crown.discard();
                 fusion.staff.discard();
-                fusion.level.sendParticles(ParticleTypes.FLASH,
-                        fusion.centre.x, fusion.centre.y + 1.35, fusion.centre.z, 1, 0, 0, 0, 0);
                 fusion.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
                         fusion.centre.x, fusion.centre.y + 1.2, fusion.centre.z, 1, 0, 0, 0, 0);
                 fusion.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
