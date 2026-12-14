@@ -32,12 +32,12 @@ public final class LeafbyteArtefacts implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(ToggleShieldPayload.TYPE, (payload, context) -> {
             var player = context.player();
             if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.CROWN)) {
-                player.displayClientMessage(Component.literal("You must be wearing the Crown."), true);
+                player.sendSystemMessage(Component.literal("You must be wearing the Crown."));
                 return;
             }
             boolean enabled = CrownHandler.toggleLightningShield(player);
-            player.displayClientMessage(Component.literal(
-                    "Lightning Shield " + (enabled ? "enabled" : "disabled") + "."), true);
+            player.sendSystemMessage(Component.literal(
+                    "Lightning Shield " + (enabled ? "enabled" : "disabled") + "."));
         });
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
