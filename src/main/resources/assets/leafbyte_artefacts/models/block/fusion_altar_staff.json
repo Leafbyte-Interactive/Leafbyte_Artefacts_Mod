@@ -1,4 +1,4 @@
 {
   "parent": "leafbyte_artefacts:block/fusion_altar",
-  "textures": { "accent": "minecraft:block/soul_lantern" }
+  "textures": { "accent": "leafbyte_artefacts:item/staff_crystal" }
 }
