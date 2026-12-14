@@ -102,6 +102,12 @@ public final class StaffHandler {
                 continue;
             }
 
+            if (!player.isCrouching()) {
+                // Releasing crouch immediately ends the channel.
+                SOUL_DRAINS.remove(player.getUUID());
+                continue;
+            }
+
             if (player.isCrouching()) {
                 // Draw a flowing soul stream from the target towards the wielder.
                 if (player.tickCount % 2 == 0) {
