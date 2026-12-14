@@ -1,5 +1,7 @@
 package site.leafbyteinteractive.artefacts.item;
 
+import java.util.function.Function;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -9,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 
 public final class ModItems {
-    public static final Item CROWN = register("crown",
+    public static final Item CROWN = register("crown", CrownItem::new,
             new Item.Properties()
                     .setId(key("crown"))
                     .stacksTo(1)
@@ -17,7 +19,7 @@ public final class ModItems {
                     .fireResistant()
                     .equippable(EquipmentSlot.HEAD));
 
-    public static final Item STAFF = register("staff",
+    public static final Item STAFF = register("staff", StaffItem::new,
             new Item.Properties()
                     .setId(key("staff"))
                     .stacksTo(1)
@@ -30,10 +32,10 @@ public final class ModItems {
         return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("leafbyte_artefacts", path));
     }
 
-    private static Item register(String path, Item.Properties properties) {
+    private static Item register(String path, Function<Item.Properties, Item> factory, Item.Properties properties) {
         return Registry.register(Registries.ITEM,
                 Identifier.fromNamespaceAndPath("leafbyte_artefacts", path),
-                new Item(properties));
+                factory.apply(properties));
     }
 
     public static void initialize() {
