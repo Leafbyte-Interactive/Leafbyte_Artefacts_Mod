@@ -16,12 +16,7 @@ public final class CrownItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!player.isCrouching()) return super.use(level, player, hand);
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-
-        boolean enabled = CrownHandler.toggleLightningShield(player);
-        player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal(
-                        "Lightning Shield " + (enabled ? "enabled" : "disabled")),
-                true);
+        CrownHandler.toggleLightningShield(player);
         return InteractionResult.SUCCESS;
     }
 }
