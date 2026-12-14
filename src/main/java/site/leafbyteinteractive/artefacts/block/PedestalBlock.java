@@ -102,14 +102,10 @@ public final class PedestalBlock extends Block {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level,
                                                 BlockPos pos, boolean movedByPiston) {
+        // Pedestals are intentionally non-dropping. Their displayed artefact is
+        // destroyed with the pedestal so breaking and replacing it cannot duplicate it.
         for (ItemEntity display : findDisplayedItems(level, pos)) {
-            ItemStack stack = display.getItem().copy();
             display.discard();
-            ItemEntity dropped = new ItemEntity(level,
-                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
-            dropped.setPickUpDelay(0);
-            dropped.setDeltaMovement(0.0, 0.08, 0.0);
-            level.addFreshEntity(dropped);
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
