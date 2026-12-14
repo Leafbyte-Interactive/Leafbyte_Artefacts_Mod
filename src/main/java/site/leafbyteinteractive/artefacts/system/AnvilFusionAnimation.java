@@ -82,8 +82,8 @@ public final class AnvilFusionAnimation {
                         fusion.centre.x, fusion.centre.y + height, fusion.centre.z,
                         8, 0.35, 0.28, 0.35, 0.8);
                 if (fusion.age == 1 || fusion.age == 22) {
-                    fusion.level.playSound(null, BlockPos.containing(fusion.centre),
-                            SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.1F, 1.25F);
+                    fusion.level.playSound(null, BlockPos.containing(fusion.centre.x, fusion.centre.y, fusion.centre.z),
+                            SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.1F, 1.25F);
                 }
             } else if (fusion.age == 43) {
                 fusion.crown.discard();
