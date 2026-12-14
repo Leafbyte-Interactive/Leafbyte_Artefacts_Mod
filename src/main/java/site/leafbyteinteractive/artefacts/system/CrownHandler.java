@@ -19,10 +19,7 @@ public final class CrownHandler {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
             boolean wearingCrown = helmet.is(ModItems.CROWN);
-            boolean canReceiveEffects = player.gameMode.getGameModeForPlayer()
-                    != net.minecraft.world.level.GameType.CREATIVE
-                    && player.gameMode.getGameModeForPlayer()
-                    != net.minecraft.world.level.GameType.SPECTATOR;
+            boolean canReceiveEffects = !player.isCreative() && !player.isSpectator();
 
             if (wearingCrown && canReceiveEffects) {
                 previousFlight.putIfAbsent(player.getUUID(), player.getAbilities().mayfly);
@@ -42,8 +39,7 @@ public final class CrownHandler {
     private void restoreFlight(ServerPlayer player) {
         Boolean hadFlight = previousFlight.remove(player.getUUID());
         if (hadFlight != null && !hadFlight
-                && player.gameMode.getGameModeForPlayer() != net.minecraft.world.level.GameType.CREATIVE
-                && player.gameMode.getGameModeForPlayer() != net.minecraft.world.level.GameType.SPECTATOR) {
+                && !player.isCreative() && !player.isSpectator()) {
             player.getAbilities().flying = false;
             player.getAbilities().mayfly = false;
             player.onUpdateAbilities();
