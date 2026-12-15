@@ -58,29 +58,8 @@ public final class TrialBossEntity extends PathfinderMob implements GeoEntity {
         String key = bossKey();
         RawAnimation idle = RawAnimation.begin().thenLoop("animation." + key + ".idle");
         RawAnimation walk = RawAnimation.begin().thenLoop("animation." + key + ".walk");
-        RawAnimation rise = RawAnimation.begin().thenPlay("animation." + key + ".rise");
-        RawAnimation bolt = RawAnimation.begin().thenPlay("animation." + key + ".bolt");
-        RawAnimation rune = RawAnimation.begin().thenPlay("animation." + key + ".rune");
-        RawAnimation rift = RawAnimation.begin().thenPlay("animation." + key + ".rift");
-        RawAnimation detonation = RawAnimation.begin().thenPlay("animation." + key + ".detonation");
-        RawAnimation shockwave = RawAnimation.begin().thenPlay("animation." + key + ".shockwave");
-        RawAnimation starfall = RawAnimation.begin().thenPlay("animation." + key + ".starfall");
-        RawAnimation lance = RawAnimation.begin().thenPlay("animation." + key + ".lance");
-        RawAnimation judgement = RawAnimation.begin().thenPlay("animation." + key + ".judgement");
-        RawAnimation slam = RawAnimation.begin().thenPlay("animation." + key + ".slam");
-        RawAnimation fissure = RawAnimation.begin().thenPlay("animation." + key + ".fissure");
-        RawAnimation pulse = RawAnimation.begin().thenPlay("animation." + key + ".pulse");
-        RawAnimation meteor = RawAnimation.begin().thenPlay("animation." + key + ".meteor");
-        controllers.add(new AnimationController<>( "movement", 5, state ->
+        controllers.add(new AnimationController<>("movement", 5, state ->
                 state.isMoving() ? state.setAndContinue(walk) : state.setAndContinue(idle)));
-        controllers.add(new AnimationController<>("combat", 2, state -> PlayState.STOP)
-                .triggerableAnim("rise", rise)
-                .triggerableAnim("bolt", bolt).triggerableAnim("rune", rune)
-                .triggerableAnim("rift", rift).triggerableAnim("detonation", detonation)
-                .triggerableAnim("shockwave", shockwave).triggerableAnim("starfall", starfall)
-                .triggerableAnim("lance", lance).triggerableAnim("judgement", judgement)
-                .triggerableAnim("slam", slam).triggerableAnim("fissure", fissure)
-                .triggerableAnim("pulse", pulse).triggerableAnim("meteor", meteor));
     }
 
     @Override
