@@ -56,10 +56,11 @@ public final class TrialBossEntity extends PathfinderMob implements GeoEntity {
         RawAnimation idle = RawAnimation.begin().thenLoop("animation." + key + ".idle");
         RawAnimation walk = RawAnimation.begin().thenLoop("animation." + key + ".walk");
         RawAnimation attack = RawAnimation.begin().thenPlay("animation." + key + ".attack");
+        RawAnimation rise = RawAnimation.begin().thenPlay("animation." + key + ".rise");
         controllers.add(new AnimationController<>( "movement", 5, state ->
                 state.isMoving() ? state.setAndContinue(walk) : state.setAndContinue(idle)));
         controllers.add(new AnimationController<>("combat", 2, state -> PlayState.STOP)
-                .triggerableAnim("attack", attack));
+                .triggerableAnim("attack", attack).triggerableAnim("rise", rise));
     }
 
     @Override
