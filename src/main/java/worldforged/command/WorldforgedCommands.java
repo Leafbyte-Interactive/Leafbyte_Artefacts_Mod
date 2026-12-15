@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Set;
 import java.util.Locale;
@@ -16,6 +16,7 @@ import worldforged.worldgen.WorldforgedSanctuary;
 /** Utility commands for finding and travelling to The Worldforged's landmarks. */
 public final class WorldforgedCommands {
     private static final int LANDMARK_DISTANCE = 2500;
+    private static final int TELEPORT_SEARCH_RADIUS = 12;
 
     private WorldforgedCommands() {}
 
@@ -37,13 +38,13 @@ public final class WorldforgedCommands {
                         .then(Commands.literal("tp")
                                 .then(Commands.literal("forge").executes(context ->
                                         teleport(context.getSource().getPlayerOrException(),
-                                                context.getSource().getServer().overworld(), "Forge", 0, 0)))
+                                                context.getSource().getServer().overworld(), "Forge")))
                                 .then(Commands.literal("crown").executes(context ->
                                         teleport(context.getSource().getPlayerOrException(),
-                                                context.getSource().getServer().overworld(), "Crown", LANDMARK_DISTANCE, 0)))
+                                                context.getSource().getServer().overworld(), "Crown")))
                                 .then(Commands.literal("staff").executes(context ->
                                         teleport(context.getSource().getPlayerOrException(),
-                                                context.getSource().getServer().overworld(), "Staff", -LANDMARK_DISTANCE, 0))))));
+                                                context.getSource().getServer().overworld(), "Staff"))))));
     }
 
     private static int locateAll(ServerLevel level,
@@ -61,24 +62,67 @@ public final class WorldforgedCommands {
         BlockPos placed = WorldforgedSanctuary.getLandmarkPosition(level, name.toLowerCase(Locale.ROOT));
         int x = placed != null ? placed.getX() : spawn.getX() + offsetX;
         int z = placed != null ? placed.getZ() : spawn.getZ() + offsetZ;
-        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        String label = placed != null ? " position" : " target";
-        output.accept(() -> Component.literal(name + label + ": X=" + x + ", Y=" + surfaceY + ", Z=" + z));
+        int y = placed != null ? placed.getY() : level.getMinY();
+        String label = placed != null ? " position" : " target (not generated)";
+        output.accept(() -> Component.literal(name + label + ": X=" + x + ", Y=" + y + ", Z=" + z));
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int teleport(ServerPlayer player, ServerLevel level, String name, int offsetX, int offsetZ) {
+    private static int teleport(ServerPlayer player, ServerLevel level, String name) {
         BlockPos placed = WorldforgedSanctuary.getLandmarkPosition(level, name.toLowerCase(Locale.ROOT));
         if (placed == null) {
             player.sendSystemMessage(Component.literal("The " + name
                     + " has not generated yet. Wait for landmark generation, then try again."));
             return Command.SINGLE_SUCCESS;
         }
-        int x = placed.getX();
-        int z = placed.getZ();
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1;
-        player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
+
+        BlockPos landing = findSafeLanding(level, placed);
+        if (landing == null) {
+            player.sendSystemMessage(Component.literal("Couldn't find a safe landing spot near the "
+                    + name + ". The landmark position is X=" + placed.getX() + ", Z=" + placed.getZ() + "."));
+            return Command.SINGLE_SUCCESS;
+        }
+
+        player.teleportTo(level, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
+                Set.of(), player.getYRot(), player.getXRot(), false);
         player.sendSystemMessage(Component.literal("Teleported to the " + name + " landmark."));
         return Command.SINGLE_SUCCESS;
+    }
+
+    /**
+     * Finds a real solid floor by scanning downward from the build ceiling.
+     * This avoids relying on heightmap values, which were returning an
+     * unusable Y coordinate in the affected worlds.
+     */
+    private static BlockPos findSafeLanding(ServerLevel level, BlockPos landmark) {
+        int centerX = landmark.getX();
+        int centerZ = landmark.getZ();
+
+        for (int radius = 0; radius <= TELEPORT_SEARCH_RADIUS; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int x = centerX + dx;
+                    int z = centerZ + dz;
+                    for (int y = level.getMaxY() - 2; y >= level.getMinY() + 1; y--) {
+                        BlockPos floorPos = new BlockPos(x, y, z);
+                        BlockPos feetPos = floorPos.above();
+                        BlockPos headPos = feetPos.above();
+                        BlockState floor = level.getBlockState(floorPos);
+                        BlockState feet = level.getBlockState(feetPos);
+                        BlockState head = level.getBlockState(headPos);
+
+                        if (floor.blocksMotion()
+                                && feet.isAir()
+                                && head.isAir()
+                                && level.getFluidState(feetPos).isEmpty()
+                                && level.getFluidState(headPos).isEmpty()) {
+                            return feetPos;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 }
