@@ -13,6 +13,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import worldforged.network.TrialCinematicPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +29,6 @@ import worldforged.item.ModItems;
 
 public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Boolean> ORIGINAL_INVULNERABILITY = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> CATACLYSM_CHARGES = new ConcurrentHashMap<>();
     private static final int CATACLYSM_CHARGE_TICKS = 80;
@@ -61,6 +62,13 @@ public final class StaffHandler {
 
         CATACLYSM_CHARGES.put(player.getUUID(), 0);
         player.sendSystemMessage(Component.literal("Aetherion is gathering power..."));
+        if (player instanceof ServerPlayer serverPlayer) {
+            double lx = player.getLookAngle().x;
+            double lz = player.getLookAngle().z;
+            float yaw = (float) (Math.toDegrees(Math.atan2(-lx, lz)));
+            ServerPlayNetworking.send(serverPlayer,
+                    new TrialCinematicPayload(yaw, 18.0F, "cataclysm_cast", CATACLYSM_CHARGE_TICKS));
+        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.PLAYERS, 1.4F, 1.35F);
     }
@@ -73,7 +81,7 @@ public final class StaffHandler {
         // A real vanilla explosion: it damages entities and destroys terrain, rather than
         // merely drawing explosion particles. TNT interaction gives it normal block-breaking rules.
         level.explode(player, centre.x, centre.y, centre.z,
-                CATACLYSM_BLOCK_RADIUS, false, Level.ExplosionInteraction.TNT);
+                CATACLYSM_BLOCK_RADIUS, false, Level.ExplosionInteraction.NONE);
 
         // The visible shockwave and extra reach extend beyond the terrain blast.
         for (LivingEntity target : level.getEntitiesOfClass(
@@ -270,29 +278,6 @@ public final class StaffHandler {
                         releaseSuperExplosion(player);
                     }
                 }
-            }
-
-            boolean wieldingSuperStaff = player.getMainHandItem().is(ModItems.SUPER_STAFF)
-                    || player.getOffhandItem().is(ModItems.SUPER_STAFF);
-            if (wieldingSuperStaff) {
-                ORIGINAL_INVULNERABILITY.putIfAbsent(player.getUUID(),
-                        player.isPermanentlyInvulnerable());
-                player.setPermanentlyInvulnerable(true);
-                player.heal(0.5F);
-                player.clearFire();
-                if (player.tickCount % 2 == 0) {
-                    for (int i = 0; i < 8; i++) {
-                        double angle = Math.PI * 2.0 * i / 8.0;
-                        level.sendParticles(ParticleTypes.END_ROD,
-                                player.getX() + Math.cos(angle) * 0.72,
-                                player.getY() + 0.12,
-                                player.getZ() + Math.sin(angle) * 0.72,
-                                1, 0.025, 0.035, 0.025, 0.008);
-                    }
-                }
-            } else {
-                Boolean original = ORIGINAL_INVULNERABILITY.remove(player.getUUID());
-                if (original != null) player.setPermanentlyInvulnerable(original);
             }
 
             if (player.tickCount % 2 == 0) {
