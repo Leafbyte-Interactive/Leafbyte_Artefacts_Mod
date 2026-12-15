@@ -81,15 +81,21 @@ public final class StaffHandler {
 
         // A real vanilla explosion: it damages entities and destroys terrain, rather than
         // merely drawing explosion particles. TNT interaction gives it normal block-breaking rules.
-        // The wielder is protected during the synchronous vanilla blast.
-        // Restore their previous invulnerability state immediately afterwards.
-        boolean wasInvulnerable = player.isInvulnerable();
-        player.setInvulnerable(true);
+        // Move the caster outside the blast's entity-damage query for this
+        // synchronous operation, then restore them before the next server tick.
+        // This protects the caster without granting lasting invulnerability.
+        Vec3 originalPosition = player.position();
+        float originalYaw = player.getYRot();
+        float originalPitch = player.getXRot();
+        player.setPos(centre.x + CATACLYSM_BLOCK_RADIUS + 8.0,
+                originalPosition.y, centre.z);
         try {
             level.explode(player, centre.x, centre.y, centre.z,
                     CATACLYSM_BLOCK_RADIUS, false, Level.ExplosionInteraction.NONE);
         } finally {
-            player.setInvulnerable(wasInvulnerable);
+            player.setPos(originalPosition.x, originalPosition.y, originalPosition.z);
+            player.setYRot(originalYaw);
+            player.setXRot(originalPitch);
         }
 
         // The visible shockwave and extra reach extend beyond the terrain blast.
