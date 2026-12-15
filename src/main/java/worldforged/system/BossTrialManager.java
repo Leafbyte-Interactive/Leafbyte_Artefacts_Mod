@@ -44,7 +44,7 @@ public final class BossTrialManager {
             return false;
         }
 
-        ServerLevel arenaLevel = player.serverLevel().getServer().overworld();
+        ServerLevel arenaLevel = source.getServer().overworld();
         BlockPos arena = arenaOrigin(player.getUUID(), arenaLevel);
         buildArena(arenaLevel, arena);
 
