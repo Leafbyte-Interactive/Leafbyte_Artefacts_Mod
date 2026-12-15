@@ -28,6 +28,8 @@ import net.minecraft.world.item.ItemStack;
 import worldforged.item.ModItems;
 import worldforged.entity.ModEntities;
 import worldforged.entity.TrialBossEntity;
+import worldforged.network.TrialCinematicPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -95,6 +97,12 @@ public final class BossTrialManager {
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
                 arena.getZ() - 5.5, Set.of(), player.getYRot(), player.getXRot(), false);
+        double lookX = boss.getX() - player.getX();
+        double lookY = boss.getY() + boss.getBbHeight() * 0.55 - player.getEyeY();
+        double lookZ = boss.getZ() - player.getZ();
+        float cinematicYaw = (float) (Math.toDegrees(Math.atan2(lookZ, lookX)) - 90.0);
+        float cinematicPitch = (float) -Math.toDegrees(Math.atan2(lookY, Math.sqrt(lookX * lookX + lookZ * lookZ)));
+        ServerPlayNetworking.send(player, new TrialCinematicPayload(cinematicYaw, cinematicPitch));
         player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
         arenaLevel.playSound(null, arena, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.8F);
