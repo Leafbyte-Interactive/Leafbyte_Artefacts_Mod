@@ -138,39 +138,6 @@ public final class BossTrialManager {
         }
         player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
-        arenaLevel.playSound(null, arena, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.8F);
-        arenaLevel.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 0.5,
-                100, 5.0, 2.0, 5.0, 0.12);
-        switch (artefact) {
-            case "staff" -> {
-                // The Arcanist tears open a dark rift before stepping into the arena.
-                arenaLevel.sendParticles(ParticleTypes.PORTAL, boss.getX(), boss.getY() + 1.0,
-                        boss.getZ(), 150, 1.0, 1.6, 1.0, 0.18);
-                arenaLevel.sendParticles(ParticleTypes.SOUL, boss.getX(), boss.getY() + 1.0,
-                        boss.getZ(), 85, 0.8, 1.2, 0.8, 0.06);
-                arenaLevel.playSound(null, boss.blockPosition(), SoundEvents.END_PORTAL_SPAWN,
-                        SoundSource.HOSTILE, 1.7F, 0.7F);
-            }
-            case "crown" -> {
-                // The Astral Guardian descends from the heavens in a column of light.
-                arenaLevel.sendParticles(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1.0,
-                        boss.getZ(), 110, 0.8, 2.5, 0.8, 0.08);
-                arenaLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, boss.getX(), boss.getY(),
-                        boss.getZ(), 75, 0.7, 1.2, 0.7, 0.08);
-                arenaLevel.playSound(null, boss.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER,
-                        SoundSource.HOSTILE, 1.4F, 1.3F);
-            }
-            default -> {
-                // The Forgemaster awakens from the foundry floor directly before the player.
-                arenaLevel.sendParticles(ParticleTypes.LAVA, boss.getX(), arena.getY() + 1.0,
-                        boss.getZ(), 95, 1.0, 0.25, 1.0, 0.035);
-                arenaLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, boss.getX(),
-                        arena.getY() + 1.0, boss.getZ(), 75, 0.8, 1.2, 0.8, 0.02);
-                arenaLevel.playSound(null, boss.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR,
-                        SoundSource.HOSTILE, 1.8F, 0.5F);
-            }
-        }
         return true;
     }
 
@@ -189,10 +156,10 @@ public final class BossTrialManager {
                 if (trial.entranceTicks == 0) {
                     ServerLevel level = trial.arenaLevel;
                     Vec3 pickupPosition = player.position();
-                    level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                    trial.source.sendParticles(ParticleTypes.REVERSE_PORTAL,
                             pickupPosition.x, pickupPosition.y + 1.0, pickupPosition.z,
                             55, 0.55, 0.9, 0.55, 0.12);
-                    level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    trial.source.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
                             SoundSource.PLAYERS, 1.25F, 0.75F);
                     player.teleportTo(trial.arenaLevel, trial.arena.getX() + 0.5,
                             trial.arena.getY() + 1.0, trial.arena.getZ() - 5.5,
