@@ -104,7 +104,14 @@ public final class FusionAltarBlock extends Block {
     }
 
     public static void restoreAetheriumDisplay(ServerLevel level, BlockPos pos) {
-        if (findAetheriumDisplay(level, pos) != null) return;
+        // Remove stale copies around the altar first. A dropped Aetherium item can
+        // otherwise be mistaken for the pedestal display and remain unpickable.
+        AABB area = new AABB(pos.getX() - 1.5, pos.getY() + 0.5, pos.getZ() - 1.5,
+                pos.getX() + 2.5, pos.getY() + 3.0, pos.getZ() + 2.5);
+        for (ItemEntity existing : level.getEntitiesOfClass(ItemEntity.class, area,
+                item -> !item.isRemoved() && item.getItem().is(ModItems.SUPER_STAFF))) {
+            existing.discard();
+        }
         ItemEntity display = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.08,
                 pos.getZ() + 0.5, new ItemStack(ModItems.SUPER_STAFF));
         display.setNoGravity(true);
