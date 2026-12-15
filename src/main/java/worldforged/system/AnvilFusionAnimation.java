@@ -62,7 +62,7 @@ public final class AnvilFusionAnimation {
                 double dz = z - player.getZ();
                 float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
                 ServerPlayNetworking.send(player,
-                        new TrialCinematicPayload(yaw, 22.0F, "forging_ritual", DURATION));
+                        new TrialCinematicPayload(yaw, 22.0F, "forging_ritual", DURATION, x, y + 0.8, z));
             }
         }
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.75F);
