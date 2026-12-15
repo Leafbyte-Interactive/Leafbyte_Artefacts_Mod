@@ -81,11 +81,6 @@ public final class BossTrialManager {
         boss.setCustomName(Component.literal(bossName(artefact)));
         boss.setCustomNameVisible(true);
         boss.setPersistenceRequired();
-        boss.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, Integer.MAX_VALUE, 1, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, Integer.MAX_VALUE, 2, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.SPEED, Integer.MAX_VALUE, 1, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, true));
         if (!arenaLevel.addFreshEntity(boss)) {
             boss.discard();
             restoreArena(arenaLevel, originalBlocks);
