@@ -92,7 +92,8 @@ public final class BossTrialManager {
             return false;
         }
 
-        boss.setTarget(player);
+        boss.setTarget(null);
+        boss.getNavigation().stop();
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, originalBlocks, player.position(), player.getYRot(), player.getXRot());
         ACTIVE.put(player.getUUID(), trial);
@@ -163,6 +164,20 @@ public final class BossTrialManager {
                 }
             }
         }
+    }
+
+    /** True when a block is inside any currently active trial sanctuary. */
+    public static boolean isProtectedArenaBlock(Level level, BlockPos pos) {
+        for (Trial trial : ACTIVE.values()) {
+            if (trial.arenaLevel != level) continue;
+            if (Math.abs(pos.getX() - trial.arena.getX()) <= ARENA_SIZE / 2
+                    && Math.abs(pos.getZ() - trial.arena.getZ()) <= ARENA_SIZE / 2
+                    && pos.getY() >= trial.arena.getY() - 1
+                    && pos.getY() <= trial.arena.getY() + ARENA_WALL_HEIGHT) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void succeed(ServerPlayer player, Trial trial) {
@@ -248,51 +263,26 @@ public final class BossTrialManager {
         Mob boss = trial.boss;
         if (!boss.isAlive()) return;
 
-        boss.setTarget(player);
+        // Guardians hold their ground and attack from their own positions.
+        // They should never path directly into the challenger's space.
+        boss.setTarget(null);
+        boss.getNavigation().stop();
         double distance = boss.distanceToSqr(player);
         double distanceBlocks = Math.sqrt(distance);
 
-        // Each guardian has a different combat rhythm. The Arcanist keeps range,
-        // the Astral Guardian closes for melee pressure, and the Forgemaster
-        // advances slowly rather than being glued to the player's position.
-        if (trial.ticksActive % 10 == 0 || boss.getNavigation().isDone()) {
-            switch (trial.artefact) {
-                case "staff" -> {
-                    if (distanceBlocks < 10.0) {
-                        double dx = boss.getX() - player.getX();
-                        double dz = boss.getZ() - player.getZ();
-                        double length = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
-                        boss.getNavigation().moveTo(boss.getX() + dx / length * 8.0,
-                                boss.getY(), boss.getZ() + dz / length * 8.0, 1.05);
-                    } else if (distanceBlocks > 18.0) {
-                        boss.getNavigation().moveTo(player, 0.95);
-                    } else {
-                        boss.getNavigation().stop();
-                    }
-                }
-                case "crown" -> {
-                    if (distanceBlocks > 3.6) boss.getNavigation().moveTo(player, 1.22);
-                }
-                case "super_staff" -> {
-                    if (distanceBlocks > 4.8) boss.getNavigation().moveTo(player, 0.82);
-                }
-            }
-        }
+        // The guardians are stationary arena bosses. Their attacks are ranged
+        // or area attacks, so they do not need to chase or overlap the player.
 
         float healthRatio = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth());
         boolean enraged = healthRatio < 0.55F;
         int attackInterval = switch (trial.artefact) {
-            case "staff" -> enraged ? 30 : 42;
-            case "crown" -> enraged ? 34 : 48;
-            default -> enraged ? 38 : 54;
+            case "staff" -> enraged ? 28 : 38;
+            case "crown" -> enraged ? 30 : 40;
+            default -> enraged ? 32 : 42;
         };
-        double attackRange = switch (trial.artefact) {
-            case "staff" -> 22.0;
-            case "crown" -> 7.0;
-            default -> 8.5;
-        };
-        if (trial.ticksActive < 20 || trial.ticksActive % attackInterval != 0
-                || distanceBlocks > attackRange) return;
+        // All three bosses have ranged/area attacks that can reach across the arena.
+        if (trial.ticksActive < 25 || trial.ticksActive % attackInterval != 0
+                || distanceBlocks > 38.0) return;
 
         ServerLevel level = trial.arenaLevel;
         ((TrialBossEntity) boss).triggerAnim("combat", "attack");
