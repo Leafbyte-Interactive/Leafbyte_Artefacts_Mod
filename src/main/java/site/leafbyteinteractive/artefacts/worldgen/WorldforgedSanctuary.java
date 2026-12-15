@@ -11,14 +11,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import site.leafbyteinteractive.artefacts.block.ModBlocks;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;
+import site.leafbyteinteractive.artefacts.block.ModBlocks;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Creates the one-time Worldforged Sanctuary in the Overworld.
  * Its completion flag is stored in the world's saved data, not in chunk state.
  */
 public final class WorldforgedSanctuary {
-    private static final Logger LOGGER = LoggerFactory.getLogger("leafbyte_artefacts/worldforged_sanctuary");\n    private static final int RADIUS = 13;
+    private static final Logger LOGGER = LoggerFactory.getLogger("leafbyte_artefacts/worldforged_sanctuary");
+    private static final int RADIUS = 13;
     private static final Codec<GenerationState> CODEC = Codec.BOOL.fieldOf("generated").codec()
             .xmap(GenerationState::new, state -> state.generated);
 
