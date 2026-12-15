@@ -272,7 +272,7 @@ public final class BossTrialManager {
         int half = ARENA_SIZE / 2;
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
-                for (int y = 0; y <= ARENA_WALL_HEIGHT; y++) {
+                for (int y = -1; y <= ARENA_WALL_HEIGHT; y++) {
                     trial.arenaLevel.setBlock(trial.arena.offset(x, y, z),
                             Blocks.AIR.defaultBlockState(), 3);
                 }
