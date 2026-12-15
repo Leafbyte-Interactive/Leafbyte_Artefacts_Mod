@@ -13,6 +13,12 @@ import worldforged.entity.TrialBossEntity;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranim.api.PlayerAnimationAccess;
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranimcore.enums.PlayState;
+import worldforged.network.TrialCinematicPayload;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
 
@@ -21,9 +27,32 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("worldforged", "artefacts"));
     private static KeyMapping toggleShield;
     private static KeyMapping superExplosion;
+    private static final Identifier PLAYER_ANIMATION_LAYER = Identifier.fromNamespaceAndPath("worldforged", "trial_cinematic");
+    private static int cinematicPanTicks;
+    private static float cinematicStartYaw;
+    private static float cinematicStartPitch;
+    private static float cinematicTargetYaw;
+    private static float cinematicTargetPitch;
 
     @Override
     public void onInitializeClient() {
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(PLAYER_ANIMATION_LAYER, 1500,
+                avatar -> new PlayerAnimationController(avatar,
+                        (controller, state, animationSetter) -> PlayState.STOP));
+        ClientPlayNetworking.registerGlobalReceiver(TrialCinematicPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    if (context.client().player == null) return;
+                    cinematicStartYaw = context.client().player.getYRot();
+                    cinematicStartPitch = context.client().player.getXRot();
+                    cinematicTargetYaw = payload.targetYaw();
+                    cinematicTargetPitch = payload.targetPitch();
+                    cinematicPanTicks = 30;
+                    var layer = PlayerAnimationAccess.getPlayerAnimationLayer(
+                            context.client().player, PLAYER_ANIMATION_LAYER);
+                    if (layer instanceof PlayerAnimationController controller) {
+                        controller.triggerAnimation(Identifier.fromNamespaceAndPath("worldforged", "trial_intro"));
+                    }
+                }));
         EntityRendererRegistry.register(ModEntities.ARCANIST, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
                 new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ARCANIST).withAltTexture(
                         Identifier.fromNamespaceAndPath("minecraft", "textures/entity/witch.png"))));
@@ -45,6 +74,12 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                 CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (cinematicPanTicks > 0 && client.player != null) {
+                float progress = (30 - cinematicPanTicks + 1) / 30.0F;
+                client.player.setYRot(Mth.rotLerp(progress, cinematicStartYaw, cinematicTargetYaw));
+                client.player.setXRot(Mth.lerp(progress, cinematicStartPitch, cinematicTargetPitch));
+                cinematicPanTicks--;
+            }
             while (toggleShield.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
                     ClientPlayNetworking.send(new ToggleShieldPayload());
