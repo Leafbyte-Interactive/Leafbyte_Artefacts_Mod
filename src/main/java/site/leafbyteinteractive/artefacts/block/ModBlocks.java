@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public final class ModBlocks {
     public static final Block CROWN_PEDESTAL = registerPedestal("crown_pedestal",
             "crown", ParticleTypes.END_ROD, BlockBehaviour.Properties.of().strength(2.0F)
-                    .requiresCorrectToolForDrops());
+                    .noOcclusion().requiresCorrectToolForDrops());
     public static final Item CROWN_PEDESTAL_ITEM = registerBlockItem("crown_pedestal", CROWN_PEDESTAL);
 
     public static final Block STAFF_PEDESTAL = registerPedestal("staff_pedestal",
@@ -23,7 +23,7 @@ public final class ModBlocks {
     public static final Item STAFF_PEDESTAL_ITEM = registerBlockItem("staff_pedestal", STAFF_PEDESTAL);
 
     public static final Block FUSION_ALTAR = registerFusionAltar("fusion_altar",
-            BlockBehaviour.Properties.of().strength(4.0F).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().strength(4.0F).noOcclusion().requiresCorrectToolForDrops());
     public static final Item FUSION_ALTAR_ITEM = registerBlockItem("fusion_altar", FUSION_ALTAR);
 
     private ModBlocks() {}
