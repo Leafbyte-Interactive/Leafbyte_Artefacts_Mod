@@ -1,0 +1,320 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.worldforged.astral_guardian",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "torso",
+          "parent": "root",
+          "pivot": [
+            0,
+            13,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                12,
+                -3
+              ],
+              "size": [
+                12,
+                13,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -7,
+                14,
+                -4
+              ],
+              "size": [
+                14,
+                5,
+                8
+              ],
+              "uv": [
+                0,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "root",
+          "pivot": [
+            0,
+            26,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                25,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                31,
+                -5
+              ],
+              "size": [
+                10,
+                2,
+                10
+              ],
+              "uv": [
+                32,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_arm",
+          "parent": "root",
+          "pivot": [
+            7,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7,
+                12,
+                -3
+              ],
+              "size": [
+                5,
+                12,
+                6
+              ],
+              "uv": [
+                0,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right_arm",
+          "parent": "root",
+          "pivot": [
+            -7,
+            22,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -12,
+                12,
+                -3
+              ],
+              "size": [
+                5,
+                12,
+                6
+              ],
+              "uv": [
+                22,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "name": "sword",
+          "parent": "right_arm",
+          "pivot": [
+            -10,
+            13,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                -12,
+                -1
+              ],
+              "size": [
+                2,
+                25,
+                2
+              ],
+              "uv": [
+                44,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -12,
+                8,
+                -2
+              ],
+              "size": [
+                6,
+                2,
+                4
+              ],
+              "uv": [
+                48,
+                28
+              ]
+            }
+          ]
+        },
+        {
+          "name": "shield",
+          "parent": "left_arm",
+          "pivot": [
+            9,
+            17,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                7,
+                9,
+                -5
+              ],
+              "size": [
+                2,
+                12,
+                10
+              ],
+              "uv": [
+                44,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_leg",
+          "parent": "root",
+          "pivot": [
+            -3,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -3
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right_leg",
+          "parent": "root",
+          "pivot": [
+            3,
+            12,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -3
+              ],
+              "size": [
+                6,
+                12,
+                6
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "halo",
+          "parent": "root",
+          "pivot": [
+            0,
+            34,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                35,
+                -1
+              ],
+              "size": [
+                14,
+                1,
+                2
+              ],
+              "uv": [
+                0,
+                60
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
