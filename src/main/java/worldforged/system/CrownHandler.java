@@ -123,8 +123,9 @@ public final class CrownHandler {
     }
 
     private void restoreInvulnerability(ServerPlayer player) {
-        Boolean wasInvulnerable = PREVIOUS_INVULNERABLE.remove(player.getUUID());
-        if (wasInvulnerable != null && !player.isCreative() && !player.isSpectator()
+        boolean wasInvulnerable = PREVIOUS_INVULNERABLE.getOrDefault(player.getUUID(), false);
+        PREVIOUS_INVULNERABLE.remove(player.getUUID());
+        if (!player.isCreative() && !player.isSpectator()
                 && player.getAbilities().invulnerable != wasInvulnerable) {
             player.getAbilities().invulnerable = wasInvulnerable;
             player.onUpdateAbilities();
