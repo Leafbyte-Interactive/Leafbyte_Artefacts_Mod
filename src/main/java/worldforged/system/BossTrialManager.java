@@ -255,25 +255,27 @@ public final class BossTrialManager {
         // Each guardian has a different combat rhythm. The Arcanist keeps range,
         // the Astral Guardian closes for melee pressure, and the Forgemaster
         // advances slowly rather than being glued to the player's position.
-        switch (trial.artefact) {
-            case "staff" -> {
-                if (distanceBlocks < 10.0) {
-                    double dx = boss.getX() - player.getX();
-                    double dz = boss.getZ() - player.getZ();
-                    double length = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
-                    boss.getNavigation().moveTo(boss.getX() + dx / length * 8.0,
-                            boss.getY(), boss.getZ() + dz / length * 8.0, 1.05);
-                } else if (distanceBlocks > 18.0) {
-                    boss.getNavigation().moveTo(player, 0.95);
-                } else {
-                    boss.getNavigation().stop();
+        if (trial.ticksActive % 10 == 0 || boss.getNavigation().isDone()) {
+            switch (trial.artefact) {
+                case "staff" -> {
+                    if (distanceBlocks < 10.0) {
+                        double dx = boss.getX() - player.getX();
+                        double dz = boss.getZ() - player.getZ();
+                        double length = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
+                        boss.getNavigation().moveTo(boss.getX() + dx / length * 8.0,
+                                boss.getY(), boss.getZ() + dz / length * 8.0, 1.05);
+                    } else if (distanceBlocks > 18.0) {
+                        boss.getNavigation().moveTo(player, 0.95);
+                    } else {
+                        boss.getNavigation().stop();
+                    }
                 }
-            }
-            case "crown" -> {
-                if (distanceBlocks > 3.6) boss.getNavigation().moveTo(player, 1.22);
-            }
-            case "super_staff" -> {
-                if (distanceBlocks > 4.8) boss.getNavigation().moveTo(player, 0.82);
+                case "crown" -> {
+                    if (distanceBlocks > 3.6) boss.getNavigation().moveTo(player, 1.22);
+                }
+                case "super_staff" -> {
+                    if (distanceBlocks > 4.8) boss.getNavigation().moveTo(player, 0.82);
+                }
             }
         }
 
@@ -284,8 +286,13 @@ public final class BossTrialManager {
             case "crown" -> enraged ? 34 : 48;
             default -> enraged ? 38 : 54;
         };
+        double attackRange = switch (trial.artefact) {
+            case "staff" -> 22.0;
+            case "crown" -> 7.0;
+            default -> 8.5;
+        };
         if (trial.ticksActive < 20 || trial.ticksActive % attackInterval != 0
-                || distanceBlocks > 22.0) return;
+                || distanceBlocks > attackRange) return;
 
         ServerLevel level = trial.arenaLevel;
         ((TrialBossEntity) boss).triggerAnim("combat", "attack");
