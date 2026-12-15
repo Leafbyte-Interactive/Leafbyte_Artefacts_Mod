@@ -11,6 +11,19 @@ base {
 
 repositories {
     // Loom supplies the Minecraft and Fabric repositories.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'GeckoLib'
+                url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+            }
+        }
+        filter { includeGroupAndSubgroups('com.geckolib') }
+    }
+    maven {
+        name = 'RedlanceMinecraft'
+        url = uri('https://repo.redlance.org/public')
+    }
 }
 
 dependencies {
