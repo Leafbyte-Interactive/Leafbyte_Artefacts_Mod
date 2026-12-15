@@ -2,6 +2,7 @@ package worldforged;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
@@ -61,6 +62,9 @@ public final class LeafbyteArtefacts implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(SuperExplosionPayload.TYPE, (payload, context) -> {
             StaffHandler.superExplosion(context.player());
         });
+
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
+                !BossTrialManager.isProtectedArenaBlock(world, pos));
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
         LOGGER.info("The Worldforged initialised for Minecraft 26.3.");
