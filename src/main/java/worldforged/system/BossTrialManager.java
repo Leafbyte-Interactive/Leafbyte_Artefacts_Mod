@@ -94,7 +94,7 @@ public final class BossTrialManager {
         boss.getNavigation().stop();
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, originalBlocks, player.position(), player.getYRot(), player.getXRot());
-        trial.entranceTicks = (artefact.equals("staff") || artefact.equals("crown")) ? 36 : 0;
+        trial.entranceTicks = (artefact.equals("staff") || artefact.equals("crown")) ? 40 : 0;
         ACTIVE.put(player.getUUID(), trial);
 
         // Put the trial artefact in its proper visible equipment slot before the
@@ -126,7 +126,7 @@ public final class BossTrialManager {
         if (artefact.equals("staff") || artefact.equals("crown")) {
             String pickupAnimation = artefact.equals("staff") ? "staff_pickup" : "crown_equip";
             ServerPlayNetworking.send(player, new TrialCinematicPayload(
-                    player.getYRot(), player.getXRot(), pickupAnimation, 36,
+                    player.getYRot(), player.getXRot(), pickupAnimation, 40,
                     arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 0.5));
         }
 
