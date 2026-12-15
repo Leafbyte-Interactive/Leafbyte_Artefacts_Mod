@@ -3,6 +3,7 @@ package site.leafbyteinteractive.artefacts.worldgen;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
@@ -36,26 +37,75 @@ public final class WorldforgedSanctuary {
             GenerationState state = level.getDataStorage().computeIfAbsent(STATE_TYPE);
             if (state.generated) return;
 
-            generate(level);
+            BlockPos site = findFlatSite(level, level.getRespawnData().pos());
+            if (site == null) {
+                // Leave the flag unset so generation can be retried on a later server start.
+                return;
+            }
+
+            generate(level, site);
             state.generated = true;
             state.setDirty();
         });
     }
 
-    private static void generate(ServerLevel level) {
-        BlockPos originalSpawn = level.getRespawnData().pos();
-        int centerX = originalSpawn.getX();
-        int centerZ = originalSpawn.getZ();
+    /**
+     * Searches near world spawn for a naturally flat, dry, solid 27x27 footprint.
+     * A one-block variation is accepted for minor natural imperfections. Terrain
+     * is not levelled to force a fit.
+     */
+    private static BlockPos findFlatSite(ServerLevel level, BlockPos spawn) {
+        final int searchRadius = 128;
+        final int maxHeightVariation = 1;
 
-        // Find a common platform height for the entire sanctuary footprint.
-        int floorY = level.getMinY() + 8;
-        for (int x = -RADIUS; x <= RADIUS; x++) {
-            for (int z = -RADIUS; z <= RADIUS; z++) {
-                floorY = Math.max(floorY, level.getHeight(
-                        Heightmap.Types.WORLD_SURFACE, centerX + x, centerZ + z));
+        // Search outward from spawn, checking the closest candidate areas first.
+        for (int radius = 0; radius <= searchRadius; radius += 8) {
+            for (int dx = -radius; dx <= radius; dx += 8) {
+                for (int dz = -radius; dz <= radius; dz += 8) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+
+                    int centerX = spawn.getX() + dx;
+                    int centerZ = spawn.getZ() + dz;
+                    int minHeight = Integer.MAX_VALUE;
+                    int maxHeight = Integer.MIN_VALUE;
+                    boolean suitable = true;
+
+                    for (int x = -RADIUS; x <= RADIUS && suitable; x++) {
+                        for (int z = -RADIUS; z <= RADIUS; z++) {
+                            int surfaceY = level.getHeight(
+                                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                    centerX + x, centerZ + z);
+                            minHeight = Math.min(minHeight, surfaceY);
+                            maxHeight = Math.max(maxHeight, surfaceY);
+
+                            if (maxHeight - minHeight > maxHeightVariation
+                                    || surfaceY <= level.getMinY() + 1
+                                    || surfaceY >= level.getMaxY() - 10) {
+                                suitable = false;
+                                break;
+                            }
+
+                            BlockPos surfacePos = new BlockPos(centerX + x, surfaceY - 1, centerZ + z);
+                            var surfaceState = level.getBlockState(surfacePos);
+                            if (!surfaceState.getFluidState().isEmpty()
+                                    || !surfaceState.isFaceSturdy(level, surfacePos, Direction.UP)) {
+                                suitable = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (suitable) return new BlockPos(centerX, maxHeight, centerZ);
+                }
             }
         }
-        floorY = Math.min(floorY, level.getMaxY() - 12);
+        return null;
+    }
+
+    private static void generate(ServerLevel level, BlockPos site) {
+        int centerX = site.getX();
+        int centerZ = site.getZ();
+        int floorY = site.getY();
 
         // Form a solid foundation and clear the courtyard volume.
         for (int x = -RADIUS; x <= RADIUS; x++) {
