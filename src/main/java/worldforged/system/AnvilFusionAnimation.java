@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import worldforged.network.TrialCinematicPayload;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
@@ -53,6 +55,14 @@ public final class AnvilFusionAnimation {
         level.addFreshEntity(staffDisplay);
         ACTIVE.add(new Fusion(level, pos.immutable(), new Vec3(x, y, z),
                 crownDisplay, staffDisplay, owner));
+        if (owner != null) {
+            ServerPlayer forger = level.getServer().getPlayerList().getPlayer(owner);
+            if (forger != null) {
+                ServerPlayNetworking.send(forger, new TrialCinematicPayload(
+                        forger.getYRot(), forger.getXRot(), "forging_ritual", 100,
+                        x, y, z));
+            }
+        }
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.75F);
     }
 
