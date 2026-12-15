@@ -203,12 +203,13 @@ public final class StaffHandler {
     }
 
     private static void teleportWithEffects(Player player, ServerLevel level, Vec3 destination) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
         Vec3 origin = player.position().add(0.0, 0.9, 0.0);
         level.sendParticles(ParticleTypes.PORTAL, origin.x, origin.y, origin.z,
                 45, 0.45, 0.65, 0.45, 0.18);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, origin.x, origin.y, origin.z,
                 18, 0.3, 0.45, 0.3, 0.06);
-        player.teleportTo(level, destination.x, destination.y, destination.z,
+        serverPlayer.teleportTo(level, destination.x, destination.y, destination.z,
                 Set.of(), player.getYRot(), player.getXRot(), false);
         level.sendParticles(ParticleTypes.PORTAL, destination.x, destination.y + 0.9, destination.z,
                 55, 0.5, 0.75, 0.5, 0.2);
