@@ -253,9 +253,16 @@ public final class BossTrialManager {
         // It is restored to the altar for a separate collection interaction.
         returnPlayer(player, trial);
         if (trial.artefact.equals("super_staff")) {
-            worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
+            ItemStack reward = new ItemStack(ModItems.SUPER_STAFF);
+            reward.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                    Component.translatable("item.worldforged.super_staff"));
+            if (!player.getInventory().add(reward)) {
+                trial.source.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                        trial.source, trial.returnPosition.x, trial.returnPosition.y + 0.6,
+                        trial.returnPosition.z, reward));
+            }
             player.sendSystemMessage(Component.literal(
-                    "FORGEMASTER DEFEATED. Aetherium rests at the altar. Claim it there."));
+                    "FORGEMASTER DEFEATED. Aetherium is now yours."));
         } else {
             player.sendSystemMessage(Component.literal("TRIAL COMPLETE. " + trial.artefact.toUpperCase()
                     + " is yours."));
@@ -306,10 +313,6 @@ public final class BossTrialManager {
                     trial.source, trial.returnPosition.x, trial.returnPosition.y + 0.5,
                     trial.returnPosition.z, lostArtefact));
         }
-    }
-
-    public static boolean claimAetherium(ServerPlayer player) {
-        return COMPLETED.remove(completionKey(player.getUUID(), "super_staff"));
     }
 
     private static String completionKey(UUID player, String artefact) {
