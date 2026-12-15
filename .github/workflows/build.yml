@@ -33,6 +33,13 @@ jobs:
           MOD_JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
           test -n "$MOD_JAR"
           echo "MOD_JAR=$MOD_JAR" >> "$GITHUB_ENV"
+      - name: Upload mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Worldforged-${{ github.run_number }}
+          path: ${{ env.MOD_JAR }}
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish direct JAR download
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
