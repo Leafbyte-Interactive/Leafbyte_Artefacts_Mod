@@ -98,6 +98,17 @@ public final class WorldforgedCommands {
         int centerX = landmark.getX();
         int centerZ = landmark.getZ();
 
+        // Load every chunk the landing search may inspect before reading blocks.
+        int minChunkX = (centerX - TELEPORT_SEARCH_RADIUS) >> 4;
+        int maxChunkX = (centerX + TELEPORT_SEARCH_RADIUS) >> 4;
+        int minChunkZ = (centerZ - TELEPORT_SEARCH_RADIUS) >> 4;
+        int maxChunkZ = (centerZ + TELEPORT_SEARCH_RADIUS) >> 4;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                level.getChunk(chunkX, chunkZ);
+            }
+        }
+
         for (int radius = 0; radius <= TELEPORT_SEARCH_RADIUS; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
