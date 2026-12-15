@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +24,8 @@ public final class StaffHandler {
     private static final Map<UUID, LivingEntity> SOUL_DRAINS = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> ORIGINAL_INVULNERABILITY = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> EXPLOSION_READY_AT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> CATACLYSM_CHARGES = new ConcurrentHashMap<>();
+    private static final int CATACLYSM_CHARGE_TICKS = 80;
     private static final double SOUL_DRAIN_RANGE = 16.0;
     private static final double SUPER_EXPLOSION_RADIUS = 48.0;
     private static final float CATACLYSM_BLOCK_RADIUS = 42.0F;
@@ -39,6 +42,10 @@ public final class StaffHandler {
             player.sendSystemMessage(Component.literal("You must be holding Aetherion."));
             return;
         }
+        if (CATACLYSM_CHARGES.containsKey(player.getUUID())) {
+            player.sendSystemMessage(Component.literal("Cataclysm is already charging."));
+            return;
+        }
 
         int readyAt = EXPLOSION_READY_AT.getOrDefault(player.getUUID(), 0);
         if (player.tickCount < readyAt) {
@@ -46,9 +53,18 @@ public final class StaffHandler {
             player.sendSystemMessage(Component.literal("Cataclysm recharging: " + seconds + "s."));
             return;
         }
-        EXPLOSION_READY_AT.put(player.getUUID(), player.tickCount + SUPER_EXPLOSION_COOLDOWN);
 
+        CATACLYSM_CHARGES.put(player.getUUID(), 0);
+        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
+        player.sendSystemMessage(Component.literal("Aetherion is gathering power..."));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
+                SoundSource.PLAYERS, 1.4F, 1.35F);
+    }
+
+    private static void releaseSuperExplosion(Player player) {
         ServerLevel level = (ServerLevel) player.level();
+        EXPLOSION_READY_AT.put(player.getUUID(), player.tickCount + SUPER_EXPLOSION_COOLDOWN);
         Vec3 centre = player.position().add(0.0, 0.5, 0.0);
 
         // A real vanilla explosion: it damages entities and destroys terrain, rather than
@@ -173,6 +189,59 @@ public final class StaffHandler {
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = (ServerLevel) player.level();
+
+            Integer chargeTicks = CATACLYSM_CHARGES.get(player.getUUID());
+            if (chargeTicks != null) {
+                boolean stillHoldingAetherion = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                        || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+                if (!stillHoldingAetherion || !player.isAlive()) {
+                    CATACLYSM_CHARGES.remove(player.getUUID());
+                    player.sendSystemMessage(Component.literal("Cataclysm charging interrupted."));
+                } else {
+                    int elapsed = chargeTicks + 1;
+                    CATACLYSM_CHARGES.put(player.getUUID(), elapsed);
+
+                    Vec3 look = player.getLookAngle().normalize();
+                    Vec3 side = look.cross(new Vec3(0.0, 1.0, 0.0));
+                    if (side.lengthSqr() < 0.001) side = new Vec3(1.0, 0.0, 0.0);
+                    side = side.normalize();
+                    Vec3 staffPoint = player.getEyePosition().add(look.scale(0.55)).add(side.scale(0.34));
+                    double progress = Math.min(1.0, elapsed / (double) CATACLYSM_CHARGE_TICKS);
+                    double radius = 0.18 + progress * 0.38;
+                    int particles = 3 + (int) (progress * 7.0);
+                    for (int i = 0; i < particles; i++) {
+                        double angle = elapsed * (0.22 + progress * 0.18) + Math.PI * 2.0 * i / particles;
+                        double x = staffPoint.x + Math.cos(angle) * radius;
+                        double y = staffPoint.y + Math.sin(angle * 1.7) * (0.12 + progress * 0.2);
+                        double z = staffPoint.z + Math.sin(angle) * radius;
+                        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                                1, 0.015, 0.02, 0.015, 0.004 + progress * 0.012);
+                        if (i % 2 == 0) {
+                            level.sendParticles(ParticleTypes.END_ROD, x, y, z,
+                                    1, 0.01, 0.015, 0.01, 0.002);
+                        }
+                    }
+                    if (elapsed % 10 == 0) {
+                        level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                                staffPoint.x, staffPoint.y, staffPoint.z,
+                                5 + (int) (progress * 12), 0.16 + progress * 0.12,
+                                0.16 + progress * 0.12, 0.16 + progress * 0.12, 0.025);
+                        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_AMBIENT,
+                                SoundSource.PLAYERS, 0.35F + (float) progress * 0.45F,
+                                1.5F - (float) progress * 0.65F);
+                    }
+                    if (elapsed == 1 || elapsed == 40 || elapsed == 70) {
+                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
+                    }
+                    if (elapsed >= CATACLYSM_CHARGE_TICKS) {
+                        CATACLYSM_CHARGES.remove(player.getUUID());
+                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
+                        releaseSuperExplosion(player);
+                    }
+                }
+            }
 
             boolean wieldingSuperStaff = player.getMainHandItem().is(ModItems.SUPER_STAFF)
                     || player.getOffhandItem().is(ModItems.SUPER_STAFF);
