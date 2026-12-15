@@ -2,11 +2,10 @@
 
 The mod loads these saved structure templates:
 
-- `staff.nbt` as `worldforged:staff`
+- `forge.nbt` as `worldforged:forge`
 - `crown.nbt` as `worldforged:crown`
+- `staff.nbt` as `worldforged:staff`
 
-The source files were supplied as `STAFF.nbt` and `CROWN.nbt`; they are stored with lowercase resource names because Minecraft resource identifiers use lowercase paths.
+All three landmarks are placed once in the Overworld. The Forge is centred on world spawn. The Crown and Staff are centred approximately 2,500 blocks from spawn along opposite directions of the X axis.
 
-The temporary Forge is generated in code at world spawn until `FORGE.nbt` is available.
-
-Each structure is centred approximately 2,500 blocks from world spawn along the X axis, on opposite sides. Its placement height is sampled independently from the local terrain.
+Each structure's placement height is sampled independently from the local terrain. Templates with missing or invalid dimensions are retried rather than marked as generated.
