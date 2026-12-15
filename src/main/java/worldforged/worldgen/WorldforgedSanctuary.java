@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -102,8 +103,7 @@ public final class WorldforgedSanctuary {
         }
 
         // The saved template origin is its minimum corner. Centre the footprint
-        // on the target X/Z coordinate, and let the posts sink one block below
-        // the local surface so the structures do not hover above the terrain.
+        // on the target X/Z coordinate and align its base with the local surface.
         int originX = centerX - size.getX() / 2;
         int originZ = centerZ - size.getZ() / 2;
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ);
@@ -124,7 +124,7 @@ public final class WorldforgedSanctuary {
                 level,
                 origin,
                 origin,
-                new StructurePlaceSettings().setIgnoreEntities(true),
+                new StructurePlaceSettings().setIgnoreEntities(true).addProcessor(BlockIgnoreProcessor.AIR),
                 level.getRandom(),
                 Block.UPDATE_ALL
         );
