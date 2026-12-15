@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -32,7 +33,7 @@ public final class TrialBossEntity extends PathfinderMob implements GeoEntity {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 300.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.34)
-                .add(Attributes.ATTACK_DAMAGE, 22.0)
+                .add(Attributes.ATTACK_DAMAGE, 8.0)
                 .add(Attributes.ATTACK_KNOCKBACK, 2.0)
                 .add(Attributes.FOLLOW_RANGE, 64.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.85);
@@ -41,9 +42,11 @@ public final class TrialBossEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        // Trial bosses hold their arena positions. Combat is driven by the
-        // encounter controller, not vanilla pursuit AI.
-        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 48.0F));
+        // The encounter controller assigns the sole trial owner as target.
+        // Vanilla melee AI then makes each guardian actively close distance
+        // and land real contact hits between its signature abilities.
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 48.0F));
     }
 
     private String bossKey() {
