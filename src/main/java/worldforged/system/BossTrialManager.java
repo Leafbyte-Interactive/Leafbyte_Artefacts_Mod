@@ -46,7 +46,7 @@ public final class BossTrialManager {
 
         ServerLevel arenaLevel = source.getServer().overworld();
         BlockPos arena = arenaOrigin(player.getUUID(), arenaLevel);
-        buildArena(arenaLevel, arena);
+        buildArena(arenaLevel, arena, artefact);
 
         Mob boss = createBoss(arenaLevel, artefact);
         if (boss == null) {
@@ -96,6 +96,8 @@ public final class BossTrialManager {
                         trial.arena.getY() + 1.0, trial.arena.getZ() - 5.5,
                         Set.of(), player.getYRot(), player.getXRot(), false);
             }
+
+            tickBossAbility(player, trial);
 
             if (!trial.boss.isAlive()) {
                 succeed(player, trial);
@@ -183,18 +185,64 @@ public final class BossTrialManager {
         return new BlockPos(x, Math.min(180, level.getMaxY() - 20), z);
     }
 
-    private static void buildArena(ServerLevel level, BlockPos origin) {
+    private static void tickBossAbility(ServerPlayer player, Trial trial) {
+        if (trial.boss.tickCount % 100 != 0 || player.distanceToSqr(trial.boss) > 18.0 * 18.0) return;
+
+        ServerLevel level = trial.arenaLevel;
+        Vec3 away = player.position().subtract(trial.boss.position());
+        Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
+                : away.normalize().scale(1.15).add(0.0, 0.45, 0.0);
+
+        switch (trial.artefact) {
+            case "staff" -> {
+                level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
+                        player.getZ(), 45, 0.55, 0.7, 0.55, 0.08);
+                player.hurt(player.damageSources().magic(), 6.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+            }
+            case "crown" -> {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0,
+                        player.getZ(), 55, 0.8, 0.9, 0.8, 0.12);
+                player.hurt(player.damageSources().magic(), 8.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 70, 0));
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback));
+            }
+            case "super_staff" -> {
+                level.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 0.2,
+                        player.getZ(), 28, 0.7, 0.15, 0.7, 0.04);
+                level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.5,
+                        player.getZ(), 48, 0.8, 0.4, 0.8, 0.08);
+                player.hurt(player.damageSources().magic(), 10.0F);
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(1.35)));
+            }
+        }
+    }
+
+    private static void buildArena(ServerLevel level, BlockPos origin, String artefact) {
         int half = ARENA_SIZE / 2;
+        var wall = switch (artefact) {
+            case "staff" -> Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+            case "crown" -> Blocks.END_STONE_BRICKS.defaultBlockState();
+            default -> Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        };
+        var floor = switch (artefact) {
+            case "staff" -> Blocks.PURPUR_BLOCK.defaultBlockState();
+            case "crown" -> Blocks.PURPUR_PILLAR.defaultBlockState();
+            default -> Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        };
+        var pillar = switch (artefact) {
+            case "staff" -> Blocks.AMETHYST_BLOCK.defaultBlockState();
+            case "crown" -> Blocks.QUARTZ_PILLAR.defaultBlockState();
+            default -> Blocks.BASALT.defaultBlockState();
+        };
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
                 for (int y = 0; y <= ARENA_WALL_HEIGHT; y++) {
                     boolean edge = Math.abs(x) == half || Math.abs(z) == half;
                     if (y == 0) {
-                        level.setBlock(origin.offset(x, y, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
-                    } else if (edge) {
-                        level.setBlock(origin.offset(x, y, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
-                    } else if (y == ARENA_WALL_HEIGHT) {
-                        level.setBlock(origin.offset(x, y, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+                        level.setBlock(origin.offset(x, y, z), floor, 3);
+                    } else if (edge || y == ARENA_WALL_HEIGHT) {
+                        level.setBlock(origin.offset(x, y, z), wall, 3);
                     } else {
                         level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
                     }
@@ -204,6 +252,14 @@ public final class BossTrialManager {
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 level.setBlock(origin.offset(x, 1, z), Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        for (int x : new int[]{-9, 9}) {
+            for (int z : new int[]{-9, 9}) {
+                for (int y = 1; y <= 4; y++) {
+                    level.setBlock(origin.offset(x, y, z), pillar, 3);
+                }
+                level.setBlock(origin.offset(x, 5, z), wall, 3);
             }
         }
     }
