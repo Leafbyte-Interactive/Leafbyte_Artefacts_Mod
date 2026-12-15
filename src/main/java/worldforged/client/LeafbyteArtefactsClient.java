@@ -13,10 +13,6 @@ import worldforged.entity.TrialBossEntity;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranim.api.PlayerAnimationAccess;
-import com.zigythebird.playeranim.animation.PlayerAnimationController;
-import com.zigythebird.playeranimcore.enums.PlayState;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
 import worldforged.network.TrialCinematicPayload;
@@ -26,13 +22,15 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("worldforged", "artefacts"));
     private static KeyMapping toggleShield;
     private static KeyMapping superExplosion;
-    private static final Identifier PLAYER_ANIMATION_LAYER = Identifier.fromNamespaceAndPath("worldforged", "trial_cinematic");
+    private static float cutsceneStartYaw;
+    private static float cutsceneStartPitch;
+    private static float cutsceneTargetYaw;
+    private static float cutsceneTargetPitch;
+    private static int cutsceneTicks;
+    private static int cutsceneDuration;
 
     @Override
     public void onInitializeClient() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(PLAYER_ANIMATION_LAYER, 1500,
-                avatar -> new PlayerAnimationController(avatar,
-                        (controller, state, animationSetter) -> PlayState.STOP));
         EntityRendererRegistry.register(ModEntities.ARCANIST, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
                 new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ARCANIST)));
         EntityRendererRegistry.register(ModEntities.ASTRAL_GUARDIAN, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
@@ -52,17 +50,27 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(TrialCinematicPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
-                    if (context.client().player == null) return;
-                    PlayerAnimationController controller = (PlayerAnimationController)
-                            PlayerAnimationAccess.getPlayerAnimationLayer(
-                                    context.client().player, PLAYER_ANIMATION_LAYER);
-                    if (controller != null) {
-                        controller.triggerAnimation(Identifier.fromNamespaceAndPath(
-                                "worldforged", payload.animation()));
-                    }
+                    if (context.client().player == null
+                            || !payload.animation().equals("pedestal_pickup")) return;
+                    cutsceneStartYaw = context.client().player.getYRot();
+                    cutsceneStartPitch = context.client().player.getXRot();
+                    cutsceneTargetYaw = payload.targetYaw();
+                    cutsceneTargetPitch = payload.targetPitch();
+                    cutsceneDuration = Math.max(1, payload.durationTicks());
+                    cutsceneTicks = cutsceneDuration;
                 }));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null && cutsceneTicks > 0) {
+                int elapsed = cutsceneDuration - cutsceneTicks + 1;
+                float t = Math.min(1.0F, elapsed / (float) cutsceneDuration);
+                float eased = t * t * (3.0F - 2.0F * t);
+                float yawDelta = net.minecraft.util.Mth.wrapDegrees(cutsceneTargetYaw - cutsceneStartYaw);
+                client.player.setYRot(cutsceneStartYaw + yawDelta * eased);
+                client.player.setXRot(cutsceneStartPitch
+                        + (cutsceneTargetPitch - cutsceneStartPitch) * eased);
+                cutsceneTicks--;
+            }
             while (toggleShield.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
                     ClientPlayNetworking.send(new ToggleShieldPayload());
