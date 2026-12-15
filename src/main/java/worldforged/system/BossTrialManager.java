@@ -326,13 +326,18 @@ public final class BossTrialManager {
         };
         var floor = switch (artefact) {
             case "staff" -> Blocks.PURPUR_BLOCK.defaultBlockState();
-            case "crown" -> Blocks.PURPUR_PILLAR.defaultBlockState();
+            case "crown" -> Blocks.QUARTZ_BRICKS.defaultBlockState();
             default -> Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
         };
         var pillar = switch (artefact) {
             case "staff" -> Blocks.AMETHYST_BLOCK.defaultBlockState();
             case "crown" -> Blocks.QUARTZ_PILLAR.defaultBlockState();
             default -> Blocks.BASALT.defaultBlockState();
+        };
+        var accent = switch (artefact) {
+            case "staff" -> Blocks.AMETHYST_BLOCK.defaultBlockState();
+            case "crown" -> Blocks.SEA_LANTERN.defaultBlockState();
+            default -> Blocks.MAGMA_BLOCK.defaultBlockState();
         };
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
@@ -363,6 +368,58 @@ public final class BossTrialManager {
                     level.setBlock(origin.offset(x, y, z), pillar, 3);
                 }
                 level.setBlock(origin.offset(x, 5, z), wall, 3);
+            }
+        }
+        // Each sanctuary has its own floor plan and signature architecture.
+        for (int x = -half + 2; x <= half - 2; x++) {
+            for (int z = -half + 2; z <= half - 2; z++) {
+                int ring = Math.max(Math.abs(x), Math.abs(z));
+                boolean mark = switch (artefact) {
+                    case "staff" -> ring == 5 || (Math.abs(x) == Math.abs(z) && ring > 7 && ring < 15);
+                    case "crown" -> (Math.abs(x) + Math.abs(z)) % 9 == 0 || ring == 15;
+                    default -> (x % 6 == 0 && z % 6 == 0) || (Math.abs(x) == 2 && Math.abs(z) > 5);
+                };
+                if (mark) {
+                    level.setBlock(origin.offset(x, 0, z), accent, 3);
+                }
+            }
+        }
+
+        switch (artefact) {
+            case "staff" -> {
+                // Four floating-looking arcane pylons and a raised ritual dais.
+                for (int x : new int[]{-13, 13}) for (int z : new int[]{-13, 13}) {
+                    for (int y = 1; y <= 8; y++) level.setBlock(origin.offset(x, y, z), pillar, 3);
+                    level.setBlock(origin.offset(x, 9, z), Blocks.END_ROD.defaultBlockState(), 3);
+                }
+                for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) == 3)
+                        level.setBlock(origin.offset(x, 1, z), Blocks.PURPUR_PILLAR.defaultBlockState(), 3);
+                }
+            }
+            case "crown" -> {
+                // A celestial throne platform, luminous perimeter and star spires.
+                for (int x : new int[]{-15, 15}) for (int z : new int[]{-15, 15}) {
+                    for (int y = 1; y <= 10; y++) level.setBlock(origin.offset(x, y, z), pillar, 3);
+                    level.setBlock(origin.offset(x, 11, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                }
+                for (int i = -17; i <= 17; i++) {
+                    level.setBlock(origin.offset(i, 1, 0), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(0, 1, i), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+                }
+                level.setBlock(origin.offset(0, 1, 0), Blocks.BEACON.defaultBlockState(), 3);
+            }
+            default -> {
+                // The foundry floor is split by glowing magma channels and heavy vents.
+                for (int x = -half + 4; x <= half - 4; x++) {
+                    for (int z : new int[]{-8, 0, 8}) {
+                        level.setBlock(origin.offset(x, 0, z), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+                    }
+                }
+                for (int x : new int[]{-16, 16}) for (int z : new int[]{-16, 16}) {
+                    for (int y = 1; y <= 6; y++) level.setBlock(origin.offset(x, y, z), Blocks.BASALT.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(x, 7, z), Blocks.CAMPFIRE.defaultBlockState(), 3);
+                }
             }
         }
     }
