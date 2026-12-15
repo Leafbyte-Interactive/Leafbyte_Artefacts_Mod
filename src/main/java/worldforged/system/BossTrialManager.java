@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,7 @@ public final class BossTrialManager {
             return false;
         }
 
-        ServerLevel arenaLevel = player.getServer().overworld();
+        ServerLevel arenaLevel = player.serverLevel().getServer().overworld();
         BlockPos arena = arenaOrigin(player.getUUID(), arenaLevel);
         buildArena(arenaLevel, arena);
 
@@ -109,7 +110,7 @@ public final class BossTrialManager {
                         && Math.abs(player.getZ() - (trial.arena.getZ() + 0.5)) < 18.0
                         && Math.abs(player.getY() - trial.arena.getY()) < 12.0) {
                     ServerLevel destination = server.overworld();
-                    var spawn = destination.getSharedSpawnPos();
+                    var spawn = destination.getRespawnData().pos();
                     player.teleportTo(destination, spawn.getX() + 0.5, spawn.getY() + 1.0,
                             spawn.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
                     player.sendSystemMessage(Component.literal("That trial belongs to another player."));
@@ -161,7 +162,7 @@ public final class BossTrialManager {
             case "super_staff" -> EntityTypes.IRON_GOLEM;
             default -> null;
         };
-        return type == null ? null : type.create(level);
+        return type == null ? null : type.create(level, EntitySpawnReason.TRIGGERED);
     }
 
     private static String bossName(String artefact) {
