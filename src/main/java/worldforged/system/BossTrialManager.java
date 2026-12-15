@@ -30,8 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import worldforged.item.ModItems;
 import worldforged.entity.ModEntities;
 import worldforged.entity.TrialBossEntity;
-import worldforged.network.TrialCinematicPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -96,20 +94,21 @@ public final class BossTrialManager {
         trial.bossBar.addPlayer(player);
         trial.bossBar.setProgress(1.0F);
         ACTIVE.put(player.getUUID(), trial);
-        ((TrialBossEntity) boss).triggerAnim("combat", "rise");
+
+        // The artefact is physically with its champion throughout the trial.
+        ItemStack trialArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
+                Identifier.fromNamespaceAndPath("worldforged",
+                        artefact.equals("super_staff") ? "super_staff" : artefact)));
+        if (player.getMainHandItem().isEmpty()) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, trialArtefact);
+        } else if (player.getOffhandItem().isEmpty()) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, trialArtefact);
+        } else if (!player.getInventory().add(trialArtefact)) {
+            player.drop(trialArtefact, false);
+        }
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
                 arena.getZ() - 5.5, Set.of(), player.getYRot(), player.getXRot(), false);
-        double lookX = boss.getX() - player.getX();
-        double lookY = boss.getY() + boss.getBbHeight() * 0.55 - player.getEyeY();
-        double lookZ = boss.getZ() - player.getZ();
-        float cinematicYaw = (float) (Math.toDegrees(Math.atan2(lookZ, lookX)) - 90.0);
-        float cinematicPitch = (float) -Math.toDegrees(Math.atan2(lookY, Math.sqrt(lookX * lookX + lookZ * lookZ)));
-        ServerPlayNetworking.send(player,
-                new TrialCinematicPayload(cinematicYaw, cinematicPitch, "trial_intro", 100,
-                        (player.getX() + boss.getX()) * 0.5,
-                        (player.getY() + boss.getY()) * 0.5 + 1.0,
-                        (player.getZ() + boss.getZ()) * 0.5));
         player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
         arenaLevel.playSound(null, arena, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.8F);
@@ -219,12 +218,7 @@ public final class BossTrialManager {
         ACTIVE.remove(trial.owner);
         trial.bossBar.removeAllPlayers();
         COMPLETED.add(completionKey(trial.owner, trial.artefact));
-        ItemStack reward = new ItemStack(BuiltInRegistries.ITEM.getValue(
-                Identifier.fromNamespaceAndPath("worldforged", trial.artefact)));
-        if (!player.getInventory().add(reward)) {
-            trial.arenaLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
-                    trial.arenaLevel, player.getX(), player.getY() + 1.0, player.getZ(), reward));
-        }
+        // The champion already carries the artefact from the start of the trial.
         returnPlayer(player, trial);
         player.sendSystemMessage(Component.literal("TRIAL COMPLETE. " + trial.artefact.toUpperCase()
                 + " is yours."));
@@ -237,14 +231,24 @@ public final class BossTrialManager {
         ACTIVE.remove(trial.owner);
         trial.bossBar.removeAllPlayers();
         trial.boss.discard();
+        // Remove the trial copy on defeat, then return the display to its source.
+        Identifier lostId = Identifier.fromNamespaceAndPath("worldforged", trial.artefact);
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(lostId)) {
+                stack.shrink(1);
+                break;
+            }
+        }
         returnPlayer(player, trial);
         player.sendSystemMessage(Component.literal("TRIAL FAILED. The artefact has been lost and must be reclaimed."));
         clearArena(trial);
         if (trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.PedestalBlock) {
             worldforged.block.PedestalBlock.restoreDisplayedItem(trial.source, trial.sourcePos,
                     Identifier.fromNamespaceAndPath("worldforged", trial.artefact));
-        } else if (trial.artefact.equals("super_staff")
-                && trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.FusionAltarBlock) {
+        } else if (trial.artefact.equals("super_staff")) {
+            // The fusion sequence may leave the altar's blockstate reset; the
+            // source position remains authoritative even if its display vanished.
             worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
         } else {
             ItemStack lostArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
