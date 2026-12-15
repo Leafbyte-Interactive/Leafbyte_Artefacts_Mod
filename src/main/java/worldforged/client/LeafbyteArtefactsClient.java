@@ -13,9 +13,6 @@ import worldforged.entity.TrialBossEntity;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.CameraType;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
@@ -41,8 +38,6 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
     private static CameraType previousCameraType;
     private static int cinematicElapsed;
     private static double cinematicFocusX, cinematicFocusY, cinematicFocusZ;
-    private static Entity cinematicCamera;
-    private static Entity previousCameraEntity;
 
     @Override
     public void onInitializeClient() {
@@ -62,17 +57,6 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                     cinematicFocusY = payload.focusY();
                     cinematicFocusZ = payload.focusZ();
                     cinematicElapsed = 0;
-                    if (context.client().level != null) {
-                        if (previousCameraEntity == null) previousCameraEntity = context.client().getCameraEntity();
-                        if (cinematicCamera != null) cinematicCamera.discard();
-                        cinematicCamera = EntityTypes.ARMOR_STAND.create(
-                                context.client().level, EntitySpawnReason.TRIGGERED);
-                        if (cinematicCamera != null) {
-                            cinematicCamera.setNoGravity(true);
-                            cinematicCamera.setInvisible(true);
-                            context.client().setCameraEntity(cinematicCamera);
-                        }
-                    }
                     cinematicStartYaw = cinematicTargetYaw + 32.0F;
                     cinematicStartPitch = Mth.clamp(cinematicTargetPitch + 9.0F, -80.0F, 80.0F);
                     context.client().player.setYRot(cinematicStartYaw);
@@ -102,63 +86,18 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                 CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (cinematicPanTicks > 0 && client.player != null && cinematicCamera != null) {
+            if (cinematicPanTicks > 0 && client.player != null) {
                 cinematicElapsed++;
                 double progress = Math.min(1.0, cinematicElapsed / (double) Math.max(1, cinematicPanTicks + cinematicElapsed - 1));
                 double eased = progress * progress * (3.0 - 2.0 * progress);
-                double focusX = cinematicFocusX;
-                double focusY = cinematicFocusY;
-                double focusZ = cinematicFocusZ;
-
-                // The forging camera begins wide on the player and altar, circles the
-                // converging artefacts, then moves toward the player as the rift opens.
-                if (cinematicAnimation.equals("forging_ritual") && progress > 0.78) {
-                    double pull = (progress - 0.78) / 0.22;
-                    focusX = Mth.lerp((float) pull, cinematicFocusX, client.player.getX());
-                    focusY = Mth.lerp((float) pull, cinematicFocusY, client.player.getY() + 1.0);
-                    focusZ = Mth.lerp((float) pull, cinematicFocusZ, client.player.getZ());
-                }
-
-                double angle;
-                double radius;
-                double height;
-                if (cinematicAnimation.equals("forging_ritual")) {
-                    angle = -1.25 + eased * Math.PI * 1.45;
-                    radius = 5.8 - eased * 1.8;
-                    height = 2.3 + Math.sin(progress * Math.PI) * 0.7;
-                } else if (cinematicAnimation.equals("trial_intro")) {
-                    angle = -1.0 + eased * Math.PI * 1.15;
-                    radius = 7.2 - eased * 1.0;
-                    height = 2.5 + Math.sin(progress * Math.PI) * 1.0;
-                } else {
-                    angle = -0.8 + eased * Math.PI * 0.85;
-                    radius = 3.8 - eased * 0.8;
-                    height = 1.6 + Math.sin(progress * Math.PI) * 0.5;
-                }
-
-                double camX = focusX + Math.cos(angle) * radius;
-                double camY = focusY + height;
-                double camZ = focusZ + Math.sin(angle) * radius;
-                cinematicCamera.setPos(camX, camY, camZ);
-                double dx = focusX - camX;
-                double dy = focusY - camY;
-                double dz = focusZ - camZ;
-                float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-                float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-                cinematicCamera.setYRot(yaw);
-                cinematicCamera.setXRot(pitch);
+                client.player.setYRot(Mth.rotLerp((float) eased, cinematicStartYaw, cinematicTargetYaw));
+                client.player.setXRot(Mth.lerp((float) eased, cinematicStartPitch, cinematicTargetPitch));
 
                 cinematicPanTicks--;
                 if (cinematicPanTicks <= 0) {
-                    if (previousCameraEntity != null) client.setCameraEntity(previousCameraEntity);
-                    if (cinematicCamera != null) cinematicCamera.discard();
-                    cinematicCamera = null;
-                    previousCameraEntity = null;
                 }
             } else if (cinematicPanTicks > 0 && client.player == null) {
                 cinematicPanTicks = 0;
-                cinematicCamera = null;
-                previousCameraEntity = null;
             }
             while (toggleShield.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
