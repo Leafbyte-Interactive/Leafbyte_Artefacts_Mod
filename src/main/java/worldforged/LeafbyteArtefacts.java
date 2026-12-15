@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EquipmentSlot;
 import worldforged.block.ModBlocks;
+import worldforged.command.WorldforgedCommands;
 import worldforged.item.ModItems;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
@@ -30,6 +31,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
         ModBlocks.initialize();
         ModItems.initialize();
         WorldforgedSanctuary.register();
+        WorldforgedCommands.register();
 
         PayloadTypeRegistry.serverboundPlay().register(
                 ToggleShieldPayload.TYPE, ToggleShieldPayload.CODEC);
