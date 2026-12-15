@@ -2,7 +2,8 @@
   "textures": {
     "particle": "worldforged:block/altar_stone",
     "stone": "worldforged:block/altar_stone_dark",
-    "gold": "worldforged:block/altar_gold_dark"
+    "gold": "worldforged:block/altar_gold_dark",
+    "altar_stone": "worldforged:block/altar_stone"
   },
   "elements": [
     {
@@ -25,7 +26,7 @@
             16,
             16
           ],
-          "texture": "worldforged:block/altar_stone",
+          "texture": "#altar_stone",
           "cullface": "down"
         },
         "up": {
