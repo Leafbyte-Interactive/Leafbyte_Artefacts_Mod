@@ -148,3 +148,6 @@ sourceSets.main.resources.srcDir(layout.buildDirectory.dir("generated/bossTextur
 tasks.named("processResources") {
     dependsOn("generateBossTextures")
 }
+tasks.named("sourcesJar") {
+    dependsOn("generateBossTextures")
+}
