@@ -13,6 +13,7 @@ import worldforged.item.ModItems;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
 import worldforged.system.AnvilFusionAnimation;
+import worldforged.system.BossTrialManager;
 import worldforged.system.CrownHandler;
 import worldforged.system.StaffHandler;
 import worldforged.worldgen.WorldforgedSanctuary;
@@ -62,6 +63,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
     private void onServerTick(MinecraftServer server) {
         AnvilFusionAnimation.tick(server);
+        BossTrialManager.tick(server);
         crownHandler.tick(server);
         staffHandler.tick(server);
     }
