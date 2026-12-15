@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import worldforged.block.FusionAltarBlock;
 import worldforged.item.ModItems;
 import worldforged.system.BossTrialManager;
+import worldforged.network.TrialCinematicPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /** A server-driven fusion sequence visible to everyone nearby. */
 public final class AnvilFusionAnimation {
@@ -53,6 +55,16 @@ public final class AnvilFusionAnimation {
         level.addFreshEntity(staffDisplay);
         ACTIVE.add(new Fusion(level, pos.immutable(), new Vec3(x, y, z),
                 crownDisplay, staffDisplay, owner));
+        if (owner != null) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
+            if (player != null) {
+                double dx = x - player.getX();
+                double dz = z - player.getZ();
+                float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+                ServerPlayNetworking.send(player,
+                        new TrialCinematicPayload(yaw, 22.0F, "forging_ritual", DURATION));
+            }
+        }
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.75F);
     }
 
@@ -132,7 +144,7 @@ public final class AnvilFusionAnimation {
                 // The forger is the explosion source, protecting them from the blast.
                 // Terrain and nearby entities still receive normal explosion effects.
                 f.level.explode(forger, f.centre.x, f.centre.y + 0.55, f.centre.z,
-                        4.5F, false, Level.ExplosionInteraction.TNT);
+                        4.5F, false, Level.ExplosionInteraction.NONE);
 
                 // A short, deliberate fusion pulse separates the convergence from the reveal.
                 f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
