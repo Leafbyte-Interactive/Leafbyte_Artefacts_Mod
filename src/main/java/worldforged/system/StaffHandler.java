@@ -87,7 +87,10 @@ public final class StaffHandler {
         Vec3 originalPosition = player.position();
         float originalYaw = player.getYRot();
         float originalPitch = player.getXRot();
-        player.setPos(centre.x + CATACLYSM_BLOCK_RADIUS + 8.0,
+        // Vanilla's entity-damage query extends beyond the visible block radius.
+        // Move well outside that query for the synchronous explosion, then restore
+        // the caster immediately. A small offset still lets the blast hit its owner.
+        player.setPos(centre.x + CATACLYSM_BLOCK_RADIUS * 2.5 + 16.0,
                 originalPosition.y, centre.z);
         try {
             level.explode(player, centre.x, centre.y, centre.z,
