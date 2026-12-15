@@ -183,8 +183,7 @@
             16,
             16
           ],
-          "texture": "#gold",
-          "cullface": "north"
+          "texture": "#gold"
         },
         "east": {
           "uv": [
@@ -193,8 +192,7 @@
             16,
             16
           ],
-          "texture": "#gold",
-          "cullface": "east"
+          "texture": "#gold"
         },
         "south": {
           "uv": [
@@ -203,8 +201,7 @@
             16,
             16
           ],
-          "texture": "#gold",
-          "cullface": "south"
+          "texture": "#gold"
         },
         "west": {
           "uv": [
@@ -213,8 +210,7 @@
             16,
             16
           ],
-          "texture": "#gold",
-          "cullface": "west"
+          "texture": "#gold"
         },
         "up": {
           "uv": [
