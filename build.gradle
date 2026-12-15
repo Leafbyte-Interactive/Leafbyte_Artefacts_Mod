@@ -73,7 +73,7 @@ tasks.register("generateBossTextures") {
 
             for (int y = 0; y < height; y += 4) {
                 for (int x = 0; x < width; x += 4) {
-                    int index = Math.floorMod((x / 4) * 3 + (y / 4) * 5 + name.hashCode(), palette.size())
+                    int index = Math.floorMod(x.intdiv(4) * 3 + y.intdiv(4) * 5 + name.hashCode(), palette.size())
                     graphics.setColor(new java.awt.Color(palette[index].intValue(), true))
                     graphics.fillRect(x, y, 4, 4)
                 }
