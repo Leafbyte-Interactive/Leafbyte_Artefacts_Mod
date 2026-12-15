@@ -19,6 +19,7 @@ import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
+import worldforged.network.TrialCinematicPayload;
 
 public final class LeafbyteArtefactsClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -48,6 +49,18 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                 InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_J,
                 CATEGORY));
+
+        ClientPlayNetworking.registerGlobalReceiver(TrialCinematicPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    if (context.client().player == null) return;
+                    PlayerAnimationController controller = (PlayerAnimationController)
+                            PlayerAnimationAccess.getPlayerAnimationLayer(
+                                    context.client().player, PLAYER_ANIMATION_LAYER);
+                    if (controller != null) {
+                        controller.triggerAnimation(Identifier.fromNamespaceAndPath(
+                                "worldforged", payload.animation()));
+                    }
+                }));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleShield.consumeClick()) {
