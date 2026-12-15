@@ -16,7 +16,6 @@ import worldforged.block.ModBlocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Optional;
 
 /**
  * Places the Crown, Staff and temporary Forge once in the Overworld.
@@ -92,13 +91,13 @@ public final class WorldforgedSanctuary {
 
     private static boolean placeTemplate(ServerLevel level, String name, int centerX, int centerZ) {
         Identifier id = Identifier.fromNamespaceAndPath("worldforged", name);
-        Optional<StructureTemplate> optional = level.getStructureTemplateManager().get(id);
-        if (optional.isEmpty()) {
-            LOGGER.warn("Worldforged structure template {} is missing; it will be retried.", id);
+        // get() only checks the manager's in-memory cache. getOrCreate()
+        // also loads the NBT resource from data/<namespace>/structures/.
+        StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
+        if (template == null) {
+            LOGGER.warn("Worldforged structure template {} could not be loaded; it will be retried.", id);
             return false;
         }
-
-        StructureTemplate template = optional.get();
         var size = template.getSize();
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
             LOGGER.error("Worldforged structure template {} has invalid dimensions: {}.", id, size);
