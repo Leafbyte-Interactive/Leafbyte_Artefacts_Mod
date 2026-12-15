@@ -13,6 +13,7 @@ import worldforged.item.ModItems;
 import worldforged.entity.ModEntities;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
+import worldforged.network.TrialCinematicPayload;
 import worldforged.system.AnvilFusionAnimation;
 import worldforged.system.BossTrialManager;
 import worldforged.system.CrownHandler;
@@ -40,6 +41,8 @@ public final class LeafbyteArtefacts implements ModInitializer {
                 ToggleShieldPayload.TYPE, ToggleShieldPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(
                 SuperExplosionPayload.TYPE, SuperExplosionPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(
+                TrialCinematicPayload.TYPE, TrialCinematicPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(ToggleShieldPayload.TYPE, (payload, context) -> {
             var player = context.player();
