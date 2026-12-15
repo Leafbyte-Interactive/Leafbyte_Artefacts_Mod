@@ -28,7 +28,7 @@
             16,
             16
           ],
-          "texture": "#stone",
+          "texture": "leafbyte_artefacts:block/altar_stone",
           "cullface": "down"
         },
         "up": {

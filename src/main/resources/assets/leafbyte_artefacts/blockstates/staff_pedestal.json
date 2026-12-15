@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "leafbyte_artefacts:block/staff_pedestal"
+      "model": "leafbyte_artefacts:block/crown_pedestal"
     }
   }
 }
