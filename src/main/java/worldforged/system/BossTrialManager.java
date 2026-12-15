@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.LinkedHashMap;
+import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
@@ -54,6 +56,7 @@ public final class BossTrialManager {
         int chunkZ = arena.getZ() >> 4;
         arenaLevel.setChunkForced(chunkX, chunkZ, true);
         arenaLevel.getChunkAt(arena);
+        Map<BlockPos, BlockState> originalBlocks = snapshotArena(arenaLevel, arena);
         buildArena(arenaLevel, arena, artefact);
 
         Mob boss = createBoss(arenaLevel, artefact);
@@ -74,9 +77,10 @@ public final class BossTrialManager {
         boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2, false, true));
         boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, Integer.MAX_VALUE, 2, false, true));
         boss.addEffect(new MobEffectInstance(MobEffects.SPEED, Integer.MAX_VALUE, 1, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, true));
         if (!arenaLevel.addFreshEntity(boss)) {
             boss.discard();
-            clearArena(arenaLevel, arena);
+            restoreArena(arenaLevel, originalBlocks);
             arenaLevel.setChunkForced(chunkX, chunkZ, false);
             player.sendSystemMessage(Component.literal("The trial could not summon its guardian. Your artefact remains here."));
             return false;
@@ -84,7 +88,7 @@ public final class BossTrialManager {
 
         boss.setTarget(player);
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
-                arenaLevel, arena, boss, player.position(), player.getYRot(), player.getXRot());
+                arenaLevel, arena, boss, originalBlocks, player.position(), player.getYRot(), player.getXRot());
         ACTIVE.put(player.getUUID(), trial);
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
@@ -250,6 +254,15 @@ public final class BossTrialManager {
     }
 
     private static void tickBossAbility(ServerPlayer player, Trial trial) {
+        Mob boss = trial.boss;
+        if (!boss.isAlive()) return;
+        boss.setTarget(player);
+        double distance = boss.distanceToSqr(player);
+        if (distance > 3.2 * 3.2) {
+            boss.getNavigation().moveTo(player, 1.25);
+        } else if (boss.tickCount % 24 == 0) {
+            boss.doHurtTarget(player);
+        }
         float healthRatio = trial.boss.getHealth() / Math.max(1.0F, trial.boss.getMaxHealth());
         int attackInterval = healthRatio < 0.25F ? 35 : healthRatio < 0.55F ? 60 : 100;
         if (trial.boss.tickCount % attackInterval != 0
@@ -415,7 +428,7 @@ public final class BossTrialManager {
                 // The foundry floor is split by glowing magma channels and heavy vents.
                 for (int x = -half + 4; x <= half - 4; x++) {
                     for (int z : new int[]{-8, 0, 8}) {
-                        level.setBlock(origin.offset(x, 0, z), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+                        level.setBlock(origin.offset(x, 0, z), Blocks.POLISHED_BASALT.defaultBlockState(), 3);
                     }
                 }
                 for (int x : new int[]{-16, 16}) for (int z : new int[]{-16, 16}) {
@@ -426,20 +439,29 @@ public final class BossTrialManager {
         }
     }
 
-    private static void clearArena(Trial trial) {
-        clearArena(trial.arenaLevel, trial.arena);
-        trial.arenaLevel.setChunkForced(trial.arena.getX() >> 4, trial.arena.getZ() >> 4, false);
-    }
-
-    private static void clearArena(ServerLevel level, BlockPos arena) {
+    private static Map<BlockPos, BlockState> snapshotArena(ServerLevel level, BlockPos arena) {
+        Map<BlockPos, BlockState> snapshot = new LinkedHashMap<>();
         int half = ARENA_SIZE / 2;
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
                 for (int y = -1; y <= ARENA_WALL_HEIGHT; y++) {
-                    level.setBlock(arena.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                    BlockPos pos = arena.offset(x, y, z).immutable();
+                    snapshot.put(pos, level.getBlockState(pos));
                 }
             }
         }
+        return snapshot;
+    }
+
+    private static void restoreArena(ServerLevel level, Map<BlockPos, BlockState> snapshot) {
+        for (Map.Entry<BlockPos, BlockState> entry : snapshot.entrySet()) {
+            level.setBlock(entry.getKey(), entry.getValue(), 3);
+        }
+    }
+
+    private static void clearArena(Trial trial) {
+        restoreArena(trial.arenaLevel, trial.originalBlocks);
+        trial.arenaLevel.setChunkForced(trial.arena.getX() >> 4, trial.arena.getZ() >> 4, false);
     }
 
     private static final class Trial {
@@ -450,13 +472,15 @@ public final class BossTrialManager {
         private final ServerLevel arenaLevel;
         private final BlockPos arena;
         private final Mob boss;
+        private final Map<BlockPos, BlockState> originalBlocks;
         private final Vec3 returnPosition;
         private final float returnYaw;
         private final float returnPitch;
         private int ticksActive;
 
         private Trial(UUID owner, ServerLevel source, BlockPos sourcePos, String artefact,
-                      ServerLevel arenaLevel, BlockPos arena, Mob boss, Vec3 returnPosition,
+                      ServerLevel arenaLevel, BlockPos arena, Mob boss,
+                      Map<BlockPos, BlockState> originalBlocks, Vec3 returnPosition,
                       float returnYaw, float returnPitch) {
             this.owner = owner;
             this.source = source;
@@ -465,6 +489,7 @@ public final class BossTrialManager {
             this.arenaLevel = arenaLevel;
             this.arena = arena;
             this.boss = boss;
+            this.originalBlocks = originalBlocks;
             this.returnPosition = returnPosition;
             this.returnYaw = returnYaw;
             this.returnPitch = returnPitch;
