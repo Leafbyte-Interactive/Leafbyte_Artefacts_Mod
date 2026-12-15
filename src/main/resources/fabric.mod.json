@@ -29,6 +29,6 @@
     "java": ">=25",
     "fabric-api": "*",
     "geckolib": ">=5.5.7",
-    "player-animation-lib": ">=1.3.0"
+    "player_animation_library": ">=1.3.0"
   }
 }
