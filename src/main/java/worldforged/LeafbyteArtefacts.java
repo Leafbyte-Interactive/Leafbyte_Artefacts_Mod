@@ -2,6 +2,7 @@ package worldforged;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.InteractionResult;
@@ -63,6 +64,21 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(SuperExplosionPayload.TYPE, (payload, context) -> {
             StaffHandler.superExplosion(context.player());
+        });
+
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (!(entity instanceof net.minecraft.server.level.ServerPlayer player)) return true;
+            boolean carriesAetherium = player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                    || player.getOffhandItem().is(ModItems.SUPER_STAFF);
+            if (!carriesAetherium) {
+                for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                    if (player.getInventory().getItem(slot).is(ModItems.SUPER_STAFF)) {
+                        carriesAetherium = true;
+                        break;
+                    }
+                }
+            }
+            return !carriesAetherium;
         });
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
