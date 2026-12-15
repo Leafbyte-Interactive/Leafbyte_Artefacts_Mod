@@ -325,7 +325,6 @@ public final class BossTrialManager {
                 Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
                         : away.normalize().scale(enraged ? 1.65 : 1.15).add(0.0, 0.35, 0.0);
                 player.setDeltaMovement(player.getDeltaMovement().add(knockback));
-                player.hurtMarked = true;
             }
             case "super_staff" -> {
                 // The Forgemaster's slam is heavy, but its own arena is safe to stand on.
@@ -338,7 +337,6 @@ public final class BossTrialManager {
                 Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.7, 0.0)
                         : away.normalize().scale(enraged ? 2.1 : 1.55).add(0.0, 0.55, 0.0);
                 player.setDeltaMovement(player.getDeltaMovement().add(knockback));
-                player.hurtMarked = true;
             }
         }
     }
@@ -444,7 +442,7 @@ public final class BossTrialManager {
                 }
                 for (int x : new int[]{-16, 16}) for (int z : new int[]{-16, 16}) {
                     for (int y = 1; y <= 6; y++) level.setBlock(origin.offset(x, y, z), Blocks.BASALT.defaultBlockState(), 3);
-                    level.setBlock(origin.offset(x, 7, z), Blocks.ORANGE_TERRACOTTA.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(x, 7, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
                 }
             }
         }
