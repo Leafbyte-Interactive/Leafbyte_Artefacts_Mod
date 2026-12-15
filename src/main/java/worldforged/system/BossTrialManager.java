@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import worldforged.item.ModItems;
+import worldforged.entity.ModEntities;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -221,13 +222,12 @@ public final class BossTrialManager {
     }
 
     private static Mob createBoss(ServerLevel level, String artefact) {
-        EntityType<? extends Mob> type = switch (artefact) {
-            case "staff" -> EntityTypes.WITCH;
-            case "crown" -> EntityTypes.VINDICATOR;
-            case "super_staff" -> EntityTypes.IRON_GOLEM;
+        return switch (artefact) {
+            case "staff" -> ModEntities.ARCANIST.create(level, EntitySpawnReason.TRIGGERED);
+            case "crown" -> ModEntities.ASTRAL_GUARDIAN.create(level, EntitySpawnReason.TRIGGERED);
+            case "super_staff" -> ModEntities.FORGEMASTER.create(level, EntitySpawnReason.TRIGGERED);
             default -> null;
         };
-        return type == null ? null : type.create(level, EntitySpawnReason.TRIGGERED);
     }
 
     private static String bossName(String artefact) {
@@ -274,6 +274,7 @@ public final class BossTrialManager {
         Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
                 : away.normalize().scale(1.15).add(0.0, 0.45, 0.0);
 
+        trial.boss.triggerAnim("combat", "attack");
         switch (trial.artefact) {
             case "staff" -> {
                 level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
