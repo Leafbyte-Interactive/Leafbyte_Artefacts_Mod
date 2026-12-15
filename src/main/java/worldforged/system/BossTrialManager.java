@@ -299,8 +299,9 @@ public final class BossTrialManager {
     private static void tickBossAbility(ServerPlayer player, Trial trial) {
         Mob boss = trial.boss;
         if (!boss.isAlive()) return;
-        boss.setTarget(null);
-        boss.getNavigation().stop();
+        // The player is the only valid target in this private arena.
+        // Let the boss path and fight instead of cancelling its AI every tick.
+        boss.setTarget(player);
 
         if (trial.attackWindup > 0) {
             trial.attackWindup--;
