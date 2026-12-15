@@ -46,11 +46,12 @@ public final class FusionAltarBlock extends Block {
         boolean crown = heldStack.is(ModItems.CROWN);
         boolean staff = heldStack.is(ModItems.STAFF);
         if (!crown && !staff) {
-            if (!level.isClientSide()) {
-                player.sendSystemMessage(Component.literal(
-                        "The Worldforging Altar accepts only the Crown and the Staff."));
-            }
-            return InteractionResult.PASS;
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            player.sendSystemMessage(Component.literal(
+                    "The Worldforging Altar accepts only the Crown and the Staff."));
+            // Consume this interaction so the off-hand/fallback interaction
+            // cannot trigger the same response a second time.
+            return InteractionResult.CONSUME;
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
