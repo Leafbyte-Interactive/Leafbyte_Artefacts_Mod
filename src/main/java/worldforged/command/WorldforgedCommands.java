@@ -90,15 +90,15 @@ public final class WorldforgedCommands {
     }
 
     /**
-     * Finds a real solid floor by scanning downward from the build ceiling.
-     * This avoids relying on heightmap values, which were returning an
-     * unusable Y coordinate in the affected worlds.
+     * Finds a safe landing spot near the structure's recorded surface height.
+     * The saved landmark Y is the structure's base on the terrain, so searching
+     * around that height avoids mistaking the world's bottom for the surface.
      */
     private static BlockPos findSafeLanding(ServerLevel level, BlockPos landmark) {
         int centerX = landmark.getX();
         int centerZ = landmark.getZ();
+        int anchorY = landmark.getY();
 
-        // Load every chunk the landing search may inspect before reading blocks.
         int minChunkX = (centerX - TELEPORT_SEARCH_RADIUS) >> 4;
         int maxChunkX = (centerX + TELEPORT_SEARCH_RADIUS) >> 4;
         int minChunkZ = (centerZ - TELEPORT_SEARCH_RADIUS) >> 4;
@@ -115,20 +115,30 @@ public final class WorldforgedCommands {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                     int x = centerX + dx;
                     int z = centerZ + dz;
-                    for (int y = level.getMaxY() - 2; y >= level.getMinY() + 1; y--) {
-                        BlockPos floorPos = new BlockPos(x, y, z);
-                        BlockPos feetPos = floorPos.above();
-                        BlockPos headPos = feetPos.above();
-                        BlockState floor = level.getBlockState(floorPos);
-                        BlockState feet = level.getBlockState(feetPos);
-                        BlockState head = level.getBlockState(headPos);
 
-                        if (floor.blocksMotion()
-                                && feet.isAir()
-                                && head.isAir()
-                                && level.getFluidState(feetPos).isEmpty()
-                                && level.getFluidState(headPos).isEmpty()) {
-                            return feetPos;
+                    // Check the recorded surface first, then alternate above/below it.
+                    for (int verticalOffset = 0; verticalOffset <= 24; verticalOffset++) {
+                        int[] offsets = verticalOffset == 0
+                                ? new int[]{0}
+                                : new int[]{verticalOffset, -verticalOffset};
+                        for (int offset : offsets) {
+                            int floorY = anchorY + offset;
+                            if (floorY < level.getMinY() || floorY + 2 >= level.getMaxY()) continue;
+
+                            BlockPos floorPos = new BlockPos(x, floorY, z);
+                            BlockPos feetPos = floorPos.above();
+                            BlockPos headPos = feetPos.above();
+                            BlockState floor = level.getBlockState(floorPos);
+                            BlockState feet = level.getBlockState(feetPos);
+                            BlockState head = level.getBlockState(headPos);
+
+                            if (floor.blocksMotion()
+                                    && feet.isAir()
+                                    && head.isAir()
+                                    && level.getFluidState(feetPos).isEmpty()
+                                    && level.getFluidState(headPos).isEmpty()) {
+                                return feetPos;
+                            }
                         }
                     }
                 }
