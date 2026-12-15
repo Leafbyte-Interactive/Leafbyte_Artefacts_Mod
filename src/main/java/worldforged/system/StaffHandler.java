@@ -67,7 +67,8 @@ public final class StaffHandler {
             double lz = player.getLookAngle().z;
             float yaw = (float) (Math.toDegrees(Math.atan2(-lx, lz)));
             ServerPlayNetworking.send(serverPlayer,
-                    new TrialCinematicPayload(yaw, 18.0F, "cataclysm_cast", CATACLYSM_CHARGE_TICKS,\n                            player.getX(), player.getY() + 1.0, player.getZ()));
+                    new TrialCinematicPayload(yaw, 18.0F, "cataclysm_cast", CATACLYSM_CHARGE_TICKS,
+                            player.getX(), player.getY() + 1.0, player.getZ()));
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.PLAYERS, 1.4F, 1.35F);
