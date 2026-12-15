@@ -82,13 +82,24 @@ public final class PedestalBlock extends Block {
         if (displayedItems.isEmpty()) return InteractionResult.CONSUME;
 
         ItemEntity display = displayedItems.getFirst();
-        ItemStack stack = display.getItem().copy();
-        display.discard();
-        if (!player.getInventory().add(stack)) {
-            ItemEntity dropped = new ItemEntity(level, player.getX(), player.getY() + 1.0,
-                    player.getZ(), stack);
-            dropped.setPickUpDelay(0);
-            level.addFreshEntity(dropped);
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            return InteractionResult.CONSUME;
+        }
+        if (acceptedItem.getPath().equals("staff") || acceptedItem.getPath().equals("crown")) {
+            if (!worldforged.system.BossTrialManager.begin(serverPlayer, (ServerLevel) level,
+                    pos, acceptedItem.getPath())) {
+                return InteractionResult.CONSUME;
+            }
+            display.discard();
+        } else {
+            ItemStack stack = display.getItem().copy();
+            display.discard();
+            if (!player.getInventory().add(stack)) {
+                ItemEntity dropped = new ItemEntity(level, player.getX(), player.getY() + 1.0,
+                        player.getZ(), stack);
+                dropped.setPickUpDelay(0);
+                level.addFreshEntity(dropped);
+            }
         }
 
         ServerLevel serverLevel = (ServerLevel) level;
@@ -108,6 +119,28 @@ public final class PedestalBlock extends Block {
             display.discard();
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+
+
+    public static void restoreDisplayedItem(ServerLevel level, BlockPos pos, Identifier itemId) {
+        if (!level.getBlockState(pos).getBlock().defaultBlockState().isAir()
+                && level.getEntitiesOfClass(ItemEntity.class,
+                new AABB(pos.getX() + 0.1, pos.getY() + 0.9, pos.getZ() + 0.1,
+                        pos.getX() + 0.9, pos.getY() + 2.0, pos.getZ() + 0.9),
+                item -> !item.isRemoved()
+                        && BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).equals(itemId)).isEmpty()) {
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(itemId));
+            level.addFreshEntity(createRestoredDisplay(level, pos, stack));
+        }
+    }
+
+    private static ItemEntity createRestoredDisplay(ServerLevel level, BlockPos pos, ItemStack stack) {
+        ItemEntity display = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.08,
+                pos.getZ() + 0.5, stack);
+        display.setNoGravity(true);
+        display.setDeltaMovement(Vec3.ZERO);
+        display.setNeverPickUp();
+        return display;
     }
 
     private void spawnDisplayedItem(Level level, BlockPos pos) {
