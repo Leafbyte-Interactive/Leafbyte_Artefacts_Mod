@@ -84,6 +84,43 @@ public final class FusionAltarBlock extends Block {
         return InteractionResult.CONSUME;
     }
 
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                Player player, BlockHitResult hit) {
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        ItemEntity aetherium = findAetheriumDisplay(level, pos);
+        if (aetherium == null) {
+            player.sendSystemMessage(Component.literal("The altar is dormant."));
+            return InteractionResult.CONSUME;
+        }
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+            return InteractionResult.CONSUME;
+        }
+        if (worldforged.system.BossTrialManager.begin(serverPlayer, (ServerLevel) level,
+                pos, "super_staff")) {
+            aetherium.discard();
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    public static void restoreAetheriumDisplay(ServerLevel level, BlockPos pos) {
+        if (findAetheriumDisplay(level, pos) != null) return;
+        ItemEntity display = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.08,
+                pos.getZ() + 0.5, new ItemStack(ModItems.SUPER_STAFF));
+        display.setNoGravity(true);
+        display.setDeltaMovement(Vec3.ZERO);
+        display.setNeverPickUp();
+        level.addFreshEntity(display);
+    }
+
+    private static ItemEntity findAetheriumDisplay(Level level, BlockPos pos) {
+        AABB area = new AABB(pos.getX() + 0.12, pos.getY() + 0.9, pos.getZ() + 0.12,
+                pos.getX() + 0.88, pos.getY() + 2.2, pos.getZ() + 0.88);
+        return level.getEntitiesOfClass(ItemEntity.class, area,
+                item -> !item.isRemoved() && item.getItem().is(ModItems.SUPER_STAFF))
+                .stream().findFirst().orElse(null);
+    }
+
     private static void spawnAltarDisplay(Level level, BlockPos pos, ItemStack stack) {
         ItemEntity display = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.08,
                 pos.getZ() + 0.5, stack);
