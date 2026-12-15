@@ -49,6 +49,11 @@ public final class BossTrialManager {
 
         ServerLevel arenaLevel = source.getServer().overworld();
         BlockPos arena = arenaOrigin(player.getUUID(), arenaLevel);
+        // Keep the private arena chunk loaded for the entire encounter.
+        int chunkX = arena.getX() >> 4;
+        int chunkZ = arena.getZ() >> 4;
+        arenaLevel.setChunkForced(chunkX, chunkZ, true);
+        arenaLevel.getChunkAt(arena);
         buildArena(arenaLevel, arena, artefact);
 
         Mob boss = createBoss(arenaLevel, artefact);
@@ -63,7 +68,13 @@ public final class BossTrialManager {
         boss.setPersistenceRequired();
         boss.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, Integer.MAX_VALUE, 1, false, true));
         boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 0, false, true));
-        arenaLevel.addFreshEntity(boss);
+        if (!arenaLevel.addFreshEntity(boss)) {
+            boss.discard();
+            clearArena(arenaLevel, arena);
+            arenaLevel.setChunkForced(chunkX, chunkZ, false);
+            player.sendSystemMessage(Component.literal("The trial could not summon its guardian. Your artefact remains here."));
+            return false;
+        }
 
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, player.position(), player.getYRot(), player.getXRot());
@@ -105,8 +116,12 @@ public final class BossTrialManager {
 
             tickBossAbility(player, trial);
 
-            if (!trial.boss.isAlive()) {
+            // Only a genuine death completes the trial. A failed or removed spawn
+            // must never be mistaken for a victory.
+            if (trial.boss.isDeadOrDying()) {
                 succeed(player, trial);
+            } else if (trial.boss.isRemoved()) {
+                fail(player, trial);
             }
         }
 
@@ -303,12 +318,16 @@ public final class BossTrialManager {
     }
 
     private static void clearArena(Trial trial) {
+        clearArena(trial.arenaLevel, trial.arena);
+        trial.arenaLevel.setChunkForced(trial.arena.getX() >> 4, trial.arena.getZ() >> 4, false);
+    }
+
+    private static void clearArena(ServerLevel level, BlockPos arena) {
         int half = ARENA_SIZE / 2;
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
                 for (int y = -1; y <= ARENA_WALL_HEIGHT; y++) {
-                    trial.arenaLevel.setBlock(trial.arena.offset(x, y, z),
-                            Blocks.AIR.defaultBlockState(), 3);
+                    level.setBlock(arena.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
