@@ -33,6 +33,7 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
     private static float cinematicStartPitch;
     private static float cinematicTargetYaw;
     private static float cinematicTargetPitch;
+    private static String cinematicAnimation = "trial_intro";
 
     @Override
     public void onInitializeClient() {
@@ -47,15 +48,16 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                     // already facing the arena's centre.
                     cinematicTargetYaw = payload.targetYaw();
                     cinematicTargetPitch = payload.targetPitch();
+                    cinematicAnimation = payload.animation();
                     cinematicStartYaw = cinematicTargetYaw + 32.0F;
                     cinematicStartPitch = Mth.clamp(cinematicTargetPitch + 9.0F, -80.0F, 80.0F);
                     context.client().player.setYRot(cinematicStartYaw);
                     context.client().player.setXRot(cinematicStartPitch);
-                    cinematicPanTicks = 45;
+                    cinematicPanTicks = Math.max(1, payload.durationTicks());
                     var layer = PlayerAnimationAccess.getPlayerAnimationLayer(
                             context.client().player, PLAYER_ANIMATION_LAYER);
                     if (layer instanceof PlayerAnimationController controller) {
-                        controller.triggerAnimation(Identifier.fromNamespaceAndPath("worldforged", "trial_intro"));
+                        controller.triggerAnimation(Identifier.fromNamespaceAndPath("worldforged", cinematicAnimation));
                     }
                 }));
         EntityRendererRegistry.register(ModEntities.ARCANIST, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
@@ -77,9 +79,11 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (cinematicPanTicks > 0 && client.player != null) {
-                float progress = (45 - cinematicPanTicks + 1) / 45.0F;
-                client.player.setYRot(Mth.rotLerp(progress, cinematicStartYaw, cinematicTargetYaw));
-                client.player.setXRot(Mth.lerp(progress, cinematicStartPitch, cinematicTargetPitch));
+                float progress = 1.0F / Math.max(1, cinematicPanTicks);
+                float remaining = cinematicPanTicks;
+                float eased = 1.0F - (remaining - 1.0F) / Math.max(1.0F, remaining);
+                client.player.setYRot(Mth.rotLerp(0.08F, client.player.getYRot(), cinematicTargetYaw));
+                client.player.setXRot(Mth.lerp(0.08F, client.player.getXRot(), cinematicTargetPitch));
                 cinematicPanTicks--;
             }
             while (toggleShield.consumeClick()) {
