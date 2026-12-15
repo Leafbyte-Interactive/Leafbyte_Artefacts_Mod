@@ -14,6 +14,7 @@ import site.leafbyteinteractive.artefacts.network.ToggleShieldPayload;
 import site.leafbyteinteractive.artefacts.system.AnvilFusionAnimation;
 import site.leafbyteinteractive.artefacts.system.CrownHandler;
 import site.leafbyteinteractive.artefacts.system.StaffHandler;
+import site.leafbyteinteractive.artefacts.worldgen.WorldforgedSanctuary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +29,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
     public void onInitialize() {
         ModBlocks.initialize();
         ModItems.initialize();
+        WorldforgedSanctuary.register();
 
         PayloadTypeRegistry.serverboundPlay().register(
                 ToggleShieldPayload.TYPE, ToggleShieldPayload.CODEC);

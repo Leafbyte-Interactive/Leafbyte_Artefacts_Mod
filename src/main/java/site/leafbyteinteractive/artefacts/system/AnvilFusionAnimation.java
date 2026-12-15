@@ -143,7 +143,7 @@ public final class AnvilFusionAnimation {
                 f.level.sendParticles(ParticleTypes.REVERSE_PORTAL,
                         f.centre.x, f.centre.y + 1.35, f.centre.z, 80, 0.45, 0.48, 0.45, 0.08);
 
-                ItemStack result = namedAetherion();
+                ItemStack result = namedAetherium();
                 f.resultDisplay = display(f.level, f.centre.x, f.centre.y + 1.82, f.centre.z, result);
                 f.level.addFreshEntity(f.resultDisplay);
                 f.level.playSound(null, f.pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.8F, 0.6F);
@@ -173,7 +173,7 @@ public final class AnvilFusionAnimation {
                             f.level.addFreshEntity(dropped);
                         }
                         player.sendSystemMessage(Component.literal(
-                                "THE WORLDFORGING IS COMPLETE. Aetherion, the Worldforged, is yours."));
+                                "THE WORLDFORGING IS COMPLETE. Aetherium, the Worldforged, is yours."));
                     } else {
                         f.level.addFreshEntity(new ItemEntity(f.level, f.centre.x,
                                 f.centre.y + 1.0, f.centre.z, reward));
@@ -189,7 +189,7 @@ public final class AnvilFusionAnimation {
         }
     }
 
-    private static ItemStack namedAetherion() {
+    private static ItemStack namedAetherium() {
         ItemStack stack = new ItemStack(ModItems.SUPER_STAFF);
         stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.leafbyte_artefacts.super_staff"));
         return stack;
