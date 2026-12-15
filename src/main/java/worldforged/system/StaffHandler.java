@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.InteractionHand;\nimport net.minecraft.world.entity.LivingEntity;\nimport net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
@@ -228,9 +228,13 @@ public final class StaffHandler {
                                 1.5F - (float) progress * 0.65F);
                     }
                     if (elapsed == 1 || elapsed == 40 || elapsed == 70) {
+                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
                     }
                     if (elapsed >= CATACLYSM_CHARGE_TICKS) {
                         CATACLYSM_CHARGES.remove(player.getUUID());
+                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
+                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
                         releaseSuperExplosion(player);
                     }
                 }
