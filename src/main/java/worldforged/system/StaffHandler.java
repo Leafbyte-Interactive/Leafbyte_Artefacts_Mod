@@ -4,7 +4,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -118,71 +123,99 @@ public final class StaffHandler {
     }
 
     public static void superGravityBurst(Player player) {
-        if (player.level().isClientSide()) return;
-
-        ServerLevel level = (ServerLevel) player.level();
-        for (LivingEntity target : level.getEntitiesOfClass(
-                LivingEntity.class, player.getBoundingBox().inflate(20.0),
-                entity -> entity != player && entity.isAlive() && !(entity instanceof Player))) {
-            Vec3 towardPlayer = player.position().subtract(target.position());
-            double distance = Math.max(1.0, towardPlayer.length());
-            Vec3 pull = towardPlayer.normalize().scale(Math.min(2.8, 18.0 / distance));
-            target.setDeltaMovement(target.getDeltaMovement().add(pull));
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    32, 0.32, 0.38, 0.32, 0.12);
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    12, 0.2, 0.25, 0.2, 0.045);
-        }
-
-        for (int i = 0; i < 64; i++) {
-            double angle = Math.PI * 2.0 * i / 64.0;
-            double x = player.getX() + Math.cos(angle) * 5.0;
-            double z = player.getZ() + Math.sin(angle) * 5.0;
-            level.sendParticles(ParticleTypes.END_ROD, x, player.getY() + 0.2, z,
-                    2, 0.08, 0.22, 0.08, 0.045);
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, player.getY() + 0.2, z,
-                    2, 0.12, 0.18, 0.12, 0.025);
-        }
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
-                player.getX(), player.getY() + 0.2, player.getZ(), 1, 0, 0, 0, 0);
-        level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
-                SoundSource.PLAYERS, 1.2F, 0.8F);
+        teleportToLookTarget(player);
     }
 
     public static void gravityBurst(Player player) {
-        if (player.level().isClientSide()) return;
+        randomTeleport(player);
+    }
 
-        ServerLevel level = (ServerLevel) player.level();
-        for (LivingEntity target : level.getEntitiesOfClass(
-                LivingEntity.class, player.getBoundingBox().inflate(8.0),
-                entity -> entity != player && entity.isAlive() && !(entity instanceof Player))) {
-            Vec3 towardPlayer = player.position().subtract(target.position());
-            double distance = Math.max(1.0, towardPlayer.length());
-            Vec3 pull = towardPlayer.normalize().scale(Math.min(1.15, 5.0 / distance));
-            target.setDeltaMovement(target.getDeltaMovement().add(pull));
+    private static void randomTeleport(Player player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
 
-            level.sendParticles(ParticleTypes.PORTAL,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    18, 0.22, 0.28, 0.22, 0.08);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    8, 0.12, 0.18, 0.12, 0.04);
+        Vec3 origin = player.position();
+        for (int attempt = 0; attempt < 48; attempt++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double distance = 8.0 + Math.sqrt(level.random.nextDouble()) * 42.0;
+            int x = (int) Math.floor(origin.x + Math.cos(angle) * distance);
+            int z = (int) Math.floor(origin.z + Math.sin(angle) * distance);
+            BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    new BlockPos(x, player.blockPosition().getY(), z));
+            Vec3 destination = new Vec3(x + 0.5, surface.getY(), z + 0.5);
+            if (isSafeLanding(level, player, destination)) {
+                teleportWithEffects(player, level, destination);
+                return;
+            }
         }
 
-        for (int i = 0; i < 32; i++) {
-            double angle = Math.PI * 2.0 * i / 32.0;
-            double x = player.getX() + Math.cos(angle) * 2.2;
-            double z = player.getZ() + Math.sin(angle) * 2.2;
-            level.sendParticles(ParticleTypes.PORTAL, x, player.getY() + 0.15, z,
-                    2, 0.08, 0.18, 0.08, 0.03);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                    player.getX() + Math.cos(angle) * 1.25, player.getY() + 0.25,
-                    player.getZ() + Math.sin(angle) * 1.25, 1, 0.035, 0.12, 0.035, 0.015);
+        player.displayClientMessage(Component.literal("No safe destination found nearby."), true);
+    }
+
+    private static void teleportToLookTarget(Player player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+
+        HitResult hit = player.pick(64.0, 1.0F, false);
+        Vec3 target = hit.getLocation();
+        if (hit.getType() == HitResult.Type.MISS) {
+            player.displayClientMessage(Component.literal("No destination in sight."), true);
+            return;
         }
-        level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
-                SoundSource.PLAYERS, 0.7F, 0.6F);
+
+        BlockPos centre = BlockPos.containing(target);
+        Vec3 best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int radius = 0; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int x = centre.getX() + dx;
+                    int z = centre.getZ() + dz;
+                    BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            new BlockPos(x, centre.getY(), z));
+                    Vec3 candidate = new Vec3(x + 0.5, surface.getY(), z + 0.5);
+                    double verticalDifference = Math.abs(candidate.y - target.y);
+                    if (verticalDifference > 8.0 || !isSafeLanding(level, player, candidate)) continue;
+                    double distance = candidate.distanceToSqr(target);
+                    if (distance < bestDistance) {
+                        best = candidate;
+                        bestDistance = distance;
+                    }
+                }
+            }
+            if (best != null) break;
+        }
+
+        if (best == null) {
+            player.displayClientMessage(Component.literal("That location has no safe landing spot."), true);
+            return;
+        }
+        teleportWithEffects(player, level, best);
+    }
+
+    private static boolean isSafeLanding(ServerLevel level, Player player, Vec3 destination) {
+        BlockPos feet = BlockPos.containing(destination);
+        if (destination.y <= level.getMinY() || destination.y >= level.getMaxY() - 2) return false;
+        if (level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) return false;
+        if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) return false;
+        if (!level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) return false;
+        return level.noCollision(player, player.getBoundingBox().move(
+                destination.x - player.getX(), destination.y - player.getY(), destination.z - player.getZ()));
+    }
+
+    private static void teleportWithEffects(Player player, ServerLevel level, Vec3 destination) {
+        Vec3 origin = player.position().add(0.0, 0.9, 0.0);
+        level.sendParticles(ParticleTypes.PORTAL, origin.x, origin.y, origin.z,
+                45, 0.45, 0.65, 0.45, 0.18);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, origin.x, origin.y, origin.z,
+                18, 0.3, 0.45, 0.3, 0.06);
+        player.teleportTo(level, destination.x, destination.y, destination.z,
+                Set.of(), player.getYRot(), player.getXRot(), false);
+        level.sendParticles(ParticleTypes.PORTAL, destination.x, destination.y + 0.9, destination.z,
+                55, 0.5, 0.75, 0.5, 0.2);
+        level.sendParticles(ParticleTypes.END_ROD, destination.x, destination.y + 0.9, destination.z,
+                22, 0.3, 0.5, 0.3, 0.045);
+        level.playSound(null, BlockPos.containing(destination), SoundEvents.ENDERMAN_TELEPORT,
+                SoundSource.PLAYERS, 1.2F, 0.75F);
     }
 
     public void tick(MinecraftServer server) {
@@ -200,24 +233,21 @@ public final class StaffHandler {
                     int elapsed = chargeTicks + 1;
                     CATACLYSM_CHARGES.put(player.getUUID(), elapsed);
 
-                    Vec3 look = player.getLookAngle().normalize();
-                    Vec3 side = look.cross(new Vec3(0.0, 1.0, 0.0));
-                    if (side.lengthSqr() < 0.001) side = new Vec3(1.0, 0.0, 0.0);
-                    side = side.normalize();
-                    Vec3 staffPoint = player.getEyePosition().add(look.scale(0.55)).add(side.scale(0.34));
                     double progress = Math.min(1.0, elapsed / (double) CATACLYSM_CHARGE_TICKS);
-                    double radius = 0.18 + progress * 0.38;
-                    int particles = 3 + (int) (progress * 7.0);
+                    double radius = 0.8 + progress * 8.0;
+                    double ringHeight = player.getY() + 0.8 + Math.sin(elapsed * 0.09) * 0.35;
+                    int particles = 12 + (int) (progress * 18.0);
+                    double rotation = elapsed * 0.12;
                     for (int i = 0; i < particles; i++) {
-                        double angle = elapsed * (0.22 + progress * 0.18) + Math.PI * 2.0 * i / particles;
-                        double x = staffPoint.x + Math.cos(angle) * radius;
-                        double y = staffPoint.y + Math.sin(angle * 1.7) * (0.12 + progress * 0.2);
-                        double z = staffPoint.z + Math.sin(angle) * radius;
+                        double angle = rotation + Math.PI * 2.0 * i / particles;
+                        double x = player.getX() + Math.cos(angle) * radius;
+                        double z = player.getZ() + Math.sin(angle) * radius;
+                        double y = ringHeight + Math.sin(angle * 2.0 + elapsed * 0.08) * 0.45;
                         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
-                                1, 0.015, 0.02, 0.015, 0.004 + progress * 0.012);
+                                1, 0.025, 0.035, 0.025, 0.012 + progress * 0.018);
                         if (i % 2 == 0) {
                             level.sendParticles(ParticleTypes.END_ROD, x, y, z,
-                                    1, 0.01, 0.015, 0.01, 0.002);
+                                    1, 0.018, 0.025, 0.018, 0.004);
                         }
                     }
                     if (elapsed % 10 == 0) {
