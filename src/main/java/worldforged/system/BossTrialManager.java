@@ -82,6 +82,7 @@ public final class BossTrialManager {
             return false;
         }
 
+        boss.setTarget(player);
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, player.position(), player.getYRot(), player.getXRot());
         ACTIVE.put(player.getUUID(), trial);
