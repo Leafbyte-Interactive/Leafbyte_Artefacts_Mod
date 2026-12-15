@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import worldforged.item.ModItems;
 import worldforged.entity.ModEntities;
+import worldforged.entity.TrialBossEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -274,7 +275,7 @@ public final class BossTrialManager {
         Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
                 : away.normalize().scale(1.15).add(0.0, 0.45, 0.0);
 
-        trial.boss.triggerAnim("combat", "attack");
+        ((TrialBossEntity) trial.boss).triggerAnim("combat", "attack");
         switch (trial.artefact) {
             case "staff" -> {
                 level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
