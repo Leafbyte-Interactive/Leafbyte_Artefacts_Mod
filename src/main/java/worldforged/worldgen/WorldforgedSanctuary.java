@@ -137,6 +137,7 @@ public final class WorldforgedSanctuary {
         );
         if (placed) {
             LOGGER.info("Placed Worldforged structure {} at {} (template size {}).", id, origin, size);
+            applySanctuaryBiome(level, origin, size.getX(), size.getZ());
         } else {
             LOGGER.warn("Minecraft did not place Worldforged structure {} at {}; it will be retried.", id, origin);
         }
@@ -209,6 +210,38 @@ public final class WorldforgedSanctuary {
         // Heightmap values identify the first air block, so the bottom layer
         // of the template is placed on the highest sampled ground block.
         return new BlockPos(bestX, bestSurfaceY - 1, bestZ);
+    }
+
+    /**
+     * Paints a compact, cold and hostile biome around each landmark.
+     * fillbiome is split into 32x32x32 volumes to stay within vanilla's
+     * per-command volume limit.
+     */
+    private static void applySanctuaryBiome(ServerLevel level, BlockPos origin, int width, int depth) {
+        int span = Math.max(32, ((Math.max(width, depth) + 31) / 32) * 32);
+        int centerX = origin.getX() + width / 2;
+        int centerZ = origin.getZ() + depth / 2;
+        int startX = centerX - span / 2;
+        int startZ = centerZ - span / 2;
+        int endY = level.getMaxY();
+
+        for (int x = startX; x < startX + span; x += 32) {
+            for (int z = startZ; z < startZ + span; z += 32) {
+                for (int y = level.getMinY(); y < endY; y += 32) {
+                    int maxY = Math.min(y + 31, endY - 1);
+                    String command = "fillbiome " + x + " " + y + " " + z + " "
+                            + (x + 31) + " " + maxY + " " + (z + 31)
+                            + " worldforged:forged_wilds";
+                    int result = level.getServer().getCommands().performPrefixedCommand(
+                            level.getServer().createCommandSourceStack(), command);
+                    if (result == 0) {
+                        LOGGER.warn("Could not apply the Forged Wilds biome to volume starting at ({}, {}, {}).",
+                                x, y, z);
+                    }
+                }
+            }
+        }
+        LOGGER.info("Applied the Forged Wilds biome around landmark at {}.", origin);
     }
 
     private static int getPreparedSurfaceHeight(ServerLevel level, int x, int z, Set<Long> preparedChunks) {
