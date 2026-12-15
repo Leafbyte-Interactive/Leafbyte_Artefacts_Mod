@@ -1,13 +1,12 @@
 # Worldforged structure templates
 
-Place the saved Minecraft structure template in this directory:
+The mod loads these saved structure templates:
 
-`sanctuary.nbt`
+- `staff.nbt` as `worldforged:staff`
+- `crown.nbt` as `worldforged:crown`
 
-Its resource identifier will be:
+The source files were supplied as `STAFF.nbt` and `CROWN.nbt`; they are stored with lowercase resource names because Minecraft resource identifiers use lowercase paths.
 
-`worldforged:sanctuary`
+The temporary Forge is generated in code at world spawn until `FORGE.nbt` is available.
 
-To create it in-game, use a Structure Block in Save mode and save the build with the name `worldforged:sanctuary`. The resulting `.nbt` file belongs beside this README.
-
-The actual structure template is intentionally not included yet. It must be exported from the finished in-game build.
+Each structure is centred approximately 2,500 blocks from world spawn along the X axis, on opposite sides. Its placement height is sampled independently from the local terrain.
