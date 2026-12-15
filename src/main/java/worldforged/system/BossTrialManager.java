@@ -295,18 +295,22 @@ public final class BossTrialManager {
                 level.sendParticles(ParticleTypes.ENCHANT, boss.getX(), boss.getY() + 1.5,
                         boss.getZ(), 30, 0.6, 0.8, 0.6, 0.12);
                 player.hurt(player.damageSources().magic(), enraged ? 12.0F : 8.0F);
+                if (player.getHealth() > 0.0F && player.getLastHurtByMob() == null) {
+                    // Keep this as a normal damage event; the held-Aetherion passive
+                    // must never grant blanket invulnerability during its own trial.
+                }
                 player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 55, enraged ? 1 : 0));
                 if (enraged && !trial.minionsSummoned) {
                     trial.minionsSummoned = true;
-                    for (int i = 0; i < 2; i++) {
-                        Mob minion = EntityTypes.VEX.create(level, EntitySpawnReason.TRIGGERED);
-                        if (minion != null) {
-                            minion.setPos(boss.getX() + (i == 0 ? -3.0 : 3.0),
-                                    boss.getY() + 1.0, boss.getZ() + 2.0);
-                            minion.setTarget(player);
-                            minion.setPersistenceRequired();
-                            level.addFreshEntity(minion);
-                        }
+                    // Spectral doubles appear around the Arcanist as a phase cue,
+                    // but do not become extra homing attackers.
+                    for (int i = 0; i < 3; i++) {
+                        double angle = Math.PI * 2.0 * i / 3.0;
+                        level.sendParticles(ParticleTypes.SOUL,
+                                boss.getX() + Math.cos(angle) * 2.5,
+                                boss.getY() + 1.0,
+                                boss.getZ() + Math.sin(angle) * 2.5,
+                                24, 0.18, 0.35, 0.18, 0.035);
                     }
                 }
             }
