@@ -104,7 +104,9 @@ public final class BossTrialManager {
         } else if (player.getOffhandItem().isEmpty()) {
             player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, trialArtefact);
         } else if (!player.getInventory().add(trialArtefact)) {
-            player.drop(trialArtefact, false);
+            trial.arenaLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                    trial.arenaLevel, player.getX(), player.getY() + 0.5,
+                    player.getZ(), trialArtefact));
         }
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
