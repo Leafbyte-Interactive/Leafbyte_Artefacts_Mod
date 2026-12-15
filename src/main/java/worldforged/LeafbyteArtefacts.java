@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import worldforged.block.ModBlocks;
 import worldforged.command.WorldforgedCommands;
 import worldforged.item.ModItems;
+import worldforged.entity.ModEntities;
 import worldforged.network.SuperExplosionPayload;
 import worldforged.network.ToggleShieldPayload;
 import worldforged.system.AnvilFusionAnimation;
@@ -31,6 +32,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
     public void onInitialize() {
         ModBlocks.initialize();
         ModItems.initialize();
+        ModEntities.initialize();
         WorldforgedSanctuary.register();
         WorldforgedCommands.register();
 
