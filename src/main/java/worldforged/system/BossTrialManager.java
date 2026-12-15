@@ -505,10 +505,11 @@ public final class BossTrialManager {
                 }
             }
         }
+        boolean enragedNow = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) < 0.45F;
         trial.attackCooldown = switch (trial.artefact) {
-            case "staff" -> 76;
-            case "crown" -> 88;
-            default -> 98;
+            case "staff" -> enragedNow ? 58 : 76;
+            case "crown" -> enragedNow ? 66 : 88;
+            default -> enragedNow ? 72 : 98;
         };
     }
 
