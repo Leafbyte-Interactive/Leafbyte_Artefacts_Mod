@@ -41,11 +41,11 @@ public final class WorldforgedSanctuary {
     private static final Codec<GenerationState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.fieldOf("generated_mask").forGetter(state -> state.generatedMask),
             POSITION_CODEC.optionalFieldOf("forge_position", List.of())
-                    .forGetter(state -> encodePosition(state.forgePosition)),
+                    .forGetter(state -> GenerationState.encodePosition(state.forgePosition)),
             POSITION_CODEC.optionalFieldOf("crown_position", List.of())
-                    .forGetter(state -> encodePosition(state.crownPosition)),
+                    .forGetter(state -> GenerationState.encodePosition(state.crownPosition)),
             POSITION_CODEC.optionalFieldOf("staff_position", List.of())
-                    .forGetter(state -> encodePosition(state.staffPosition))
+                    .forGetter(state -> GenerationState.encodePosition(state.staffPosition))
     ).apply(instance, GenerationState::new));
 
     // A new saved-data key intentionally avoids the old single-sanctuary flag.
