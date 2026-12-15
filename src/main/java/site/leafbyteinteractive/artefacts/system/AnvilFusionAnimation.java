@@ -165,7 +165,7 @@ public final class AnvilFusionAnimation {
                 if (f.resultDisplay != null) f.resultDisplay.discard();
                 if (f.owner != null) {
                     ServerPlayer player = f.level.getServer().getPlayerList().getPlayer(f.owner);
-                    ItemStack reward = namedAetherion();
+                    ItemStack reward = namedAetherium();
                     if (player != null) {
                         if (!player.getInventory().add(reward)) {
                             ItemEntity dropped = new ItemEntity(f.level, f.centre.x, f.centre.y + 1.0,

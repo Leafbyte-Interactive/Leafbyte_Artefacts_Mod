@@ -24,7 +24,8 @@ public final class WorldforgedSanctuary {
     private static final SavedDataType<GenerationState> STATE_TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath("leafbyte_artefacts", "worldforged_sanctuary"),
             GenerationState::new,
-            CODEC
+            CODEC,
+            null
     );
 
     private WorldforgedSanctuary() {}
@@ -42,7 +43,7 @@ public final class WorldforgedSanctuary {
     }
 
     private static void generate(ServerLevel level) {
-        BlockPos originalSpawn = level.getSharedSpawnPos();
+        BlockPos originalSpawn = level.getRespawnData().pos();
         int centerX = originalSpawn.getX();
         int centerZ = originalSpawn.getZ();
 
@@ -119,8 +120,7 @@ public final class WorldforgedSanctuary {
         for (int x = -4; x <= 4; x++) {
             for (int z = -4; z <= 4; z++) {
                 if (Math.max(Math.abs(x), Math.abs(z)) <= 3) {
-                    place(level, centerX + x, floorY + 1, centerZ + z,
-                            Blocks.POLISHED_BLACKSTONE.defaultBlockState().getBlock());
+                    place(level, centerX + x, floorY + 1, centerZ + z, Blocks.POLISHED_BLACKSTONE);
                 }
             }
         }
@@ -144,9 +144,6 @@ public final class WorldforgedSanctuary {
                 place(level, centerX + x, floorY + 3, centerZ + z, Blocks.AMETHYST_BLOCK);
             }
         }
-
-        // Keep the world spawn inside the sanctuary, facing the artefacts.
-        level.setDefaultSpawnPos(new BlockPos(centerX, floorY + 1, centerZ + 5), 180.0F);
     }
 
     private static void place(ServerLevel level, int x, int y, int z, Block block) {
