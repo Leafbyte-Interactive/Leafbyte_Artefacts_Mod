@@ -89,8 +89,7 @@ public final class WorldforgedSanctuary {
 
     private static boolean placeTemplate(ServerLevel level, String name, int centerX, int centerZ) {
         Identifier id = Identifier.fromNamespaceAndPath("worldforged", name);
-        // get() only checks the manager's in-memory cache. getOrCreate()
-        // also loads the NBT resource from data/<namespace>/structures/.
+        // getOrCreate() loads the NBT resource from data/<namespace>/structure/.
         StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
         if (template == null) {
             LOGGER.warn("Worldforged structure template {} could not be loaded; it will be retried.", id);
@@ -108,7 +107,7 @@ public final class WorldforgedSanctuary {
         int originX = centerX - size.getX() / 2;
         int originZ = centerZ - size.getZ() / 2;
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ);
-        int originY = surfaceY - 1;
+        int originY = surfaceY;
         BlockPos origin = new BlockPos(originX, originY, originZ);
 
         int minChunkX = originX >> 4;
@@ -125,7 +124,7 @@ public final class WorldforgedSanctuary {
                 level,
                 origin,
                 origin,
-                new StructurePlaceSettings(),
+                new StructurePlaceSettings().setIgnoreEntities(true),
                 level.getRandom(),
                 Block.UPDATE_ALL
         );
