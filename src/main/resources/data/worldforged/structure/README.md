@@ -1,5 +1,9 @@
 # Worldforged structure templates
 
+Minecraft 26.3 loads structure templates from this singular resource directory:
+
+`data/worldforged/structure/`
+
 The mod loads these saved structure templates:
 
 - `forge.nbt` as `worldforged:forge`
