@@ -1,6 +1,7 @@
 package worldforged.worldgen;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -35,8 +37,16 @@ public final class WorldforgedSanctuary {
     private static final int CROWN_BIT = 2;
     private static final int STAFF_BIT = 4;
 
-    private static final Codec<GenerationState> CODEC = Codec.INT.fieldOf("generated_mask").codec()
-            .xmap(GenerationState::new, state -> state.generatedMask);
+    private static final Codec<List<Integer>> POSITION_CODEC = Codec.INT.listOf();
+    private static final Codec<GenerationState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.fieldOf("generated_mask").forGetter(state -> state.generatedMask),
+            POSITION_CODEC.optionalFieldOf("forge_position", List.of())
+                    .forGetter(state -> encodePosition(state.forgePosition)),
+            POSITION_CODEC.optionalFieldOf("crown_position", List.of())
+                    .forGetter(state -> encodePosition(state.crownPosition)),
+            POSITION_CODEC.optionalFieldOf("staff_position", List.of())
+                    .forGetter(state -> encodePosition(state.staffPosition))
+    ).apply(instance, GenerationState::new));
 
     // A new saved-data key intentionally avoids the old single-sanctuary flag.
     private static final SavedDataType<GenerationState> STATE_TYPE = new SavedDataType<>(
@@ -68,21 +78,21 @@ public final class WorldforgedSanctuary {
             int spawnZ = spawn.getZ();
 
             if (!state.has(FORGE_BIT)) {
-                if (placeTemplate(level, "forge", spawnX, spawnZ)) {
+                if (placeTemplate(level, "forge", spawnX, spawnZ, state)) {
                     state.mark(FORGE_BIT);
                     state.setDirty();
                 }
             }
 
             if (!state.has(CROWN_BIT)) {
-                if (placeTemplate(level, "crown", spawnX + LANDMARK_DISTANCE, spawnZ)) {
+                if (placeTemplate(level, "crown", spawnX + LANDMARK_DISTANCE, spawnZ, state)) {
                     state.mark(CROWN_BIT);
                     state.setDirty();
                 }
             }
 
             if (!state.has(STAFF_BIT)) {
-                if (placeTemplate(level, "staff", spawnX - LANDMARK_DISTANCE, spawnZ)) {
+                if (placeTemplate(level, "staff", spawnX - LANDMARK_DISTANCE, spawnZ, state)) {
                     state.mark(STAFF_BIT);
                     state.setDirty();
                 }
@@ -95,7 +105,7 @@ public final class WorldforgedSanctuary {
         });
     }
 
-    private static boolean placeTemplate(ServerLevel level, String name, int centerX, int centerZ) {
+    private static boolean placeTemplate(ServerLevel level, String name, int centerX, int centerZ, GenerationState state) {
         Identifier id = Identifier.fromNamespaceAndPath("worldforged", name);
         StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
         if (template == null) {
@@ -136,6 +146,10 @@ public final class WorldforgedSanctuary {
                 Block.UPDATE_ALL
         );
         if (placed) {
+            BlockPos landmarkCenter = new BlockPos(origin.getX() + size.getX() / 2, origin.getY(),
+                    origin.getZ() + size.getZ() / 2);
+            state.setPosition(name, landmarkCenter);
+            state.setDirty();
             LOGGER.info("Placed Worldforged structure {} at {} (template size {}).", id, origin, size);
             applySanctuaryBiome(level, origin, size.getX(), size.getZ());
         } else {
@@ -251,15 +265,51 @@ public final class WorldforgedSanctuary {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
     }
 
+    /** Returns the saved center position of a generated landmark, or null if it has not spawned yet. */
+    public static BlockPos getLandmarkPosition(ServerLevel level, String name) {
+        return level.getDataStorage().computeIfAbsent(STATE_TYPE).position(name);
+    }
+
     private static final class GenerationState extends SavedData {
         private int generatedMask;
+        private BlockPos forgePosition;
+        private BlockPos crownPosition;
+        private BlockPos staffPosition;
 
         private GenerationState() {
-            this(0);
+            this(0, List.of(), List.of(), List.of());
         }
 
-        private GenerationState(int generatedMask) {
+        private GenerationState(int generatedMask, List<Integer> forge, List<Integer> crown, List<Integer> staff) {
             this.generatedMask = generatedMask;
+            this.forgePosition = decodePosition(forge);
+            this.crownPosition = decodePosition(crown);
+            this.staffPosition = decodePosition(staff);
+        }
+
+        private static BlockPos decodePosition(List<Integer> values) {
+            return values.size() == 3 ? new BlockPos(values.get(0), values.get(1), values.get(2)) : null;
+        }
+
+        private static List<Integer> encodePosition(BlockPos position) {
+            return position == null ? List.of() : List.of(position.getX(), position.getY(), position.getZ());
+        }
+
+        private BlockPos position(String name) {
+            return switch (name) {
+                case "forge" -> forgePosition;
+                case "crown" -> crownPosition;
+                case "staff" -> staffPosition;
+                default -> null;
+            };
+        }
+
+        private void setPosition(String name, BlockPos position) {
+            switch (name) {
+                case "forge" -> forgePosition = position;
+                case "crown" -> crownPosition = position;
+                case "staff" -> staffPosition = position;
+            }
         }
 
         private boolean has(int bit) {
