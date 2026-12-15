@@ -16,9 +16,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -44,10 +41,9 @@ public final class TrialBossEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new RandomStrollGoal(this, 0.65));
-        goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 32.0F));
-        targetSelector.addGoal(0, new HurtByTargetGoal(this));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // Trial bosses hold their arena positions. Combat is driven by the
+        // encounter controller, not vanilla pursuit AI.
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 48.0F));
     }
 
     private String bossKey() {
