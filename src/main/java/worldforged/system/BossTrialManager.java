@@ -94,8 +94,7 @@ public final class BossTrialManager {
         boss.getNavigation().stop();
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, originalBlocks, player.position(), player.getYRot(), player.getXRot());
-        trial.bossBar.addPlayer(player);
-        trial.bossBar.setProgress(1.0F);
+        trial.entranceTicks = (artefact.equals("staff") || artefact.equals("crown")) ? 36 : 0;
         ACTIVE.put(player.getUUID(), trial);
 
         // Put the trial artefact in its proper visible equipment slot before the
@@ -131,8 +130,12 @@ public final class BossTrialManager {
                     arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 0.5));
         }
 
-        player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
-                arena.getZ() - 5.5, Set.of(), player.getYRot(), player.getXRot(), false);
+        if (trial.entranceTicks == 0) {
+            player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
+                    arena.getZ() - 5.5, Set.of(), player.getYRot(), player.getXRot(), false);
+            trial.bossBar.addPlayer(player);
+            trial.bossBar.setProgress(1.0F);
+        }
         player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
         arenaLevel.playSound(null, arena, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.8F);
@@ -184,8 +187,21 @@ public final class BossTrialManager {
             if (trial.entranceTicks > 0) {
                 trial.entranceTicks--;
                 if (trial.entranceTicks == 0) {
-                    trial.boss.setTarget(player);
                     ServerLevel level = trial.arenaLevel;
+                    Vec3 pickupPosition = player.position();
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                            pickupPosition.x, pickupPosition.y + 1.0, pickupPosition.z,
+                            55, 0.55, 0.9, 0.55, 0.12);
+                    level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                            SoundSource.PLAYERS, 1.25F, 0.75F);
+                    player.teleportTo(trial.arenaLevel, trial.arena.getX() + 0.5,
+                            trial.arena.getY() + 1.0, trial.arena.getZ() - 5.5,
+                            Set.of(), player.getYRot(), player.getXRot(), false);
+                    trial.bossBar.addPlayer(player);
+                    trial.bossBar.setProgress(1.0F);
+                    trial.boss.setTarget(player);
+                    level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0,
+                            player.getZ(), 75, 0.7, 1.0, 0.7, 0.12);
                     level.playSound(null, trial.arena, SoundEvents.WITHER_SPAWN,
                             SoundSource.HOSTILE, 1.8F, 0.85F);
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL,
