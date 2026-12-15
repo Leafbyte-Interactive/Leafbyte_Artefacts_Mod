@@ -65,13 +65,13 @@ public final class BossTrialManager {
         boss.setPos(arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 8.5);
         // Explicitly initialise full health before the entity enters the world.
         // This prevents an uninitialised spawn from being mistaken for a defeated boss.
-        boss.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, Integer.MAX_VALUE, 24, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, Integer.MAX_VALUE, 74, false, true));
         boss.setHealth(boss.getMaxHealth());
         boss.setCustomName(Component.literal(bossName(artefact)));
         boss.setCustomNameVisible(true);
         boss.setPersistenceRequired();
         boss.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, Integer.MAX_VALUE, 1, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 1, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 2, false, true));
         boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, Integer.MAX_VALUE, 2, false, true));
         boss.addEffect(new MobEffectInstance(MobEffects.SPEED, Integer.MAX_VALUE, 1, false, true));
         if (!arenaLevel.addFreshEntity(boss)) {
