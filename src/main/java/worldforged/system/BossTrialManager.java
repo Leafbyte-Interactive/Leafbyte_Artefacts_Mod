@@ -572,19 +572,19 @@ public final class BossTrialManager {
         private boolean minionsSummoned;
         private int attackWindup;
         private int attackCooldown;
-        private final ServerBossEvent bossBar = new ServerBossEvent(
-                Component.literal(bossName(artefact)),
-                switch (artefact) {
-                    case "staff" -> BossEvent.BossBarColor.PURPLE;
-                    case "crown" -> BossEvent.BossBarColor.BLUE;
-                    default -> BossEvent.BossBarColor.RED;
-                }, BossEvent.BossBarOverlay.PROGRESS);
+        private final ServerBossEvent bossBar;
 
         private Trial(UUID owner, ServerLevel source, BlockPos sourcePos, String artefact,
                       ServerLevel arenaLevel, BlockPos arena, Mob boss,
                       Map<BlockPos, BlockState> originalBlocks, Vec3 returnPosition,
                       float returnYaw, float returnPitch) {
             this.owner = owner;
+            this.bossBar = new ServerBossEvent(Component.literal(bossName(artefact)),
+                    switch (artefact) {
+                        case "staff" -> BossEvent.BossBarColor.PURPLE;
+                        case "crown" -> BossEvent.BossBarColor.BLUE;
+                        default -> BossEvent.BossBarColor.RED;
+                    }, BossEvent.BossBarOverlay.PROGRESS);
             this.source = source;
             this.sourcePos = sourcePos;
             this.artefact = artefact;
