@@ -88,12 +88,26 @@ public final class FusionAltarBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        ItemEntity aetherium = findAetheriumDisplay(level, pos);
-        if (aetherium == null) {
-            player.sendSystemMessage(Component.literal("The altar is dormant."));
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
             return InteractionResult.CONSUME;
         }
-        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+        ItemEntity aetherium = findAetheriumDisplay(level, pos);
+        if (worldforged.system.BossTrialManager.claimAetherium(serverPlayer)) {
+            if (aetherium != null) aetherium.discard();
+            ItemStack reward = new ItemStack(ModItems.SUPER_STAFF);
+            reward.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                    Component.translatable("item.worldforged.super_staff"));
+            if (!player.getInventory().add(reward)) {
+                level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY() + 0.6,
+                        player.getZ(), reward));
+            }
+            player.sendSystemMessage(Component.literal("AETHERIUM CLAIMED. Its power is now yours."));
+            level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                    SoundSource.BLOCKS, 1.2F, 0.8F);
+            return InteractionResult.CONSUME;
+        }
+        if (aetherium == null) {
+            player.sendSystemMessage(Component.literal("The altar is dormant."));
             return InteractionResult.CONSUME;
         }
         if (worldforged.system.BossTrialManager.begin(serverPlayer, (ServerLevel) level,
