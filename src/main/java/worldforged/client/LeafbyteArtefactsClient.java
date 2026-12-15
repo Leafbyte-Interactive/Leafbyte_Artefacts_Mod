@@ -6,7 +6,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -51,7 +52,7 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
             }
             while (openControls.consumeClick()) {
                 if (client.player != null) {
-                    client.setScreen(new ArtefactControlsScreen());
+                    client.gui.setScreen(new ArtefactControlsScreen());
                 }
             }
         });
@@ -63,57 +64,66 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
         }
 
         @Override
-        public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            renderBackground(graphics, mouseX, mouseY, partialTick);
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-            int panelWidth = Math.min(430, this.width - 32);
-            int panelHeight = 286;
+            Minecraft client = Minecraft.getInstance();
+            int panelWidth = Math.min(500, this.width - 28);
+            int panelHeight = Math.min(414, this.height - 24);
             int left = (this.width - panelWidth) / 2;
             int top = (this.height - panelHeight) / 2;
             int centre = this.width / 2;
 
-            graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xE9161D2A);
-            graphics.fill(left, top, left + panelWidth, top + 2, 0xFF8DCFFF);
-            graphics.drawCenteredString(this.font, this.title, centre, top + 12, 0xFFFFFFFF);
+            graphics.fill(0, 0, this.width, this.height, 0xB9000000);
+            graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xF0161D2A);
+            graphics.fill(left, top, left + panelWidth, top + 3, 0xFF8DCFFF);
+            graphics.centeredText(this.font, this.title, centre, top + 12, 0xFFFFFFFF);
+
+            String attack = client.options.keyAttack.getTranslatedKeyMessage().getString();
+            String use = client.options.keyUse.getTranslatedKeyMessage().getString();
+            String sneak = client.options.keyShift.getTranslatedKeyMessage().getString();
 
             int x = left + 18;
-            int y = top + 38;
-            int gap = 15;
+            int y = top + 36;
+            int gap = 13;
 
-            drawHeading(graphics, "THE CROWN", x, y);
-            y += gap;
-            drawLine(graphics, "Wear in the helmet slot: flight and defensive buffs.", x, y); y += gap;
-            drawLine(graphics, "Sneak + right-click: toggle the lightning shield.", x, y); y += gap;
-            drawLine(graphics, "K: toggle the lightning shield while empowered.", x, y); y += gap + 5;
+            heading(graphics, "SHARED ACTION BINDS", x, y); y += gap;
+            line(graphics, "Hit: " + attack + "   |   Shift + hit: " + sneak + " + " + attack, x, y); y += gap;
+            line(graphics, "Right-click: " + use + "   |   Shift + right-click: " + sneak + " + " + use, x, y); y += gap + 5;
 
-            drawHeading(graphics, "THE STAFF", x, y);
-            y += gap;
-            drawLine(graphics, "Right-click: launch a fireball.", x, y); y += gap;
-            drawLine(graphics, "Sneak + right-click: pull nearby creatures inward.", x, y); y += gap;
-            drawLine(graphics, "Hit a creature: launch a timed TNT charge.", x, y); y += gap;
-            drawLine(graphics, "Sneak + hit: drain its life while you keep sneaking nearby.", x, y); y += gap + 5;
+            heading(graphics, "THE CROWN", x, y); y += gap;
+            line(graphics, "Wear in the helmet slot for flight and defensive buffs.", x, y); y += gap;
+            line(graphics, "Shift + right-click: toggle the lightning shield.", x, y); y += gap;
+            line(graphics, key(toggleShield) + ": toggle the lightning shield while empowered.", x, y); y += gap + 5;
 
-            drawHeading(graphics, "AETHERIUM", x, y);
-            y += gap;
-            drawLine(graphics, "Right-click: launch a powerful fireball.", x, y); y += gap;
-            drawLine(graphics, "Sneak + right-click: unleash a stronger gravity burst.", x, y); y += gap;
-            drawLine(graphics, "Hit / sneak + hit: TNT / soul drain, as with the Staff.", x, y); y += gap;
-            drawLine(graphics, "J: charge Cataclysm for 4 seconds, then release it.", x, y); y += gap;
-            drawLine(graphics, "K: toggle the lightning shield. Holding it grants protection.", x, y);
+            heading(graphics, "THE STAFF", x, y); y += gap;
+            line(graphics, "Right-click: launch a fireball.", x, y); y += gap;
+            line(graphics, "Shift + right-click: pull nearby creatures inward.", x, y); y += gap;
+            line(graphics, "Hit a creature: launch a timed TNT charge.", x, y); y += gap;
+            line(graphics, "Shift + hit: drain its life while you keep sneaking nearby.", x, y); y += gap + 5;
 
-            graphics.drawCenteredString(this.font,
-                    Component.literal("H or ESC to close  |  Rebind keys in Options > Controls"),
+            heading(graphics, "AETHERION", x, y); y += gap;
+            line(graphics, "Right-click: launch a powerful fireball.", x, y); y += gap;
+            line(graphics, "Shift + right-click: unleash a stronger gravity burst.", x, y); y += gap;
+            line(graphics, "Hit / shift + hit: TNT charge / soul drain, as with the Staff.", x, y); y += gap;
+            line(graphics, key(superExplosion) + ": charge Cataclysm for 4 seconds, then release.", x, y); y += gap;
+            line(graphics, key(toggleShield) + ": toggle the lightning shield; Aetherion also grants protection.", x, y);
+
+            graphics.centeredText(this.font,
+                    Component.literal("Press " + key(openControls) + " or ESC to close. Rebind any action in Options > Controls."),
                     centre, top + panelHeight - 18, 0xFFB8C7D9);
-
-            super.render(graphics, mouseX, mouseY, partialTick);
         }
 
-        private void drawHeading(GuiGraphics graphics, String text, int x, int y) {
-            graphics.drawString(this.font, Component.literal(text), x, y, 0xFF8DCFFF, false);
+        private static String key(KeyMapping mapping) {
+            return mapping.getTranslatedKeyMessage().getString();
         }
 
-        private void drawLine(GuiGraphics graphics, String text, int x, int y) {
-            graphics.drawString(this.font, Component.literal(text), x, y, 0xFFE8EDF5, false);
+        private void heading(GuiGraphicsExtractor graphics, String text, int x, int y) {
+            graphics.text(this.font, Component.literal(text), x, y, 0xFF8DCFFF, false);
+        }
+
+        private void line(GuiGraphicsExtractor graphics, String text, int x, int y) {
+            graphics.text(this.font, Component.literal(text), x, y, 0xFFE8EDF5, false);
         }
 
         @Override
