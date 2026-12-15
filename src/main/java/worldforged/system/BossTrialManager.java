@@ -415,7 +415,7 @@ public final class BossTrialManager {
                         player.hurt(player.damageSources().magic(), 8.0F + bonus);
                         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 0));
                     }
-                } else {
+                } else if (trial.activeAttack == 2) {
                     // Rift burst: a close-range teleport strike. Keep distance to avoid it.
                     level.sendParticles(ParticleTypes.PORTAL, boss.getX(), boss.getY() + 1.0,
                             boss.getZ(), 100, 1.0, 1.2, 1.0, 0.15);
@@ -423,6 +423,13 @@ public final class BossTrialManager {
                         player.hurt(player.damageSources().magic(), 7.0F + bonus);
                         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
                     }
+                } else {
+                    // Arcane detonation: a wide marked rune that can be escaped before it bursts.
+                    if (targetDistance <= 5.0) {
+                        player.hurt(player.damageSources().magic(), 10.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 35, 0));
+                    }
+                    ring(level, target, 5.0, ParticleTypes.SOUL, 55);
                 }
             }
             case "crown" -> {
@@ -442,7 +449,7 @@ public final class BossTrialManager {
                     }
                     level.sendParticles(ParticleTypes.END_ROD, target.x, target.y + 0.3,
                             target.z, 70, 1.0, 0.5, 1.0, 0.08);
-                } else {
+                } else if (trial.activeAttack == 2) {
                     // A narrow lance. Moving sideways breaks the line.
                     if (distanceToSegment(playerPos.add(0, 0.9, 0),
                             boss.position().add(0, 1.2, 0), target.add(0, 1.0, 0)) < 1.45) {
@@ -450,6 +457,16 @@ public final class BossTrialManager {
                     }
                     line(level, boss.position().add(0, 1.2, 0), target.add(0, 1.0, 0),
                             ParticleTypes.ELECTRIC_SPARK, 35);
+                } else {
+                    // Astral judgement: a delayed celestial pillar over the marked location.
+                    if (targetDistance <= 4.2) {
+                        player.hurt(player.damageSources().mobAttack(boss), 12.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 18, 0));
+                    }
+                    level.sendParticles(ParticleTypes.END_ROD, target.x, target.y + 5.0,
+                            target.z, 65, 0.45, 2.2, 0.45, 0.06);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.x, target.y + 0.2,
+                            target.z, 95, 1.4, 0.25, 1.4, 0.08);
                 }
             }
             case "super_staff" -> {
@@ -469,13 +486,22 @@ public final class BossTrialManager {
                         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0));
                     }
                     line(level, boss.position(), target, ParticleTypes.FLAME, 45);
-                } else {
+                } else if (trial.activeAttack == 2) {
                     // Furnace pulse is broad but can be escaped by creating distance.
                     if (boss.distanceTo(player) <= 8.0) {
                         player.hurt(player.damageSources().mobAttack(boss), 7.0F + bonus);
                         knockBackGently(player, boss, 0.28);
                     }
                     ring(level, boss.position(), 8.0, ParticleTypes.LAVA, 52);
+                } else {
+                    // Molten meteor: a delayed blast at the player's previous position.
+                    if (targetDistance <= 4.0) {
+                        player.hurt(player.damageSources().mobAttack(boss), 12.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 55, 0));
+                    }
+                    ring(level, target, 4.0, ParticleTypes.FLAME, 70);
+                    level.sendParticles(ParticleTypes.LAVA, target.x, target.y + 4.0,
+                            target.z, 28, 0.7, 1.0, 0.7, 0.04);
                 }
             }
         }
