@@ -3,6 +3,8 @@ package worldforged;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
@@ -65,6 +67,13 @@ public final class LeafbyteArtefacts implements ModInitializer {
 
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
                 !BossTrialManager.isProtectedArenaBlock(world, pos));
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (BossTrialManager.isProtectedArenaBlock(world, hit.getBlockPos())
+                    && player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+                return InteractionResult.FAIL;
+            }
+            return InteractionResult.PASS;
+        });
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
         LOGGER.info("The Worldforged initialised for Minecraft 26.3.");
