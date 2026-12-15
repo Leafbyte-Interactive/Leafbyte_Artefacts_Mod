@@ -13,8 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import worldforged.network.TrialCinematicPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -62,14 +60,6 @@ public final class StaffHandler {
 
         CATACLYSM_CHARGES.put(player.getUUID(), 0);
         player.sendSystemMessage(Component.literal("Aetherion is gathering power..."));
-        if (player instanceof ServerPlayer serverPlayer) {
-            double lx = player.getLookAngle().x;
-            double lz = player.getLookAngle().z;
-            float yaw = (float) (Math.toDegrees(Math.atan2(-lx, lz)));
-            ServerPlayNetworking.send(serverPlayer,
-                    new TrialCinematicPayload(yaw, 18.0F, "cataclysm_cast", CATACLYSM_CHARGE_TICKS,
-                            player.getX(), player.getY() + 1.0, player.getZ()));
-        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.PLAYERS, 1.4F, 1.35F);
     }
