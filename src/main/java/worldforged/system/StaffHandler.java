@@ -135,7 +135,7 @@ public final class StaffHandler {
         Vec3 origin = player.position();
         for (int attempt = 0; attempt < 48; attempt++) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2.0;
-            double distance = 8.0 + Math.sqrt(level.random.nextDouble()) * 42.0;
+            double distance = 8.0 + Math.sqrt(player.getRandom().nextDouble()) * 42.0;
             int x = (int) Math.floor(origin.x + Math.cos(angle) * distance);
             int z = (int) Math.floor(origin.z + Math.sin(angle) * distance);
             BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -156,7 +156,7 @@ public final class StaffHandler {
         HitResult hit = player.pick(64.0, 1.0F, false);
         Vec3 target = hit.getLocation();
         if (hit.getType() == HitResult.Type.MISS) {
-            player.displayClientMessage(Component.literal("No destination in sight."));
+            player.sendSystemMessage(Component.literal("No destination in sight."));
             return;
         }
 
@@ -185,7 +185,7 @@ public final class StaffHandler {
         }
 
         if (best == null) {
-            player.displayClientMessage(Component.literal("That location has no safe landing spot."));
+            player.sendSystemMessage(Component.literal("That location has no safe landing spot."));
             return;
         }
         teleportWithEffects(player, level, best);
