@@ -360,6 +360,27 @@ public final class BossTrialManager {
         // Let the boss path and fight instead of cancelling its AI every tick.
         boss.setTarget(player);
 
+        // The Arcanist's second phase calls two spectral Vexes into the duel.
+        // They are confined to this trial and removed when its arena is cleared.
+        if (trial.artefact.equals("staff") && !trial.minionsSummoned
+                && boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) <= 0.60F) {
+            trial.minionsSummoned = true;
+            for (int side : new int[]{-1, 1}) {
+                Mob minion = EntityTypes.VEX.create(trial.arenaLevel, EntitySpawnReason.TRIGGERED);
+                if (minion == null) continue;
+                minion.setPos(boss.getX() + side * 2.0, boss.getY() + 1.0, boss.getZ() + 1.5);
+                minion.setTarget(player);
+                minion.setPersistenceRequired();
+                trial.arenaLevel.addFreshEntity(minion);
+            }
+            trial.arenaLevel.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                    boss.getX(), boss.getY() + 1.0, boss.getZ(), 100, 1.0, 1.3, 1.0, 0.12);
+            trial.arenaLevel.sendParticles(ParticleTypes.SOUL,
+                    boss.getX(), boss.getY() + 1.0, boss.getZ(), 65, 0.8, 1.0, 0.8, 0.08);
+            trial.arenaLevel.playSound(null, boss.blockPosition(), SoundEvents.EVOKER_PREPARE_SUMMON,
+                    SoundSource.HOSTILE, 1.6F, 0.7F);
+        }
+
         if (trial.attackWindup > 0) {
             trial.attackWindup--;
             if (trial.attackWindup == 0) resolveBossAttack(player, trial);
