@@ -40,13 +40,13 @@ jobs:
           path: ${{ env.MOD_JAR }}
           if-no-files-found: error
           retention-days: 14
-      - name: Publish direct JAR download
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+      - name: Publish v1.0 release JAR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: The Worldforged v1.0.0
-          body: The Worldforged v1.0.0. Download the mod JAR directly below.
+          tag_name: v1.0
+          name: The Worldforged v1.0
+          body: The Worldforged v1.0. Download the mod JAR directly below.
           prerelease: false
           make_latest: true
           files: ${{ env.MOD_JAR }}
