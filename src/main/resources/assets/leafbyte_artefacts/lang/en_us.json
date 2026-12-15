@@ -1,15 +1,15 @@
 {
   "item.leafbyte_artefacts.crown": "The Crown",
   "item.leafbyte_artefacts.staff": "The Staff",
-  "item.leafbyte_artefacts.super_staff": "Aetherion, the Worldforged",
+  "item.leafbyte_artefacts.super_staff": "Aetherium",
   "item.leafbyte_artefacts.crown_pedestal": "Crown Pedestal",
   "item.leafbyte_artefacts.staff_pedestal": "Staff Pedestal",
   "item.leafbyte_artefacts.fusion_altar": "Worldforging Altar",
-  "itemGroup.leafbyte_artefacts.artefacts": "Artefacts",
+  "itemGroup.leafbyte_artefacts.artefacts": "The Worldforged",
   "block.leafbyte_artefacts.crown_pedestal": "Crown Pedestal",
   "block.leafbyte_artefacts.staff_pedestal": "Staff Pedestal",
   "block.leafbyte_artefacts.fusion_altar": "Worldforging Altar",
   "key.leafbyte_artefacts.toggle_shield": "Toggle Crown Lightning Shield",
-  "key.leafbyte_artefacts.super_explosion": "Super Staff: Cataclysm",
-  "key.category.leafbyte_artefacts.artefacts": "Leafbyte Interactive Artefacts"
+  "key.leafbyte_artefacts.super_explosion": "Aetherium: Cataclysm",
+  "key.category.leafbyte_artefacts.artefacts": "The Worldforged"
 }

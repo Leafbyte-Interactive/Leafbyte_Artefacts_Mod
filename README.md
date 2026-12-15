@@ -1,10 +1,17 @@
-# Leafbyte Interactive Artefacts Mod
+# The Worldforged
 
-A Fabric mod bringing the Crown and Staff artefacts to Minecraft Java Edition 26.3.
+A Fabric mod for Minecraft Java Edition 26.3, featuring legendary artefacts, powerful abilities, custom pedestals, and a dramatic fusion ritual.
 
-## Project status
+**Published by ParkerBett.**
 
-This is the initial foundation. It registers distinct mod items for the Crown and Staff and implements the first pass of their core passive and active behaviours. Pedestal persistence, global uniqueness/claim restoration, the admin command suite, configurable cooldown/damage values, and protected-area integration remain follow-up work and are not represented as complete.
+## Features
+
+- **The Crown** — a legendary headpiece with powerful defensive and movement abilities.
+- **The Staff** — an artefact with offensive abilities, including ranged attacks and soul-draining strikes.
+- **Aetherium** — the ultimate staff, forged by combining the Crown and Staff at the Worldforging Altar.
+- **Artefact pedestals** — display the Crown and Staff with animated presentation.
+- **Worldforging Altar** — brings the two artefacts together through a custom fusion sequence.
+- Custom models, textures, particles, sounds, and animations.
 
 ## Requirements
 
@@ -12,45 +19,35 @@ This is the initial foundation. It registers distinct mod items for the Crown an
 - Fabric Loader 0.20.1 or newer
 - Fabric API 0.169.0+26.3
 - Java 25
-- Gradle 9.8.2
+- Gradle 9.8.2 (for building)
 
-## Build
+## Installation
+
+1. Install Fabric Loader for Minecraft 26.3.
+2. Install the matching Fabric API.
+3. Place the mod JAR in the `mods` folder.
+4. Launch the game.
+
+The mod includes custom items and blocks, so it must be installed on both the client and server when playing multiplayer.
+
+## Building from source
+
+Run:
 
 ```bash
 gradle build
 ```
 
-The remapped mod JAR is generated in `build/libs/`.
+The built JAR is generated in `build/libs/`.
 
-## Install
+## Project details
 
-Install Fabric Loader and Fabric API for Minecraft 26.3 on the server. Put the built JAR in the server's `mods` directory. Clients connecting to the server should also install the mod because the Crown and Staff are registered custom items.
+- **Mod name:** The Worldforged
+- **Publisher:** ParkerBett
+- **Minecraft mod ID:** `leafbyte_artefacts`
 
-## Registered artefacts
+The internal mod ID is intentionally retained to preserve compatibility with existing worlds and installations.
 
-- `leafbyte_artefacts:crown`: a genuine custom item with a Netherite Helmet placeholder appearance and head-slot equip support.
-- `leafbyte_artefacts:staff`: a genuine custom item with a Blaze Rod placeholder appearance.
+## License
 
-The placeholder item models are data assets. Replacing them later does not change the registered item IDs or Java ability classes.
-
-## Initial behaviour
-
-- Wearing the Crown grants flight in Survival/Adventure, Resistance III, Fire Resistance, Slow Falling and Regeneration II.
-- Holding the Staff in either hand grants Fire Resistance.
-- Right-clicking the Staff launches a large fireball.
-- Sneak + right-click summons primed TNT.
-- Hitting a living entity with the Staff applies lightning damage; sneak-hitting drains health and heals the wielder. When the attack ability is cooling down, the hit applies knockback.
-
-## Architecture
-
-- `item/ModItems`: custom item registration and stable item IDs.
-- `item/CrownItem` and `item/StaffItem`: item-specific behaviour.
-- `system/CrownHandler`: server-authoritative Crown passive effects and flight restoration.
-- `system/StaffHandler`: server-authoritative Staff passive effects.
-- `LeafbyteArtefacts`: mod entrypoint and server tick wiring.
-
-## Important notes
-
-The initial ability pass is not yet feature-complete with the Paper plugin. The current vanilla large-fireball and TNT entities retain vanilla explosion behaviour; block-protection parity and caster-immunity need dedicated custom explosion handling before public-server deployment. Do not install this build on a live world without a backup and a multiplayer test.
-
-The Paper plugin repository is reference-only and is not a dependency of this project.
+All rights reserved. See the project license details before redistributing or modifying builds.

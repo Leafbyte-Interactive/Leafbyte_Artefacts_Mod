@@ -40,7 +40,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
             boolean wieldingAetherion = player.getMainHandItem().is(ModItems.SUPER_STAFF)
                     || player.getOffhandItem().is(ModItems.SUPER_STAFF);
             if (!wearingCrown && !wieldingAetherion) {
-                player.sendSystemMessage(Component.literal("You must wear the Crown or hold Aetherion."));
+                player.sendSystemMessage(Component.literal("You must wear the Crown or hold Aetherium."));
                 return;
             }
             boolean enabled = CrownHandler.toggleLightningShield(player);
@@ -53,7 +53,7 @@ public final class LeafbyteArtefacts implements ModInitializer {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(this::onServerTick);
-        LOGGER.info("Leafbyte Interactive Artefacts initialised for Minecraft 26.3.");
+        LOGGER.info("The Worldforged initialised for Minecraft 26.3.");
     }
 
     private void onServerTick(MinecraftServer server) {
