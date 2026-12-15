@@ -241,7 +241,11 @@ public final class BossTrialManager {
                     boolean edge = Math.abs(x) == half || Math.abs(z) == half;
                     if (y == 0) {
                         level.setBlock(origin.offset(x, y, z), floor, 3);
+                        level.setBlock(origin.offset(x, -1, z), Blocks.BEDROCK.defaultBlockState(), 3);
                     } else if (edge || y == ARENA_WALL_HEIGHT) {
+                        level.setBlock(origin.offset(x, y, z), Blocks.REINFORCED_DEEPSLATE.defaultBlockState(), 3);
+                    } else if (Math.abs(x) == half - 1 || Math.abs(z) == half - 1
+                            || y == ARENA_WALL_HEIGHT - 1) {
                         level.setBlock(origin.offset(x, y, z), wall, 3);
                     } else {
                         level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
