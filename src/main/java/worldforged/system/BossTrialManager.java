@@ -106,7 +106,8 @@ public final class BossTrialManager {
             ItemStack oldHelmet = player.getItemBySlot(EquipmentSlot.HEAD).copy();
             if (!oldHelmet.isEmpty()) {
                 if (!player.getInventory().add(oldHelmet.copy())) {
-                    player.drop(oldHelmet.copy(), true);
+                    source.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                            source, player.getX(), player.getY() + 0.5, player.getZ(), oldHelmet.copy()));
                 }
             }
             player.setItemSlot(EquipmentSlot.HEAD, trialArtefact);
@@ -114,7 +115,8 @@ public final class BossTrialManager {
             ItemStack oldMainHand = player.getMainHandItem().copy();
             if (!oldMainHand.isEmpty()) {
                 if (!player.getInventory().add(oldMainHand.copy())) {
-                    player.drop(oldMainHand.copy(), true);
+                    source.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                            source, player.getX(), player.getY() + 0.5, player.getZ(), oldMainHand.copy()));
                 }
             }
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, trialArtefact);
