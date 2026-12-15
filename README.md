@@ -44,9 +44,9 @@ The built JAR is generated in `build/libs/`.
 
 - **Mod name:** The Worldforged
 - **Publisher:** ParkerBett
-- **Minecraft mod ID:** `leafbyte_artefacts`
+- **Minecraft mod ID:** `worldforged`
 
-The internal mod ID is intentionally retained to preserve compatibility with existing worlds and installations.
+Changing the mod ID to `worldforged` is a breaking change for existing worlds that previously used the old ID.
 
 ## License
 

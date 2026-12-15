@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "has_crown=false,has_staff=false": {
+      "model": "worldforged:block/fusion_altar"
+    },
+    "has_crown=true,has_staff=false": {
+      "model": "worldforged:block/fusion_altar"
+    },
+    "has_crown=false,has_staff=true": {
+      "model": "worldforged:block/fusion_altar"
+    },
+    "has_crown=true,has_staff=true": {
+      "model": "worldforged:block/fusion_altar"
+    }
+  }
+}

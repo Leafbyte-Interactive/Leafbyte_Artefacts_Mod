@@ -1,0 +1,15 @@
+{
+  "item.worldforged.crown": "The Crown",
+  "item.worldforged.staff": "The Staff",
+  "item.worldforged.super_staff": "Aetherium",
+  "item.worldforged.crown_pedestal": "Crown Pedestal",
+  "item.worldforged.staff_pedestal": "Staff Pedestal",
+  "item.worldforged.fusion_altar": "Worldforging Altar",
+  "itemGroup.worldforged.artefacts": "The Worldforged",
+  "block.worldforged.crown_pedestal": "Crown Pedestal",
+  "block.worldforged.staff_pedestal": "Staff Pedestal",
+  "block.worldforged.fusion_altar": "Worldforging Altar",
+  "key.worldforged.toggle_shield": "Toggle Crown Lightning Shield",
+  "key.worldforged.super_explosion": "Aetherium: Cataclysm",
+  "key.category.worldforged.artefacts": "The Worldforged"
+}

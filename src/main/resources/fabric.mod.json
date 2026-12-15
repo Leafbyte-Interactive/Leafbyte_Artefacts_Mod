@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "leafbyte_artefacts",
+  "id": "worldforged",
   "version": "${version}",
   "name": "The Worldforged",
   "description": "A fantasy artefact mod featuring legendary relics, powerful abilities, and a spectacular fusion ritual.",
@@ -14,14 +14,14 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "site.leafbyteinteractive.artefacts.LeafbyteArtefacts"
+      "worldforged.LeafbyteArtefacts"
     ],
     "client": [
-      "site.leafbyteinteractive.artefacts.client.LeafbyteArtefactsClient"
+      "worldforged.client.LeafbyteArtefactsClient"
     ]
   },
   "mixins": [
-    "leafbyte_artefacts.mixins.json"
+    "worldforged.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
