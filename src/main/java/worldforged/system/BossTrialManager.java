@@ -1,6 +1,7 @@
 package worldforged.system;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
+import worldforged.item.ModItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class BossTrialManager {
     private static final Map<UUID, Trial> ACTIVE = new HashMap<>();
+    private static final Set<String> COMPLETED = new HashSet<>();
     private static final int ARENA_SIZE = 25;
     private static final int ARENA_WALL_HEIGHT = 7;
 
@@ -80,7 +83,10 @@ public final class BossTrialManager {
     public static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Trial trial = ACTIVE.get(player.getUUID());
-            if (trial == null) continue;
+            if (trial == null) {
+                beginFromInventory(player);
+                continue;
+            }
 
             if (player.isDeadOrDying()) {
                 fail(player, trial);
@@ -123,6 +129,7 @@ public final class BossTrialManager {
 
     private static void succeed(ServerPlayer player, Trial trial) {
         ACTIVE.remove(trial.owner);
+        COMPLETED.add(completionKey(trial.owner, trial.artefact));
         ItemStack reward = new ItemStack(BuiltInRegistries.ITEM.getValue(
                 Identifier.fromNamespaceAndPath("worldforged", trial.artefact)));
         if (!player.getInventory().add(reward)) {
@@ -149,7 +156,32 @@ public final class BossTrialManager {
         } else if (trial.artefact.equals("super_staff")
                 && trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.FusionAltarBlock) {
             worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
+        } else {
+            ItemStack lostArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
+                    Identifier.fromNamespaceAndPath("worldforged", trial.artefact)));
+            trial.source.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                    trial.source, trial.returnPosition.x, trial.returnPosition.y + 0.5,
+                    trial.returnPosition.z, lostArtefact));
         }
+    }
+
+    private static void beginFromInventory(ServerPlayer player) {
+        for (ItemStack stack : player.getInventory().items) {
+            String artefact = stack.is(ModItems.STAFF) ? "staff"
+                    : stack.is(ModItems.CROWN) ? "crown"
+                    : stack.is(ModItems.SUPER_STAFF) ? "super_staff" : null;
+            if (artefact == null || COMPLETED.contains(completionKey(player.getUUID(), artefact))) continue;
+
+            BlockPos origin = player.blockPosition();
+            if (begin(player, (ServerLevel) player.level(), origin, artefact)) {
+                stack.shrink(1);
+            }
+            return;
+        }
+    }
+
+    private static String completionKey(UUID player, String artefact) {
+        return player + ":" + artefact;
     }
 
     private static void returnPlayer(ServerPlayer player, Trial trial) {
