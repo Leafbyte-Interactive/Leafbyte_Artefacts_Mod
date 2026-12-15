@@ -55,3 +55,96 @@ java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
+
+
+tasks.register("generateBossTextures") {
+    def generated = layout.buildDirectory.dir("generated/bossTextures")
+    outputs.dir(generated)
+    doLast {
+        def root = generated.get().asFile
+        def entityDir = new File(root, "assets/worldforged/textures/entity")
+        entityDir.mkdirs()
+
+        def makeTexture = { String name, int width, int height, List<Integer> palette ->
+            def image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def graphics = image.createGraphics()
+            graphics.setColor(new java.awt.Color(palette[0], true))
+            graphics.fillRect(0, 0, width, height)
+
+            for (int y = 0; y < height; y += 4) {
+                for (int x = 0; x < width; x += 4) {
+                    int index = Math.floorMod((x / 4) * 3 + (y / 4) * 5 + name.hashCode(), palette.size())
+                    graphics.setColor(new java.awt.Color(palette[index], true))
+                    graphics.fillRect(x, y, 4, 4)
+                }
+            }
+
+            if (name == "arcanist") {
+                graphics.setColor(new java.awt.Color(0xFF160D28, true))
+                graphics.fillRect(0, 0, width, height)
+                graphics.setColor(new java.awt.Color(0xFF4A2B70, true))
+                graphics.fillRect(5, 30, 54, 72)
+                graphics.setColor(new java.awt.Color(0xFFD7B45A, true))
+                for (int x = 6; x < width; x += 12) graphics.fillRect(x, 34, 3, 64)
+                graphics.setColor(new java.awt.Color(0xFFB98C6A, true))
+                graphics.fillRect(20, 12, 24, 24)
+                graphics.setColor(new java.awt.Color(0xFF8EEBFF, true))
+                graphics.fillRect(23, 22, 5, 3)
+                graphics.fillRect(36, 22, 5, 3)
+                graphics.setColor(new java.awt.Color(0xFFFFD76A, true))
+                graphics.fillRect(28, 45, 8, 3)
+                for (int i = 0; i < 12; i++) graphics.fillRect((i * 17) % width, 104 + (i % 4) * 5, 2, 2)
+            } else if (name == "astral_guardian") {
+                graphics.setColor(new java.awt.Color(0xFF182338, true))
+                graphics.fillRect(0, 0, width, height)
+                graphics.setColor(new java.awt.Color(0xFF9BA9BD, true))
+                graphics.fillRect(8, 8, 48, 48)
+                graphics.setColor(new java.awt.Color(0xFFD8E2EE, true))
+                graphics.fillRect(15, 12, 34, 34)
+                graphics.setColor(new java.awt.Color(0xFF263650, true))
+                graphics.fillRect(20, 24, 24, 10)
+                graphics.setColor(new java.awt.Color(0xFFE3BC63, true))
+                graphics.fillRect(8, 6, 48, 4)
+                graphics.fillRect(28, 10, 8, 44)
+                graphics.setColor(new java.awt.Color(0xFF67B9F5, true))
+                graphics.fillRect(23, 27, 5, 3)
+                graphics.fillRect(36, 27, 5, 3)
+                graphics.fillRect(2, 2, 4, 60)
+                graphics.fillRect(58, 2, 4, 60)
+            } else {
+                graphics.setColor(new java.awt.Color(0xFF24282C, true))
+                graphics.fillRect(0, 0, width, height)
+                graphics.setColor(new java.awt.Color(0xFF515B63, true))
+                graphics.fillRect(8, 8, 112, 112)
+                graphics.setColor(new java.awt.Color(0xFF30363B, true))
+                graphics.fillRect(18, 18, 92, 92)
+                graphics.setColor(new java.awt.Color(0xFFF06B24, true))
+                for (int x = 12; x < 120; x += 18) graphics.fillRect(x, 10, 4, 108)
+                graphics.setColor(new java.awt.Color(0xFFFFD15C, true))
+                graphics.fillRect(42, 42, 44, 44)
+                graphics.setColor(new java.awt.Color(0xFFFF7A22, true))
+                graphics.fillRect(48, 48, 32, 32)
+                graphics.setColor(new java.awt.Color(0xFF191D20, true))
+                graphics.fillRect(54, 54, 20, 20)
+                for (int i = 0; i < 20; i++) {
+                    int x = 8 + (i * 29) % 112
+                    int y = 8 + (i * 17) % 112
+                    graphics.setColor(new java.awt.Color(0xFFFF8A2B, true))
+                    graphics.fillRect(x, y, 3, 7)
+                }
+            }
+
+            graphics.dispose()
+            javax.imageio.ImageIO.write(image, "png", new File(entityDir, name + ".png"))
+        }
+
+        makeTexture("arcanist", 64, 128, [0xFF24143F, 0xFF4A2B70, 0xFFB98C6A, 0xFFD7B45A])
+        makeTexture("astral_guardian", 64, 64, [0xFF182338, 0xFF9BA9BD, 0xFFD8E2EE, 0xFFE3BC63])
+        makeTexture("forgemaster", 128, 128, [0xFF24282C, 0xFF515B63, 0xFFF06B24, 0xFFFFD15C])
+    }
+}
+
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir("generated/bossTextures"))
+tasks.named("processResources") {
+    dependsOn("generateBossTextures")
+}
