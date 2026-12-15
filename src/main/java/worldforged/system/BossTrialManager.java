@@ -269,8 +269,6 @@ public final class BossTrialManager {
         double distance = boss.distanceToSqr(player);
         if (distance > 3.2 * 3.2) {
             boss.getNavigation().moveTo(player, 1.25);
-        } else if (boss.tickCount % 24 == 0) {
-            boss.doHurtTarget(trial.arenaLevel, player);
         }
         float healthRatio = trial.boss.getHealth() / Math.max(1.0F, trial.boss.getMaxHealth());
         int attackInterval = healthRatio < 0.25F ? 35 : healthRatio < 0.55F ? 60 : 100;
