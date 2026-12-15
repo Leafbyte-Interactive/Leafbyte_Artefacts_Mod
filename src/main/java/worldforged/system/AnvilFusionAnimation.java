@@ -172,6 +172,28 @@ public final class AnvilFusionAnimation {
                             f.centre.x, f.centre.y + 1.96 + bob, f.centre.z, 2,
                             0.07, 0.10, 0.07, 0.004);
                 }
+
+                // In the final beat, a rift opens around the forger and draws
+                // the surrounding energy inward before the trial transition.
+                if (f.age >= DURATION - 14) {
+                    ServerPlayer forger = f.owner == null ? null
+                            : f.level.getServer().getPlayerList().getPlayer(f.owner);
+                    if (forger != null) {
+                        if (f.age == DURATION - 14) {
+                            f.level.playSound(null, forger.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                                    SoundSource.PLAYERS, 1.6F, 0.55F);
+                        }
+                        double px = forger.getX();
+                        double py = forger.getY() + 0.9;
+                        double pz = forger.getZ();
+                        f.level.sendParticles(ParticleTypes.REVERSE_PORTAL, px, py, pz,
+                                18, 0.55, 0.85, 0.55, 0.16);
+                        f.level.sendParticles(ParticleTypes.PORTAL, px, py, pz,
+                                12, 0.35, 0.65, 0.35, 0.22);
+                        f.level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz,
+                                5, 0.18, 0.35, 0.18, 0.035);
+                    }
+                }
             } else {
                 f.crown.discard();
                 f.staff.discard();
