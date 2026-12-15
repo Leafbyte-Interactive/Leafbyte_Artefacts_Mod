@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
@@ -55,8 +54,6 @@ public final class StaffHandler {
         }
 
         CATACLYSM_CHARGES.put(player.getUUID(), 0);
-        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
-                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
         player.sendSystemMessage(Component.literal("Aetherion is gathering power..."));
         player.level().playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN,
                 SoundSource.PLAYERS, 1.4F, 1.35F);
@@ -231,13 +228,9 @@ public final class StaffHandler {
                                 1.5F - (float) progress * 0.65F);
                     }
                     if (elapsed == 1 || elapsed == 40 || elapsed == 70) {
-                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
-                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
                     }
                     if (elapsed >= CATACLYSM_CHARGE_TICKS) {
                         CATACLYSM_CHARGES.remove(player.getUUID());
-                        player.swing(player.getMainHandItem().is(ModItems.SUPER_STAFF)
-                                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
                         releaseSuperExplosion(player);
                     }
                 }
