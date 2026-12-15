@@ -6,13 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import worldforged.block.ModBlocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +32,7 @@ public final class WorldforgedSanctuary {
 
     // A new saved-data key intentionally avoids the old single-sanctuary flag.
     private static final SavedDataType<GenerationState> STATE_TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath("worldforged", "worldforged_landmarks"),
+            Identifier.fromNamespaceAndPath("worldforged", "worldforged_landmarks_v2"),
             GenerationState::new,
             CODEC,
             null
@@ -62,10 +60,10 @@ public final class WorldforgedSanctuary {
             int spawnZ = spawn.getZ();
 
             if (!state.has(FORGE_BIT)) {
-                generateForge(level, spawnX, spawnZ);
-                state.mark(FORGE_BIT);
-                state.setDirty();
-                LOGGER.info("Generated the temporary Worldforged Forge near world spawn.");
+                if (placeTemplate(level, "forge", spawnX, spawnZ)) {
+                    state.mark(FORGE_BIT);
+                    state.setDirty();
+                }
             }
 
             if (!state.has(CROWN_BIT)) {
@@ -137,58 +135,6 @@ public final class WorldforgedSanctuary {
             LOGGER.warn("Minecraft did not place Worldforged structure {} at {}; it will be retried.", id, origin);
         }
         return placed;
-    }
-
-    /**
-     * Temporary central Forge landmark. This is deliberately a placeholder
-     * until FORGE.nbt is supplied; it does not contain or consume either item.
-     */
-    private static void generateForge(ServerLevel level, int centerX, int centerZ) {
-        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ);
-        int floorY = surfaceY - 1;
-
-        for (int x = -6; x <= 6; x++) {
-            for (int z = -6; z <= 6; z++) {
-                if (Math.max(Math.abs(x), Math.abs(z)) > 6) continue;
-                Block floor = Math.max(Math.abs(x), Math.abs(z)) == 6
-                        ? Blocks.POLISHED_BLACKSTONE_BRICKS
-                        : Blocks.DEEPSLATE_TILES;
-                place(level, centerX + x, floorY, centerZ + z, floor);
-                if (Math.max(Math.abs(x), Math.abs(z)) < 5) {
-                    place(level, centerX + x, floorY + 1, centerZ + z, Blocks.AIR);
-                }
-            }
-        }
-
-        for (int i = -4; i <= 4; i++) {
-            place(level, centerX + i, floorY, centerZ - 4, Blocks.GILDED_BLACKSTONE);
-            place(level, centerX + i, floorY, centerZ + 4, Blocks.GILDED_BLACKSTONE);
-            place(level, centerX - 4, floorY, centerZ + i, Blocks.GILDED_BLACKSTONE);
-            place(level, centerX + 4, floorY, centerZ + i, Blocks.GILDED_BLACKSTONE);
-        }
-
-        for (int x : new int[]{-5, 5}) {
-            for (int z : new int[]{-5, 5}) {
-                for (int y = 1; y <= 4; y++) {
-                    place(level, centerX + x, floorY + y, centerZ + z,
-                            y == 4 ? Blocks.GOLD_BLOCK : Blocks.CHISELED_POLISHED_BLACKSTONE);
-                }
-                place(level, centerX + x, floorY + 5, centerZ + z, Blocks.SOUL_LANTERN);
-            }
-        }
-
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                place(level, centerX + x, floorY + 1, centerZ + z, Blocks.POLISHED_BLACKSTONE);
-            }
-        }
-        place(level, centerX, floorY + 2, centerZ, ModBlocks.FUSION_ALTAR);
-        place(level, centerX, floorY + 1, centerZ - 2, Blocks.GOLD_BLOCK);
-        place(level, centerX, floorY + 1, centerZ + 2, Blocks.GOLD_BLOCK);
-    }
-
-    private static void place(ServerLevel level, int x, int y, int z, Block block) {
-        level.setBlock(new BlockPos(x, y, z), block.defaultBlockState(), Block.UPDATE_ALL);
     }
 
     private static final class GenerationState extends SavedData {
