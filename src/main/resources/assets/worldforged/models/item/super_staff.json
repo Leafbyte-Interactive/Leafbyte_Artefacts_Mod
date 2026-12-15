@@ -330,6 +330,15 @@
             16
           ],
           "texture": "#aetherion_crystal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#aetherion_crystal"
         }
       }
     },
@@ -390,6 +399,15 @@
             16
           ],
           "texture": "#aetherion_crystal"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#aetherion_crystal"
         }
       }
     },
@@ -443,6 +461,15 @@
           "texture": "#aetherion_crystal"
         },
         "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#aetherion_crystal"
+        },
+        "down": {
           "uv": [
             0,
             0,
