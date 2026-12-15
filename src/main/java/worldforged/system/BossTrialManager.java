@@ -166,7 +166,9 @@ public final class BossTrialManager {
     }
 
     private static void beginFromInventory(ServerPlayer player) {
-        for (ItemStack stack : player.getInventory().items) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
             String artefact = stack.is(ModItems.STAFF) ? "staff"
                     : stack.is(ModItems.CROWN) ? "crown"
                     : stack.is(ModItems.SUPER_STAFF) ? "super_staff" : null;
