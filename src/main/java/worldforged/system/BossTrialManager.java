@@ -270,15 +270,16 @@ public final class BossTrialManager {
                     for (int i = 0; i < 2; i++) {
                         Mob minion = EntityTypes.VEX.create(level, EntitySpawnReason.TRIGGERED);
                         if (minion != null) {
-                            minion.moveTo(player.getX() + (i == 0 ? -3.0 : 3.0), player.getY() + 1.0,
-                                    player.getZ() + 2.0, player.getYRot(), 0.0F);
+                            minion.setPos(player.getX() + (i == 0 ? -3.0 : 3.0),
+                                    player.getY() + 1.0, player.getZ() + 2.0);
+                            minion.setYRot(player.getYRot());
                             minion.setTarget(player);
                             minion.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 1));
                             level.addFreshEntity(minion);
                         }
                     }
                     trial.boss.teleportTo(trial.arenaLevel,
-                            trial.arena.getX() + (level.random.nextBoolean() ? -8 : 8),
+                            trial.arena.getX() + (level.getRandom().nextBoolean() ? -8 : 8),
                             trial.arena.getY() + 1.0,
                             trial.arena.getZ() + (level.random.nextBoolean() ? -8 : 8),
                             Set.of(), trial.boss.getYRot(), trial.boss.getXRot(), false);
@@ -293,7 +294,7 @@ public final class BossTrialManager {
                 if (enraged) {
                     for (int i = 0; i < 3; i++) {
                         double angle = (Math.PI * 2.0 * i) / 3.0;
-                        level.sendParticles(ParticleTypes.FLASH,
+                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                                 player.getX() + Math.cos(angle) * 3.0, player.getY() + 0.1,
                                 player.getZ() + Math.sin(angle) * 3.0, 1, 0, 0, 0, 0);
                         player.hurt(player.damageSources().magic(), 3.0F);
