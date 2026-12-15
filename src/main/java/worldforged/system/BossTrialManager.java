@@ -106,7 +106,7 @@ public final class BossTrialManager {
         float cinematicYaw = (float) (Math.toDegrees(Math.atan2(lookZ, lookX)) - 90.0);
         float cinematicPitch = (float) -Math.toDegrees(Math.atan2(lookY, Math.sqrt(lookX * lookX + lookZ * lookZ)));
         ServerPlayNetworking.send(player,
-                new TrialCinematicPayload(cinematicYaw, cinematicPitch, "trial_intro", 45));
+                new TrialCinematicPayload(cinematicYaw, cinematicPitch, "trial_intro", 100,\n                        (player.getX() + boss.getX()) * 0.5,\n                        (player.getY() + boss.getY()) * 0.5 + 1.0,\n                        (player.getZ() + boss.getZ()) * 0.5));
         player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
         arenaLevel.playSound(null, arena, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.8F);
