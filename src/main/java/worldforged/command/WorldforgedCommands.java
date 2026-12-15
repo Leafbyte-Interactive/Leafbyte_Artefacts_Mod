@@ -132,7 +132,7 @@ public final class WorldforgedCommands {
                             BlockState feet = level.getBlockState(feetPos);
                             BlockState head = level.getBlockState(headPos);
 
-                            if (floor.blocksMotion()
+                            if (!floor.getCollisionShape(level, floorPos).isEmpty()
                                     && feet.isAir()
                                     && head.isAir()
                                     && level.getFluidState(feetPos).isEmpty()
