@@ -15,6 +15,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashSet;
+import java.util.Set;
+
 
 /**
  * Places the Crown, Staff and temporary Forge once in the Overworld.
@@ -151,6 +154,7 @@ public final class WorldforgedSanctuary {
         int bestX = targetX - width / 2;
         int bestZ = targetZ - depth / 2;
         int bestSurfaceY = Integer.MIN_VALUE;
+        Set<Long> preparedChunks = new HashSet<>();
 
         for (int offsetX = -SURFACE_SEARCH_RADIUS; offsetX <= SURFACE_SEARCH_RADIUS; offsetX += SURFACE_SEARCH_STEP) {
             for (int offsetZ = -SURFACE_SEARCH_RADIUS; offsetZ <= SURFACE_SEARCH_RADIUS; offsetZ += SURFACE_SEARCH_STEP) {
@@ -163,22 +167,24 @@ public final class WorldforgedSanctuary {
 
                 for (int x = 0; x < width; x += TERRAIN_SAMPLE_STEP) {
                     for (int z = 0; z < depth; z += TERRAIN_SAMPLE_STEP) {
-                        int surfaceY = level.getHeight(
-                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                candidateX + x,
-                                candidateZ + z
-                        );
+                        int surfaceY = getPreparedSurfaceHeight(level, candidateX + x, candidateZ + z, preparedChunks);
                         minSurfaceY = Math.min(minSurfaceY, surfaceY);
                         maxSurfaceY = Math.max(maxSurfaceY, surfaceY);
                     }
                 }
 
                 // Include the far edges even when the footprint is not divisible by the sample step.
-                int farX = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX + width - 1, candidateZ);
-                int farZ = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX, candidateZ + depth - 1);
-                int farCorner = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX + width - 1, candidateZ + depth - 1);
+                int farX = getPreparedSurfaceHeight(level, candidateX + width - 1, candidateZ, preparedChunks);
+                int farZ = getPreparedSurfaceHeight(level, candidateX, candidateZ + depth - 1, preparedChunks);
+                int farCorner = getPreparedSurfaceHeight(level, candidateX + width - 1, candidateZ + depth - 1, preparedChunks);
                 minSurfaceY = Math.min(minSurfaceY, Math.min(farX, Math.min(farZ, farCorner)));
                 maxSurfaceY = Math.max(maxSurfaceY, Math.max(farX, Math.max(farZ, farCorner)));
+
+                // Unloaded chunks can report the world's minimum build height.
+                // Never accept that placeholder as a real terrain surface.
+                if (minSurfaceY <= level.getMinY() + 1) {
+                    continue;
+                }
 
                 int variation = maxSurfaceY - minSurfaceY;
                 int distance = offsetX * offsetX + offsetZ * offsetZ;
@@ -193,6 +199,7 @@ public final class WorldforgedSanctuary {
         }
 
         if (bestSurfaceY == Integer.MIN_VALUE) {
+            LOGGER.warn("No generated terrain surface found near ({}, {}).", targetX, targetZ);
             return null;
         }
         if (bestVariation > MAX_PREFERRED_TERRAIN_VARIATION) {
@@ -202,6 +209,17 @@ public final class WorldforgedSanctuary {
         // Heightmap values identify the first air block, so the bottom layer
         // of the template is placed on the highest sampled ground block.
         return new BlockPos(bestX, bestSurfaceY - 1, bestZ);
+    }
+
+    private static int getPreparedSurfaceHeight(ServerLevel level, int x, int z, Set<Long> preparedChunks) {
+        int chunkX = x >> 4;
+        int chunkZ = z >> 4;
+        long chunkKey = ((long) chunkX << 32) ^ (chunkZ & 0xffffffffL);
+        if (preparedChunks.add(chunkKey)) {
+            // Ensure terrain generation has completed before consulting its heightmap.
+            level.getChunk(chunkX, chunkZ);
+        }
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
     }
 
     private static final class GenerationState extends SavedData {
