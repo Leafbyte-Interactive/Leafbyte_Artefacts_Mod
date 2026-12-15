@@ -54,14 +54,11 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                     }
                 }));
         EntityRendererRegistry.register(ModEntities.ARCANIST, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
-                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ARCANIST).withAltTexture(
-                        Identifier.fromNamespaceAndPath("minecraft", "textures/entity/witch.png"))));
+                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ARCANIST)));
         EntityRendererRegistry.register(ModEntities.ASTRAL_GUARDIAN, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
-                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ASTRAL_GUARDIAN).withAltTexture(
-                        Identifier.fromNamespaceAndPath("minecraft", "textures/entity/illager/vindicator.png"))));
+                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.ASTRAL_GUARDIAN)));
         EntityRendererRegistry.register(ModEntities.FORGEMASTER, context -> new GeoEntityRenderer<TrialBossEntity, LivingEntityRenderState>(context,
-                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.FORGEMASTER).withAltTexture(
-                        Identifier.fromNamespaceAndPath("minecraft", "textures/entity/iron_golem/iron_golem.png"))));
+                new DefaultedEntityGeoModel<TrialBossEntity>(ModEntities.FORGEMASTER)));
         toggleShield = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.worldforged.toggle_shield",
                 InputConstants.Type.KEYBOARD,
