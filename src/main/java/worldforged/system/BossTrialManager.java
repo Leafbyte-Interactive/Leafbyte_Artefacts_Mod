@@ -63,6 +63,9 @@ public final class BossTrialManager {
         }
 
         boss.setPos(arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 8.5);
+        // Explicitly initialise full health before the entity enters the world.
+        // This prevents an uninitialised spawn from being mistaken for a defeated boss.
+        boss.setHealth(boss.getMaxHealth());
         boss.setCustomName(Component.literal(bossName(artefact)));
         boss.setCustomNameVisible(true);
         boss.setPersistenceRequired();
@@ -118,7 +121,10 @@ public final class BossTrialManager {
 
             // Only a genuine death completes the trial. A failed or removed spawn
             // must never be mistaken for a victory.
-            if (trial.boss.isDeadOrDying()) {
+            // Give the spawned guardian time to initialise, and only award victory
+            // when its health has actually reached zero during the encounter.
+            trial.ticksActive++;
+            if (trial.ticksActive >= 40 && trial.boss.getHealth() <= 0.0F) {
                 succeed(player, trial);
             } else if (trial.boss.isRemoved()) {
                 fail(player, trial);
@@ -344,6 +350,7 @@ public final class BossTrialManager {
         private final Vec3 returnPosition;
         private final float returnYaw;
         private final float returnPitch;
+        private int ticksActive;
 
         private Trial(UUID owner, ServerLevel source, BlockPos sourcePos, String artefact,
                       ServerLevel arenaLevel, BlockPos arena, Mob boss, Vec3 returnPosition,
