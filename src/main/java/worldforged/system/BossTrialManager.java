@@ -97,6 +97,7 @@ public final class BossTrialManager {
         Trial trial = new Trial(player.getUUID(), source, sourcePos.immutable(), artefact,
                 arenaLevel, arena, boss, originalBlocks, player.position(), player.getYRot(), player.getXRot());
         ACTIVE.put(player.getUUID(), trial);
+        ((TrialBossEntity) boss).triggerAnim("combat", "rise");
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
                 arena.getZ() - 5.5, Set.of(), player.getYRot(), player.getXRot(), false);
