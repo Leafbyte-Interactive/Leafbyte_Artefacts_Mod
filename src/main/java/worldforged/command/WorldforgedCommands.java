@@ -18,16 +18,16 @@ public final class WorldforgedCommands {
                 dispatcher.register(Commands.literal("worldforged")
                         .then(Commands.literal("locate")
                                 .executes(context -> locateAll(context.getSource().getServer().overworld(),
-                                        context.getSource()::sendSuccess))
+                                        message -> context.getSource().sendSuccess(message, false)))
                                 .then(Commands.literal("forge").executes(context ->
                                         locate(context.getSource().getServer().overworld(), "Forge", 0, 0,
-                                                context.getSource()::sendSuccess)))
+                                                message -> context.getSource().sendSuccess(message, false))))
                                 .then(Commands.literal("crown").executes(context ->
                                         locate(context.getSource().getServer().overworld(), "Crown",
-                                                LANDMARK_DISTANCE, 0, context.getSource()::sendSuccess)))
+                                                LANDMARK_DISTANCE, 0, message -> context.getSource().sendSuccess(message, false))))
                                 .then(Commands.literal("staff").executes(context ->
                                         locate(context.getSource().getServer().overworld(), "Staff",
-                                                -LANDMARK_DISTANCE, 0, context.getSource()::sendSuccess)))
+                                                -LANDMARK_DISTANCE, 0, message -> context.getSource().sendSuccess(message, false))))
                         )));
     }
 
