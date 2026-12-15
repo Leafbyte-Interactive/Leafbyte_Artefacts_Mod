@@ -12,6 +12,7 @@ import worldforged.entity.ModEntities;
 import worldforged.entity.TrialBossEntity;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.CameraType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
@@ -34,6 +35,8 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
     private static float cinematicTargetYaw;
     private static float cinematicTargetPitch;
     private static String cinematicAnimation = "trial_intro";
+    private static CameraType previousCameraType;
+    private static int cinematicElapsed;
 
     @Override
     public void onInitializeClient() {
@@ -49,6 +52,11 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
                     cinematicTargetYaw = payload.targetYaw();
                     cinematicTargetPitch = payload.targetPitch();
                     cinematicAnimation = payload.animation();
+                    if (cinematicAnimation.equals("forging_ritual") || cinematicAnimation.equals("trial_intro")) {
+                        if (previousCameraType == null) previousCameraType = context.client().options.getCameraType();
+                        context.client().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    }
+                    cinematicElapsed = 0;
                     cinematicStartYaw = cinematicTargetYaw + 32.0F;
                     cinematicStartPitch = Mth.clamp(cinematicTargetPitch + 9.0F, -80.0F, 80.0F);
                     context.client().player.setYRot(cinematicStartYaw);
@@ -79,12 +87,23 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (cinematicPanTicks > 0 && client.player != null) {
-                float progress = 1.0F / Math.max(1, cinematicPanTicks);
-                float remaining = cinematicPanTicks;
-                float eased = 1.0F - (remaining - 1.0F) / Math.max(1.0F, remaining);
-                client.player.setYRot(Mth.rotLerp(0.08F, client.player.getYRot(), cinematicTargetYaw));
-                client.player.setXRot(Mth.lerp(0.08F, client.player.getXRot(), cinematicTargetPitch));
+                cinematicElapsed++;
+                float yawOffset = 0.0F;
+                // During the forging reveal, let the player visibly look around
+                // the altar before the portal transition begins.
+                if (cinematicAnimation.equals("forging_ritual")
+                        && cinematicElapsed >= 100 && cinematicElapsed <= 128) {
+                    float phase = (cinematicElapsed - 100) / 28.0F;
+                    yawOffset = Mth.sin(phase * Mth.PI * 2.0F) * 24.0F;
+                }
+                float desiredYaw = cinematicTargetYaw + yawOffset;
+                client.player.setYRot(Mth.rotLerp(0.12F, client.player.getYRot(), desiredYaw));
+                client.player.setXRot(Mth.lerp(0.12F, client.player.getXRot(), cinematicTargetPitch));
                 cinematicPanTicks--;
+                if (cinematicPanTicks == 0 && previousCameraType != null) {
+                    client.options.setCameraType(previousCameraType);
+                    previousCameraType = null;
+                }
             }
             while (toggleShield.consumeClick()) {
                 if (client.player != null && client.getConnection() != null) {
