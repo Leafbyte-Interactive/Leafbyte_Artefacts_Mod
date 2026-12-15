@@ -51,12 +51,12 @@ public final class WorldforgedSanctuary {
 
     /**
      * Searches near world spawn for a naturally flat, dry, solid 27x27 footprint.
-     * A one-block variation is accepted for minor natural imperfections. Terrain
+     * The entire footprint must have exactly the same surface height. Terrain
      * is not levelled to force a fit.
      */
     private static BlockPos findFlatSite(ServerLevel level, BlockPos spawn) {
         final int searchRadius = 128;
-        final int maxHeightVariation = 1;
+        final int maxHeightVariation = 0;
 
         // Search outward from spawn, checking the closest candidate areas first.
         for (int radius = 0; radius <= searchRadius; radius += 8) {
