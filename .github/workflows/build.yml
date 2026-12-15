@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,8 +27,21 @@ jobs:
           gradle-version: '9.8.2'
       - name: Build mod
         run: gradle build --no-daemon
-      - name: Upload mod JAR
-        uses: actions/upload-artifact@v4
+      - name: Select distributable mod JAR
+        shell: bash
+        run: |
+          MOD_JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          test -n "$MOD_JAR"
+          echo "MOD_JAR=$MOD_JAR" >> "$GITHUB_ENV"
+      - name: Publish direct JAR download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
-          name: Leafbyte-Interactive-Artefacts-Mod
-          path: build/libs/*.jar
+          tag_name: latest-build
+          name: Latest development build
+          body: Automatically updated with the latest successful build from the main branch. Download the mod JAR directly below.
+          prerelease: true
+          make_latest: false
+          files: ${{ env.MOD_JAR }}
+          overwrite_files: true
+          fail_on_unmatched_files: true
