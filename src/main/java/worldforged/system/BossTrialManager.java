@@ -281,7 +281,7 @@ public final class BossTrialManager {
                     trial.boss.teleportTo(trial.arenaLevel,
                             trial.arena.getX() + (level.getRandom().nextBoolean() ? -8 : 8),
                             trial.arena.getY() + 1.0,
-                            trial.arena.getZ() + (level.random.nextBoolean() ? -8 : 8),
+                            trial.arena.getZ() + (level.getRandom().nextBoolean() ? -8 : 8),
                             Set.of(), trial.boss.getYRot(), trial.boss.getXRot(), false);
                 }
             }
