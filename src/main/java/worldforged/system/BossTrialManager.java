@@ -35,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
 public final class BossTrialManager {
     private static final Map<UUID, Trial> ACTIVE = new HashMap<>();
     private static final Set<String> COMPLETED = new HashSet<>();
-    private static final int ARENA_SIZE = 25;
-    private static final int ARENA_WALL_HEIGHT = 7;
+    private static final int ARENA_SIZE = 41;
+    private static final int ARENA_WALL_HEIGHT = 13;
 
     private BossTrialManager() {}
 
@@ -48,7 +48,7 @@ public final class BossTrialManager {
         }
 
         ServerLevel arenaLevel = source.getServer().overworld();
-        BlockPos arena = arenaOrigin(player.getUUID(), arenaLevel);
+        BlockPos arena = arenaOrigin(player.getUUID(), artefact, arenaLevel);
         // Keep the private arena chunk loaded for the entire encounter.
         int chunkX = arena.getX() >> 4;
         int chunkZ = arena.getZ() >> 4;
@@ -65,12 +65,15 @@ public final class BossTrialManager {
         boss.setPos(arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 8.5);
         // Explicitly initialise full health before the entity enters the world.
         // This prevents an uninitialised spawn from being mistaken for a defeated boss.
+        boss.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, Integer.MAX_VALUE, 24, false, true));
         boss.setHealth(boss.getMaxHealth());
         boss.setCustomName(Component.literal(bossName(artefact)));
         boss.setCustomNameVisible(true);
         boss.setPersistenceRequired();
         boss.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, Integer.MAX_VALUE, 1, false, true));
-        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 0, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Integer.MAX_VALUE, 1, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, Integer.MAX_VALUE, 2, false, true));
+        boss.addEffect(new MobEffectInstance(MobEffects.SPEED, Integer.MAX_VALUE, 1, false, true));
         if (!arenaLevel.addFreshEntity(boss)) {
             boss.discard();
             clearArena(arenaLevel, arena);
@@ -231,19 +234,28 @@ public final class BossTrialManager {
         };
     }
 
-    private static BlockPos arenaOrigin(UUID owner, ServerLevel level) {
+    private static BlockPos arenaOrigin(UUID owner, String artefact, ServerLevel level) {
         long mixed = owner.getMostSignificantBits() ^ Long.rotateLeft(owner.getLeastSignificantBits(), 23);
-        int gridX = (int) Math.floorMod(mixed, 100_000L);
-        int gridZ = (int) Math.floorMod(Long.rotateRight(mixed, 17), 100_000L);
-        int x = 20_000 + gridX * 32;
-        int z = 20_000 + gridZ * 32;
+        int gridX = (int) Math.floorMod(mixed, 256L);
+        int gridZ = (int) Math.floorMod(Long.rotateRight(mixed, 17), 256L);
+        int artefactOffset = switch (artefact) {
+            case "staff" -> 0;
+            case "crown" -> 80;
+            default -> 160;
+        };
+        int x = (gridX - 128) * 256 + artefactOffset;
+        int z = (gridZ - 128) * 256;
         return new BlockPos(x, Math.min(180, level.getMaxY() - 20), z);
     }
 
     private static void tickBossAbility(ServerPlayer player, Trial trial) {
-        if (trial.boss.tickCount % 100 != 0 || player.distanceToSqr(trial.boss) > 18.0 * 18.0) return;
+        float healthRatio = trial.boss.getHealth() / Math.max(1.0F, trial.boss.getMaxHealth());
+        int attackInterval = healthRatio < 0.25F ? 35 : healthRatio < 0.55F ? 60 : 100;
+        if (trial.boss.tickCount % attackInterval != 0
+                || player.distanceToSqr(trial.boss) > 28.0 * 28.0) return;
 
         ServerLevel level = trial.arenaLevel;
+        boolean enraged = healthRatio < 0.55F;
         Vec3 away = player.position().subtract(trial.boss.position());
         Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
                 : away.normalize().scale(1.15).add(0.0, 0.45, 0.0);
@@ -251,24 +263,56 @@ public final class BossTrialManager {
         switch (trial.artefact) {
             case "staff" -> {
                 level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
-                        player.getZ(), 45, 0.55, 0.7, 0.55, 0.08);
-                player.hurt(player.damageSources().magic(), 6.0F);
-                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+                        player.getZ(), enraged ? 90 : 45, 0.75, 0.9, 0.75, 0.12);
+                player.hurt(player.damageSources().magic(), enraged ? 10.0F : 7.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, enraged ? 100 : 60, enraged ? 2 : 1));
+                if (enraged) {
+                    for (int i = 0; i < 2; i++) {
+                        Mob minion = EntityTypes.VEX.create(level, EntitySpawnReason.TRIGGERED);
+                        if (minion != null) {
+                            minion.moveTo(player.getX() + (i == 0 ? -3.0 : 3.0), player.getY() + 1.0,
+                                    player.getZ() + 2.0, player.getYRot(), 0.0F);
+                            minion.setTarget(player);
+                            minion.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 1));
+                            level.addFreshEntity(minion);
+                        }
+                    }
+                    trial.boss.teleportTo(trial.arenaLevel,
+                            trial.arena.getX() + (level.random.nextBoolean() ? -8 : 8),
+                            trial.arena.getY() + 1.0,
+                            trial.arena.getZ() + (level.random.nextBoolean() ? -8 : 8),
+                            Set.of(), trial.boss.getYRot(), trial.boss.getXRot(), false);
+                }
             }
             case "crown" -> {
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0,
-                        player.getZ(), 55, 0.8, 0.9, 0.8, 0.12);
-                player.hurt(player.damageSources().magic(), 8.0F);
-                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 70, 0));
-                player.setDeltaMovement(player.getDeltaMovement().add(knockback));
+                        player.getZ(), enraged ? 110 : 55, 1.0, 1.1, 1.0, 0.16);
+                player.hurt(player.damageSources().magic(), enraged ? 13.0F : 9.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 70, enraged ? 1 : 0));
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(enraged ? 1.8 : 1.0)));
+                if (enraged) {
+                    for (int i = 0; i < 3; i++) {
+                        double angle = (Math.PI * 2.0 * i) / 3.0;
+                        level.sendParticles(ParticleTypes.FLASH,
+                                player.getX() + Math.cos(angle) * 3.0, player.getY() + 0.1,
+                                player.getZ() + Math.sin(angle) * 3.0, 1, 0, 0, 0, 0);
+                        player.hurt(player.damageSources().magic(), 3.0F);
+                    }
+                }
             }
             case "super_staff" -> {
                 level.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 0.2,
-                        player.getZ(), 28, 0.7, 0.15, 0.7, 0.04);
+                        player.getZ(), enraged ? 55 : 28, 0.9, 0.2, 0.9, 0.06);
                 level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.5,
-                        player.getZ(), 48, 0.8, 0.4, 0.8, 0.08);
-                player.hurt(player.damageSources().magic(), 10.0F);
-                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(1.35)));
+                        player.getZ(), enraged ? 90 : 48, 1.0, 0.6, 1.0, 0.12);
+                player.hurt(player.damageSources().magic(), enraged ? 16.0F : 11.0F);
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(enraged ? 2.0 : 1.35)));
+                if (enraged) {
+                    BlockPos hazard = player.blockPosition().below();
+                    if (level.getBlockState(hazard).isAir()) {
+                        level.setBlock(hazard, Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+                    }
+                }
             }
         }
     }
