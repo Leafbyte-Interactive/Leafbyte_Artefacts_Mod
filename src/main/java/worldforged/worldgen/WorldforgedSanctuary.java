@@ -24,9 +24,10 @@ import org.slf4j.LoggerFactory;
 public final class WorldforgedSanctuary {
     private static final Logger LOGGER = LoggerFactory.getLogger("worldforged/landmarks");
     private static final int LANDMARK_DISTANCE = 2500;
-    private static final int FLAT_SEARCH_RADIUS = 128;
-    private static final int FLAT_SEARCH_STEP = 4;
-    private static final int MAX_TERRAIN_VARIATION = 2;
+    private static final int SURFACE_SEARCH_RADIUS = 192;
+    private static final int SURFACE_SEARCH_STEP = 8;
+    private static final int TERRAIN_SAMPLE_STEP = 3;
+    private static final int MAX_PREFERRED_TERRAIN_VARIATION = 5;
     private static final int FORGE_BIT = 1;
     private static final int CROWN_BIT = 2;
     private static final int STAFF_BIT = 4;
@@ -93,27 +94,26 @@ public final class WorldforgedSanctuary {
 
     private static boolean placeTemplate(ServerLevel level, String name, int centerX, int centerZ) {
         Identifier id = Identifier.fromNamespaceAndPath("worldforged", name);
-        // getOrCreate() loads the NBT resource from data/<namespace>/structure/.
         StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
         if (template == null) {
             LOGGER.warn("Worldforged structure template {} could not be loaded; it will be retried.", id);
             return false;
         }
+
         var size = template.getSize();
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
             LOGGER.error("Worldforged structure template {} has invalid dimensions: {}.", id, size);
             return false;
         }
 
-        // Find a flat patch beneath the entire footprint instead of sampling
-        // only the target centre. Heightmap values point to the first air block,
-        // so the template's bottom layer sits on the ground at maxSurfaceY - 1.
-        BlockPos origin = findFlatPlacement(level, centerX, centerZ, size.getX(), size.getZ());
+        BlockPos origin = findSurfacePlacement(level, centerX, centerZ, size.getX(), size.getZ());
         if (origin == null) {
-            LOGGER.warn("No sufficiently flat surface found for Worldforged structure {} near ({}, {}); it will be retried.", id, centerX, centerZ);
+            LOGGER.warn("Could not find a surface position for Worldforged structure {} near ({}, {}).", id, centerX, centerZ);
             return false;
         }
 
+        int originX = origin.getX();
+        int originZ = origin.getZ();
         int minChunkX = originX >> 4;
         int maxChunkX = (originX + size.getX() - 1) >> 4;
         int minChunkZ = originZ >> 4;
@@ -140,50 +140,67 @@ public final class WorldforgedSanctuary {
         return placed;
     }
 
-
-    private static BlockPos findFlatPlacement(ServerLevel level, int targetX, int targetZ, int width, int depth) {
+    /**
+     * Searches a broad area for the flattest terrain, then places the template
+     * at the local surface height. A fallback to the best available patch is
+     * intentional: ordinary terrain must not prevent a landmark from spawning.
+     */
+    private static BlockPos findSurfacePlacement(ServerLevel level, int targetX, int targetZ, int width, int depth) {
         int bestVariation = Integer.MAX_VALUE;
         int bestDistance = Integer.MAX_VALUE;
         int bestX = targetX - width / 2;
         int bestZ = targetZ - depth / 2;
         int bestSurfaceY = Integer.MIN_VALUE;
 
-        for (int offsetX = -FLAT_SEARCH_RADIUS; offsetX <= FLAT_SEARCH_RADIUS; offsetX += FLAT_SEARCH_STEP) {
-            for (int offsetZ = -FLAT_SEARCH_RADIUS; offsetZ <= FLAT_SEARCH_RADIUS; offsetZ += FLAT_SEARCH_STEP) {
+        for (int offsetX = -SURFACE_SEARCH_RADIUS; offsetX <= SURFACE_SEARCH_RADIUS; offsetX += SURFACE_SEARCH_STEP) {
+            for (int offsetZ = -SURFACE_SEARCH_RADIUS; offsetZ <= SURFACE_SEARCH_RADIUS; offsetZ += SURFACE_SEARCH_STEP) {
                 int centerX = targetX + offsetX;
                 int centerZ = targetZ + offsetZ;
-                int originX = centerX - width / 2;
-                int originZ = centerZ - depth / 2;
+                int candidateX = centerX - width / 2;
+                int candidateZ = centerZ - depth / 2;
                 int minSurfaceY = Integer.MAX_VALUE;
                 int maxSurfaceY = Integer.MIN_VALUE;
 
-                for (int x = 0; x < width; x++) {
-                    for (int z = 0; z < depth; z++) {
+                for (int x = 0; x < width; x += TERRAIN_SAMPLE_STEP) {
+                    for (int z = 0; z < depth; z += TERRAIN_SAMPLE_STEP) {
                         int surfaceY = level.getHeight(
                                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                                originX + x,
-                                originZ + z
+                                candidateX + x,
+                                candidateZ + z
                         );
                         minSurfaceY = Math.min(minSurfaceY, surfaceY);
                         maxSurfaceY = Math.max(maxSurfaceY, surfaceY);
                     }
                 }
 
+                // Include the far edges even when the footprint is not divisible by the sample step.
+                int farX = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX + width - 1, candidateZ);
+                int farZ = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX, candidateZ + depth - 1);
+                int farCorner = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidateX + width - 1, candidateZ + depth - 1);
+                minSurfaceY = Math.min(minSurfaceY, Math.min(farX, Math.min(farZ, farCorner)));
+                maxSurfaceY = Math.max(maxSurfaceY, Math.max(farX, Math.max(farZ, farCorner)));
+
                 int variation = maxSurfaceY - minSurfaceY;
                 int distance = offsetX * offsetX + offsetZ * offsetZ;
                 if (variation < bestVariation || (variation == bestVariation && distance < bestDistance)) {
                     bestVariation = variation;
                     bestDistance = distance;
-                    bestX = originX;
-                    bestZ = originZ;
+                    bestX = candidateX;
+                    bestZ = candidateZ;
                     bestSurfaceY = maxSurfaceY;
                 }
             }
         }
 
-        if (bestVariation > MAX_TERRAIN_VARIATION) {
+        if (bestSurfaceY == Integer.MIN_VALUE) {
             return null;
         }
+        if (bestVariation > MAX_PREFERRED_TERRAIN_VARIATION) {
+            LOGGER.warn("No level patch found near ({}, {}); using the flattest available terrain ({} blocks of variation).",
+                    targetX, targetZ, bestVariation);
+        }
+        // Heightmap values identify the first air block, so the bottom layer
+        // of the template is placed on the highest sampled ground block.
         return new BlockPos(bestX, bestSurfaceY - 1, bestZ);
     }
 
