@@ -65,6 +65,8 @@ public final class BossTrialManager {
 
         Mob boss = createBoss(arenaLevel, artefact);
         if (boss == null) {
+            restoreArena(arenaLevel, originalBlocks);
+            arenaLevel.setChunkForced(chunkX, chunkZ, false);
             player.sendSystemMessage(Component.literal("The trial could not be formed. Your artefact remains here."));
             return false;
         }
@@ -115,10 +117,7 @@ public final class BossTrialManager {
     public static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Trial trial = ACTIVE.get(player.getUUID());
-            if (trial == null) {
-                beginFromInventory(player);
-                continue;
-            }
+            if (trial == null) continue;
 
             if (player.isDeadOrDying()) {
                 fail(player, trial);
@@ -129,19 +128,19 @@ public final class BossTrialManager {
             // No other player is allowed to remain inside an active trial arena.
             if (player.level() != trial.arenaLevel
                     || player.position().distanceToSqr(trial.arena.getX() + 0.5,
-                    trial.arena.getY() + 1.0, trial.arena.getZ() + 0.5) > 420.0) {
+                    trial.arena.getY() + 1.0, trial.arena.getZ() + 0.5) > 900.0) {
                 player.teleportTo(trial.arenaLevel, trial.arena.getX() + 0.5,
                         trial.arena.getY() + 1.0, trial.arena.getZ() - 5.5,
                         Set.of(), player.getYRot(), player.getXRot(), false);
             }
 
+            trial.ticksActive++;
             tickBossAbility(player, trial);
 
             // Only a genuine death completes the trial. A failed or removed spawn
             // must never be mistaken for a victory.
             // Give the spawned guardian time to initialise, and only award victory
             // when its health has actually reached zero during the encounter.
-            trial.ticksActive++;
             if (trial.ticksActive >= 40 && trial.boss.getHealth() <= 0.0F) {
                 succeed(player, trial);
             } else if (trial.boss.isRemoved()) {
@@ -204,23 +203,6 @@ public final class BossTrialManager {
         }
     }
 
-    private static void beginFromInventory(ServerPlayer player) {
-        var inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
-            String artefact = stack.is(ModItems.STAFF) ? "staff"
-                    : stack.is(ModItems.CROWN) ? "crown"
-                    : stack.is(ModItems.SUPER_STAFF) ? "super_staff" : null;
-            if (artefact == null || COMPLETED.contains(completionKey(player.getUUID(), artefact))) continue;
-
-            BlockPos origin = player.blockPosition();
-            if (begin(player, (ServerLevel) player.level(), origin, artefact)) {
-                stack.shrink(1);
-            }
-            return;
-        }
-    }
-
     private static String completionKey(UUID player, String artefact) {
         return player + ":" + artefact;
     }
@@ -265,77 +247,98 @@ public final class BossTrialManager {
     private static void tickBossAbility(ServerPlayer player, Trial trial) {
         Mob boss = trial.boss;
         if (!boss.isAlive()) return;
+
         boss.setTarget(player);
         double distance = boss.distanceToSqr(player);
-        if (distance > 3.2 * 3.2) {
-            boss.getNavigation().moveTo(player, 1.25);
-        }
-        float healthRatio = trial.boss.getHealth() / Math.max(1.0F, trial.boss.getMaxHealth());
-        int attackInterval = healthRatio < 0.25F ? 35 : healthRatio < 0.55F ? 60 : 100;
-        if (trial.boss.tickCount % attackInterval != 0
-                || player.distanceToSqr(trial.boss) > 28.0 * 28.0) return;
+        double distanceBlocks = Math.sqrt(distance);
 
-        ServerLevel level = trial.arenaLevel;
-        boolean enraged = healthRatio < 0.55F;
-        Vec3 away = player.position().subtract(trial.boss.position());
-        Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
-                : away.normalize().scale(1.15).add(0.0, 0.45, 0.0);
-
-        ((TrialBossEntity) trial.boss).triggerAnim("combat", "attack");
+        // Each guardian has a different combat rhythm. The Arcanist keeps range,
+        // the Astral Guardian closes for melee pressure, and the Forgemaster
+        // advances slowly rather than being glued to the player's position.
         switch (trial.artefact) {
             case "staff" -> {
-                level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
-                        player.getZ(), enraged ? 90 : 45, 0.75, 0.9, 0.75, 0.12);
-                player.hurt(player.damageSources().magic(), enraged ? 10.0F : 7.0F);
-                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, enraged ? 100 : 60, enraged ? 2 : 1));
-                if (enraged) {
-                    for (int i = 0; i < 2; i++) {
-                        Mob minion = EntityTypes.VEX.create(level, EntitySpawnReason.TRIGGERED);
-                        if (minion != null) {
-                            minion.setPos(player.getX() + (i == 0 ? -3.0 : 3.0),
-                                    player.getY() + 1.0, player.getZ() + 2.0);
-                            minion.setYRot(player.getYRot());
-                            minion.setTarget(player);
-                            minion.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 1));
-                            level.addFreshEntity(minion);
-                        }
-                    }
-                    trial.boss.teleportTo(trial.arenaLevel,
-                            trial.arena.getX() + (level.getRandom().nextBoolean() ? -8 : 8),
-                            trial.arena.getY() + 1.0,
-                            trial.arena.getZ() + (level.getRandom().nextBoolean() ? -8 : 8),
-                            Set.of(), trial.boss.getYRot(), trial.boss.getXRot(), false);
+                if (distanceBlocks < 10.0) {
+                    double dx = boss.getX() - player.getX();
+                    double dz = boss.getZ() - player.getZ();
+                    double length = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
+                    boss.getNavigation().moveTo(boss.getX() + dx / length * 8.0,
+                            boss.getY(), boss.getZ() + dz / length * 8.0, 1.05);
+                } else if (distanceBlocks > 18.0) {
+                    boss.getNavigation().moveTo(player, 0.95);
+                } else {
+                    boss.getNavigation().stop();
                 }
             }
             case "crown" -> {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0,
-                        player.getZ(), enraged ? 110 : 55, 1.0, 1.1, 1.0, 0.16);
-                player.hurt(player.damageSources().magic(), enraged ? 13.0F : 9.0F);
-                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 70, enraged ? 1 : 0));
-                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(enraged ? 1.8 : 1.0)));
-                if (enraged) {
-                    for (int i = 0; i < 3; i++) {
-                        double angle = (Math.PI * 2.0 * i) / 3.0;
-                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                                player.getX() + Math.cos(angle) * 3.0, player.getY() + 0.1,
-                                player.getZ() + Math.sin(angle) * 3.0, 1, 0, 0, 0, 0);
-                        player.hurt(player.damageSources().magic(), 3.0F);
+                if (distanceBlocks > 3.6) boss.getNavigation().moveTo(player, 1.22);
+            }
+            case "super_staff" -> {
+                if (distanceBlocks > 4.8) boss.getNavigation().moveTo(player, 0.82);
+            }
+        }
+
+        float healthRatio = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth());
+        boolean enraged = healthRatio < 0.55F;
+        int attackInterval = switch (trial.artefact) {
+            case "staff" -> enraged ? 30 : 42;
+            case "crown" -> enraged ? 34 : 48;
+            default -> enraged ? 38 : 54;
+        };
+        if (trial.ticksActive < 20 || trial.ticksActive % attackInterval != 0
+                || distanceBlocks > 22.0) return;
+
+        ServerLevel level = trial.arenaLevel;
+        ((TrialBossEntity) boss).triggerAnim("combat", "attack");
+
+        switch (trial.artefact) {
+            case "staff" -> {
+                // A visible arcane volley with guaranteed direct spell damage.
+                level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
+                        player.getZ(), enraged ? 85 : 55, 0.9, 1.0, 0.9, 0.08);
+                level.sendParticles(ParticleTypes.ENCHANT, boss.getX(), boss.getY() + 1.5,
+                        boss.getZ(), 30, 0.6, 0.8, 0.6, 0.12);
+                player.hurt(player.damageSources().magic(), enraged ? 12.0F : 8.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 55, enraged ? 1 : 0));
+                if (enraged && !trial.minionsSummoned) {
+                    trial.minionsSummoned = true;
+                    for (int i = 0; i < 2; i++) {
+                        Mob minion = EntityTypes.VEX.create(level, EntitySpawnReason.TRIGGERED);
+                        if (minion != null) {
+                            minion.setPos(boss.getX() + (i == 0 ? -3.0 : 3.0),
+                                    boss.getY() + 1.0, boss.getZ() + 2.0);
+                            minion.setTarget(player);
+                            minion.setPersistenceRequired();
+                            level.addFreshEntity(minion);
+                        }
                     }
                 }
             }
+            case "crown" -> {
+                // The Guardian marks the challenger, then strikes with a shockwave.
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1.0,
+                        player.getZ(), enraged ? 100 : 65, 1.1, 1.0, 1.1, 0.14);
+                level.sendParticles(ParticleTypes.END_ROD, boss.getX(), boss.getY() + 1.0,
+                        boss.getZ(), 24, 0.7, 0.8, 0.7, 0.08);
+                player.hurt(player.damageSources().mobAttack(boss), enraged ? 15.0F : 11.0F);
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 65, enraged ? 1 : 0));
+                Vec3 away = player.position().subtract(boss.position());
+                Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.5, 0.0)
+                        : away.normalize().scale(enraged ? 1.65 : 1.15).add(0.0, 0.35, 0.0);
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback));
+                player.hurtMarked = true;
+            }
             case "super_staff" -> {
-                level.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 0.2,
-                        player.getZ(), enraged ? 55 : 28, 0.9, 0.2, 0.9, 0.06);
+                // The Forgemaster's slam is heavy, but its own arena is safe to stand on.
+                level.sendParticles(ParticleTypes.LAVA, boss.getX(), boss.getY() + 0.3,
+                        boss.getZ(), enraged ? 45 : 28, 1.2, 0.2, 1.2, 0.04);
                 level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.5,
-                        player.getZ(), enraged ? 90 : 48, 1.0, 0.6, 1.0, 0.12);
-                player.hurt(player.damageSources().magic(), enraged ? 16.0F : 11.0F);
-                player.setDeltaMovement(player.getDeltaMovement().add(knockback.scale(enraged ? 2.0 : 1.35)));
-                if (enraged) {
-                    BlockPos hazard = player.blockPosition().below();
-                    if (level.getBlockState(hazard).isAir()) {
-                        level.setBlock(hazard, Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
-                    }
-                }
+                        player.getZ(), enraged ? 70 : 42, 1.0, 0.7, 1.0, 0.08);
+                player.hurt(player.damageSources().mobAttack(boss), enraged ? 19.0F : 14.0F);
+                Vec3 away = player.position().subtract(boss.position());
+                Vec3 knockback = away.lengthSqr() < 0.001 ? new Vec3(0.0, 0.7, 0.0)
+                        : away.normalize().scale(enraged ? 2.1 : 1.55).add(0.0, 0.55, 0.0);
+                player.setDeltaMovement(player.getDeltaMovement().add(knockback));
+                player.hurtMarked = true;
             }
         }
     }
@@ -441,7 +444,7 @@ public final class BossTrialManager {
                 }
                 for (int x : new int[]{-16, 16}) for (int z : new int[]{-16, 16}) {
                     for (int y = 1; y <= 6; y++) level.setBlock(origin.offset(x, y, z), Blocks.BASALT.defaultBlockState(), 3);
-                    level.setBlock(origin.offset(x, 7, z), Blocks.CAMPFIRE.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(x, 7, z), Blocks.ORANGE_TERRACOTTA.defaultBlockState(), 3);
                 }
             }
         }
@@ -468,6 +471,15 @@ public final class BossTrialManager {
     }
 
     private static void clearArena(Trial trial) {
+        net.minecraft.world.phys.AABB bounds = new net.minecraft.world.phys.AABB(
+                trial.arena.getX() - ARENA_SIZE / 2.0, trial.arena.getY() - 2.0,
+                trial.arena.getZ() - ARENA_SIZE / 2.0,
+                trial.arena.getX() + ARENA_SIZE / 2.0 + 1.0,
+                trial.arena.getY() + ARENA_WALL_HEIGHT + 3.0,
+                trial.arena.getZ() + ARENA_SIZE / 2.0 + 1.0);
+        for (Mob mob : trial.arenaLevel.getEntitiesOfClass(Mob.class, bounds, Mob::isAlive)) {
+            mob.discard();
+        }
         restoreArena(trial.arenaLevel, trial.originalBlocks);
         trial.arenaLevel.setChunkForced(trial.arena.getX() >> 4, trial.arena.getZ() >> 4, false);
     }
@@ -485,6 +497,7 @@ public final class BossTrialManager {
         private final float returnYaw;
         private final float returnPitch;
         private int ticksActive;
+        private boolean minionsSummoned;
 
         private Trial(UUID owner, ServerLevel source, BlockPos sourcePos, String artefact,
                       ServerLevel arenaLevel, BlockPos arena, Mob boss,
