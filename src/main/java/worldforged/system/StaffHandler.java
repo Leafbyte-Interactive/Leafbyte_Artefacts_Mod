@@ -6,8 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.level.Heightmap;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
@@ -135,7 +134,7 @@ public final class StaffHandler {
 
         Vec3 origin = player.position();
         for (int attempt = 0; attempt < 48; attempt++) {
-            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double angle = player.getRandom().nextDouble() * Math.PI * 2.0;
             double distance = 8.0 + Math.sqrt(level.random.nextDouble()) * 42.0;
             int x = (int) Math.floor(origin.x + Math.cos(angle) * distance);
             int z = (int) Math.floor(origin.z + Math.sin(angle) * distance);
@@ -148,7 +147,7 @@ public final class StaffHandler {
             }
         }
 
-        player.displayClientMessage(Component.literal("No safe destination found nearby."), true);
+        player.sendSystemMessage(Component.literal("No safe destination found nearby."));
     }
 
     private static void teleportToLookTarget(Player player) {
@@ -157,7 +156,7 @@ public final class StaffHandler {
         HitResult hit = player.pick(64.0, 1.0F, false);
         Vec3 target = hit.getLocation();
         if (hit.getType() == HitResult.Type.MISS) {
-            player.displayClientMessage(Component.literal("No destination in sight."), true);
+            player.displayClientMessage(Component.literal("No destination in sight."));
             return;
         }
 
@@ -186,7 +185,7 @@ public final class StaffHandler {
         }
 
         if (best == null) {
-            player.displayClientMessage(Component.literal("That location has no safe landing spot."), true);
+            player.displayClientMessage(Component.literal("That location has no safe landing spot."));
             return;
         }
         teleportWithEffects(player, level, best);
@@ -253,7 +252,7 @@ public final class StaffHandler {
                     }
                     if (elapsed % 10 == 0) {
                         level.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                                staffPoint.x, staffPoint.y, staffPoint.z,
+                                player.getX(), player.getY() + 0.8, player.getZ(),
                                 5 + (int) (progress * 12), 0.16 + progress * 0.12,
                                 0.16 + progress * 0.12, 0.16 + progress * 0.12, 0.025);
                         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_AMBIENT,
