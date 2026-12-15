@@ -19,7 +19,7 @@ public final class ModBlocks {
 
     public static final Block STAFF_PEDESTAL = registerPedestal("staff_pedestal",
             "staff", ParticleTypes.SOUL_FIRE_FLAME, BlockBehaviour.Properties.of().strength(2.0F)
-                    .requiresCorrectToolForDrops());
+                    .noOcclusion().requiresCorrectToolForDrops());
     public static final Item STAFF_PEDESTAL_ITEM = registerBlockItem("staff_pedestal", STAFF_PEDESTAL);
 
     public static final Block FUSION_ALTAR = registerFusionAltar("fusion_altar",
