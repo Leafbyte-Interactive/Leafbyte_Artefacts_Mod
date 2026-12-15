@@ -573,7 +573,7 @@ public final class BossTrialManager {
                       Map<BlockPos, BlockState> originalBlocks, Vec3 returnPosition,
                       float returnYaw, float returnPitch) {
             this.owner = owner;
-            this.bossBar = new ServerBossEvent(Component.literal(bossName(artefact)),
+            this.bossBar = new ServerBossEvent(UUID.randomUUID(), Component.literal(bossName(artefact)),
                     switch (artefact) {
                         case "staff" -> BossEvent.BossBarColor.PURPLE;
                         case "crown" -> BossEvent.BossBarColor.BLUE;
