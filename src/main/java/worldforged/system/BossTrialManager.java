@@ -97,12 +97,13 @@ public final class BossTrialManager {
         trial.entranceTicks = (artefact.equals("staff") || artefact.equals("crown")) ? 40 : 0;
         ACTIVE.put(player.getUUID(), trial);
 
-        // Put the trial artefact in its proper visible equipment slot before the
-        // champion enters the arena. Preserve anything it displaces.
-        ItemStack trialArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
-                Identifier.fromNamespaceAndPath("worldforged",
-                        artefact.equals("super_staff") ? "super_staff" : artefact)));
-        if (artefact.equals("crown")) {
+        // Staff and Crown remain visibly equipped during their trials.
+        // Aetherium stays at the altar: the Forgemaster guards it, and the
+        // player must collect it from the altar after the encounter.
+        if (!artefact.equals("super_staff")) {
+            ItemStack trialArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
+                    Identifier.fromNamespaceAndPath("worldforged", artefact)));
+            if (artefact.equals("crown")) {
             ItemStack oldHelmet = player.getItemBySlot(EquipmentSlot.HEAD).copy();
             if (!oldHelmet.isEmpty()) {
                 if (!player.getInventory().add(oldHelmet.copy())) {
@@ -120,16 +121,21 @@ public final class BossTrialManager {
                 }
             }
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, trialArtefact);
+            }
         }
 
-        // The pickup/equipping animation plays at the pedestal before the trial
-        // begins. The short entrance grace period keeps the guardian from
-        // interrupting the animation with an immediate melee hit.
+        // A brief camera glance at the pedestal is the only player cutscene.
+        // The artefact is equipped before the transition, then the player vanishes.
         if (artefact.equals("staff") || artefact.equals("crown")) {
-            String pickupAnimation = artefact.equals("staff") ? "staff_pickup" : "crown_equip";
+            double dx = sourcePos.getX() + 0.5 - player.getX();
+            double dy = sourcePos.getY() + 1.15 - player.getEyeY();
+            double dz = sourcePos.getZ() + 0.5 - player.getZ();
+            float pickupYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            float pickupPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+            trial.entranceTicks = 24;
             ServerPlayNetworking.send(player, new TrialCinematicPayload(
-                    player.getYRot(), player.getXRot(), pickupAnimation, 40,
-                    arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 0.5));
+                    pickupYaw, pickupPitch, "pedestal_pickup", 24,
+                    sourcePos.getX() + 0.5, sourcePos.getY() + 1.1, sourcePos.getZ() + 0.5));
         }
 
         if (trial.entranceTicks == 0) {
@@ -138,7 +144,9 @@ public final class BossTrialManager {
             trial.bossBar.addPlayer(player);
             trial.bossBar.setProgress(1.0F);
         }
-        player.sendSystemMessage(Component.literal("TRIAL OF " + artefact.toUpperCase()
+        player.sendSystemMessage(Component.literal(artefact.equals("super_staff")
+                ? "TRIAL OF AETHERIUM: Defeat the Forgemaster. Aetherium will remain at the altar for you to collect."
+                : "TRIAL OF " + artefact.toUpperCase()
                 + ": Defeat " + bossName(artefact) + " to claim the artefact."));
         return true;
     }
@@ -241,10 +249,17 @@ public final class BossTrialManager {
         ACTIVE.remove(trial.owner);
         trial.bossBar.removeAllPlayers();
         COMPLETED.add(completionKey(trial.owner, trial.artefact));
-        // The champion already carries the artefact from the start of the trial.
+        // The Forgemaster guards the Aetherium, but does not hand it to the player.
+        // It is restored to the altar for a separate collection interaction.
         returnPlayer(player, trial);
-        player.sendSystemMessage(Component.literal("TRIAL COMPLETE. " + trial.artefact.toUpperCase()
-                + " is yours."));
+        if (trial.artefact.equals("super_staff")) {
+            worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
+            player.sendSystemMessage(Component.literal(
+                    "FORGEMASTER DEFEATED. Aetherium rests at the altar. Claim it there."));
+        } else {
+            player.sendSystemMessage(Component.literal("TRIAL COMPLETE. " + trial.artefact.toUpperCase()
+                    + " is yours."));
+        }
         trial.arenaLevel.playSound(null, trial.arena, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundSource.PLAYERS, 1.5F, 0.9F);
         clearArena(trial);
@@ -256,24 +271,28 @@ public final class BossTrialManager {
         trial.boss.discard();
         // Remove the trial copy on defeat, then return the display to its source.
         Identifier lostId = Identifier.fromNamespaceAndPath("worldforged", trial.artefact);
-        if (trial.artefact.equals("crown")
+        if (!trial.artefact.equals("super_staff") && trial.artefact.equals("crown")
                 && BuiltInRegistries.ITEM.getKey(player.getItemBySlot(EquipmentSlot.HEAD).getItem()).equals(lostId)) {
             player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        } else if (!trial.artefact.equals("crown")
+        } else if (!trial.artefact.equals("super_staff") && !trial.artefact.equals("crown")
                 && BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).equals(lostId)) {
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
-            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(lostId)) {
-                stack.shrink(1);
-                break;
+        if (!trial.artefact.equals("super_staff")) {
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(lostId)) {
+                    stack.shrink(1);
+                    break;
+                }
             }
         }
         returnPlayer(player, trial);
         player.sendSystemMessage(Component.literal("TRIAL FAILED. The artefact has been lost and must be reclaimed."));
         clearArena(trial);
-        if (trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.PedestalBlock) {
+        if (trial.artefact.equals("super_staff")) {
+            worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
+        } else if (trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.PedestalBlock) {
             worldforged.block.PedestalBlock.restoreDisplayedItem(trial.source, trial.sourcePos,
                     Identifier.fromNamespaceAndPath("worldforged", trial.artefact));
         } else if (trial.artefact.equals("super_staff")) {
@@ -350,6 +369,19 @@ public final class BossTrialManager {
 
         trial.activeAttack = trial.attackSequence++ % 4;
         trial.attackTarget = player.position();
+        if (trial.artefact.equals("staff") && trial.activeAttack == 2) {
+            // The Arcanist folds space and reappears on a flank before its rift strike.
+            Vec3 oldPosition = boss.position();
+            Vec3 away = boss.position().subtract(player.position());
+            double angle = Math.atan2(away.z, away.x) + Math.PI * 0.72;
+            double flankX = player.getX() + Math.cos(angle) * 7.0;
+            double flankZ = player.getZ() + Math.sin(angle) * 7.0;
+            levelTeleportEffect(trial.arenaLevel, oldPosition);
+            boss.setPos(flankX, player.getY(), flankZ);
+            levelTeleportEffect(trial.arenaLevel, boss.position());
+            trial.arenaLevel.playSound(null, boss.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.HOSTILE, 1.6F, 0.55F);
+        }
         trial.attackWindup = switch (trial.artefact) {
             case "staff" -> trial.activeAttack == 1 ? 42 : (trial.activeAttack == 3 ? 34 : 28);
             case "crown" -> trial.activeAttack == 2 ? 48 : (trial.activeAttack == 3 ? 52 : 38);
@@ -573,6 +605,13 @@ public final class BossTrialManager {
         };
     }
 
+    private static void levelTeleportEffect(ServerLevel level, Vec3 position) {
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, position.x, position.y + 1.0,
+                position.z, 65, 0.55, 0.9, 0.55, 0.12);
+        level.sendParticles(ParticleTypes.WITCH, position.x, position.y + 1.0,
+                position.z, 24, 0.4, 0.6, 0.4, 0.05);
+    }
+
     private static void ring(ServerLevel level, Vec3 centre, double radius,
                              net.minecraft.core.particles.ParticleOptions particle, int count) {
         for (int i = 0; i < count; i++) {
@@ -631,6 +670,11 @@ public final class BossTrialManager {
             case "crown" -> Blocks.SEA_LANTERN.defaultBlockState();
             default -> Blocks.POLISHED_BASALT.defaultBlockState();
         };
+        var roomLight = switch (artefact) {
+            case "staff" -> Blocks.GLOWSTONE.defaultBlockState();
+            case "crown" -> Blocks.SEA_LANTERN.defaultBlockState();
+            default -> Blocks.SHROOMLIGHT.defaultBlockState();
+        };
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
                 for (int y = 0; y <= ARENA_WALL_HEIGHT; y++) {
@@ -660,6 +704,18 @@ public final class BossTrialManager {
                     level.setBlock(origin.offset(x, y, z), pillar, 3);
                 }
                 level.setBlock(origin.offset(x, 5, z), wall, 3);
+            }
+        }
+        // Give each arena readable ambient light without erasing its mood.
+        for (int offset : new int[]{-15, -5, 5, 15}) {
+            level.setBlock(origin.offset(offset, 6, -18), roomLight, 3);
+            level.setBlock(origin.offset(offset, 6, 18), roomLight, 3);
+            level.setBlock(origin.offset(-18, 6, offset), roomLight, 3);
+            level.setBlock(origin.offset(18, 6, offset), roomLight, 3);
+        }
+        for (int x : new int[]{-8, 8}) {
+            for (int z : new int[]{-8, 8}) {
+                level.setBlock(origin.offset(x, 11, z), roomLight, 3);
             }
         }
         // Each sanctuary has its own floor plan and signature architecture.
