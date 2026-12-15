@@ -308,6 +308,10 @@ public final class BossTrialManager {
         }
     }
 
+    public static boolean claimAetherium(ServerPlayer player) {
+        return COMPLETED.remove(completionKey(player.getUUID(), "super_staff"));
+    }
+
     private static String completionKey(UUID player, String artefact) {
         return player + ":" + artefact;
     }
@@ -465,29 +469,6 @@ public final class BossTrialManager {
         ServerLevel level = trial.arenaLevel;
         Vec3 target = trial.attackTarget;
         Vec3 playerPos = player.position();
-        String attackAnimation = switch (trial.artefact) {
-            case "staff" -> switch (trial.activeAttack) {
-                case 0 -> "bolt";
-                case 1 -> "rune";
-                case 2 -> "rift";
-                default -> "detonation";
-            };
-            case "crown" -> switch (trial.activeAttack) {
-                case 0 -> "shockwave";
-                case 1 -> "starfall";
-                case 2 -> "lance";
-                default -> "judgement";
-            };
-            default -> switch (trial.activeAttack) {
-                case 0 -> "slam";
-                case 1 -> "fissure";
-                case 2 -> "pulse";
-                default -> "meteor";
-            };
-        };
-        if (boss instanceof TrialBossEntity geoBoss) {
-            geoBoss.triggerAnim("combat", attackAnimation);
-        }
         double targetDistance = playerPos.distanceTo(target);
         boolean enraged = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) < 0.45F;
         float bonus = enraged ? 2.0F : 0.0F;
@@ -706,15 +687,18 @@ public final class BossTrialManager {
                 level.setBlock(origin.offset(x, 5, z), wall, 3);
             }
         }
-        // Give each arena readable ambient light without erasing its mood.
-        for (int offset : new int[]{-15, -5, 5, 15}) {
-            level.setBlock(origin.offset(offset, 6, -18), roomLight, 3);
-            level.setBlock(origin.offset(offset, 6, 18), roomLight, 3);
-            level.setBlock(origin.offset(-18, 6, offset), roomLight, 3);
-            level.setBlock(origin.offset(18, 6, offset), roomLight, 3);
+        // Stronger perimeter lighting keeps the entire arena readable while
+        // retaining each guardian's colour palette and atmosphere.
+        for (int offset = -18; offset <= 18; offset += 6) {
+            for (int height : new int[]{3, 7, 10}) {
+                level.setBlock(origin.offset(offset, height, -18), roomLight, 3);
+                level.setBlock(origin.offset(offset, height, 18), roomLight, 3);
+                level.setBlock(origin.offset(-18, height, offset), roomLight, 3);
+                level.setBlock(origin.offset(18, height, offset), roomLight, 3);
+            }
         }
-        for (int x : new int[]{-8, 8}) {
-            for (int z : new int[]{-8, 8}) {
+        for (int x : new int[]{-12, -4, 4, 12}) {
+            for (int z : new int[]{-12, -4, 4, 12}) {
                 level.setBlock(origin.offset(x, 11, z), roomLight, 3);
             }
         }
