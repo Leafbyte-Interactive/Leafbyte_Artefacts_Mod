@@ -232,12 +232,8 @@ public final class WorldforgedSanctuary {
                     String command = "fillbiome " + x + " " + y + " " + z + " "
                             + (x + 31) + " " + maxY + " " + (z + 31)
                             + " worldforged:forged_wilds";
-                    int result = level.getServer().getCommands().performPrefixedCommand(
+                    level.getServer().getCommands().performPrefixedCommand(
                             level.getServer().createCommandSourceStack(), command);
-                    if (result == 0) {
-                        LOGGER.warn("Could not apply the Forged Wilds biome to volume starting at ({}, {}, {}).",
-                                x, y, z);
-                    }
                 }
             }
         }
