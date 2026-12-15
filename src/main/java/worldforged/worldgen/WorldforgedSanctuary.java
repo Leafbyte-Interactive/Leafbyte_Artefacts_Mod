@@ -24,6 +24,9 @@ import org.slf4j.LoggerFactory;
 public final class WorldforgedSanctuary {
     private static final Logger LOGGER = LoggerFactory.getLogger("worldforged/landmarks");
     private static final int LANDMARK_DISTANCE = 2500;
+    private static final int FLAT_SEARCH_RADIUS = 128;
+    private static final int FLAT_SEARCH_STEP = 4;
+    private static final int MAX_TERRAIN_VARIATION = 2;
     private static final int FORGE_BIT = 1;
     private static final int CROWN_BIT = 2;
     private static final int STAFF_BIT = 4;
@@ -33,7 +36,7 @@ public final class WorldforgedSanctuary {
 
     // A new saved-data key intentionally avoids the old single-sanctuary flag.
     private static final SavedDataType<GenerationState> STATE_TYPE = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath("worldforged", "worldforged_landmarks_v2"),
+            Identifier.fromNamespaceAndPath("worldforged", "worldforged_landmarks_v3"),
             GenerationState::new,
             CODEC,
             null
@@ -102,13 +105,14 @@ public final class WorldforgedSanctuary {
             return false;
         }
 
-        // The saved template origin is its minimum corner. Centre the footprint
-        // on the target X/Z coordinate and align its base with the local surface.
-        int originX = centerX - size.getX() / 2;
-        int originZ = centerZ - size.getZ() / 2;
-        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centerX, centerZ);
-        int originY = surfaceY;
-        BlockPos origin = new BlockPos(originX, originY, originZ);
+        // Find a flat patch beneath the entire footprint instead of sampling
+        // only the target centre. Heightmap values point to the first air block,
+        // so the template's bottom layer sits on the ground at maxSurfaceY - 1.
+        BlockPos origin = findFlatPlacement(level, centerX, centerZ, size.getX(), size.getZ());
+        if (origin == null) {
+            LOGGER.warn("No sufficiently flat surface found for Worldforged structure {} near ({}, {}); it will be retried.", id, centerX, centerZ);
+            return false;
+        }
 
         int minChunkX = originX >> 4;
         int maxChunkX = (originX + size.getX() - 1) >> 4;
@@ -134,6 +138,53 @@ public final class WorldforgedSanctuary {
             LOGGER.warn("Minecraft did not place Worldforged structure {} at {}; it will be retried.", id, origin);
         }
         return placed;
+    }
+
+
+    private static BlockPos findFlatPlacement(ServerLevel level, int targetX, int targetZ, int width, int depth) {
+        int bestVariation = Integer.MAX_VALUE;
+        int bestDistance = Integer.MAX_VALUE;
+        int bestX = targetX - width / 2;
+        int bestZ = targetZ - depth / 2;
+        int bestSurfaceY = Integer.MIN_VALUE;
+
+        for (int offsetX = -FLAT_SEARCH_RADIUS; offsetX <= FLAT_SEARCH_RADIUS; offsetX += FLAT_SEARCH_STEP) {
+            for (int offsetZ = -FLAT_SEARCH_RADIUS; offsetZ <= FLAT_SEARCH_RADIUS; offsetZ += FLAT_SEARCH_STEP) {
+                int centerX = targetX + offsetX;
+                int centerZ = targetZ + offsetZ;
+                int originX = centerX - width / 2;
+                int originZ = centerZ - depth / 2;
+                int minSurfaceY = Integer.MAX_VALUE;
+                int maxSurfaceY = Integer.MIN_VALUE;
+
+                for (int x = 0; x < width; x++) {
+                    for (int z = 0; z < depth; z++) {
+                        int surfaceY = level.getHeight(
+                                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                                originX + x,
+                                originZ + z
+                        );
+                        minSurfaceY = Math.min(minSurfaceY, surfaceY);
+                        maxSurfaceY = Math.max(maxSurfaceY, surfaceY);
+                    }
+                }
+
+                int variation = maxSurfaceY - minSurfaceY;
+                int distance = offsetX * offsetX + offsetZ * offsetZ;
+                if (variation < bestVariation || (variation == bestVariation && distance < bestDistance)) {
+                    bestVariation = variation;
+                    bestDistance = distance;
+                    bestX = originX;
+                    bestZ = originZ;
+                    bestSurfaceY = maxSurfaceY;
+                }
+            }
+        }
+
+        if (bestVariation > MAX_TERRAIN_VARIATION) {
+            return null;
+        }
+        return new BlockPos(bestX, bestSurfaceY - 1, bestZ);
     }
 
     private static final class GenerationState extends SavedData {
