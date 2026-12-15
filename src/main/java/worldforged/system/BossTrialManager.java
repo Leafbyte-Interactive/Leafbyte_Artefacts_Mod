@@ -296,9 +296,6 @@ public final class BossTrialManager {
     private static void tickBossAbility(ServerPlayer player, Trial trial) {
         Mob boss = trial.boss;
         if (!boss.isAlive()) return;
-
-        // Bosses hold their arena positions. Every attack has a readable windup,
-        // a local hit zone and a recovery window in which the player can retaliate.
         boss.setTarget(null);
         boss.getNavigation().stop();
 
@@ -311,47 +308,71 @@ public final class BossTrialManager {
             trial.attackCooldown--;
             return;
         }
+        if (trial.ticksActive < 50) return;
 
-        int interval = switch (trial.artefact) {
-            case "staff" -> 105;
-            case "crown" -> 115;
-            default -> 125;
-        };
-        if (trial.ticksActive < 45 || trial.ticksActive % interval != 0) return;
-
+        trial.activeAttack = trial.attackSequence++ % 3;
+        trial.attackTarget = player.position();
         trial.attackWindup = switch (trial.artefact) {
-            case "staff" -> 24;
-            case "crown" -> 38;
-            default -> 45;
+            case "staff" -> trial.activeAttack == 1 ? 42 : 28;
+            case "crown" -> trial.activeAttack == 2 ? 48 : 38;
+            default -> trial.activeAttack == 1 ? 52 : 43;
         };
         trial.attackCooldown = switch (trial.artefact) {
-            case "staff" -> 86;
-            case "crown" -> 105;
-            default -> 115;
+            case "staff" -> 82;
+            case "crown" -> 94;
+            default -> 105;
         };
 
         ServerLevel level = trial.arenaLevel;
         ((TrialBossEntity) boss).triggerAnim("combat", "attack");
         switch (trial.artefact) {
             case "staff" -> {
-                level.sendParticles(ParticleTypes.WITCH, boss.getX(), boss.getY() + 1.4,
-                        boss.getZ(), 55, 0.55, 0.7, 0.55, 0.04);
+                if (trial.activeAttack == 0) {
+                    level.sendParticles(ParticleTypes.WITCH, boss.getX(), boss.getY() + 1.4,
+                            boss.getZ(), 55, 0.55, 0.7, 0.55, 0.04);
+                } else if (trial.activeAttack == 1) {
+                    ring(level, trial.attackTarget, 3.4, ParticleTypes.SOUL_FIRE_FLAME, 28);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL, trial.attackTarget.x,
+                            trial.attackTarget.y + 0.1, trial.attackTarget.z, 45, 1.5, 0.2, 1.5, 0.03);
+                } else {
+                    level.sendParticles(ParticleTypes.PORTAL, boss.getX(), boss.getY() + 1.0,
+                            boss.getZ(), 90, 0.8, 1.0, 0.8, 0.12);
+                    level.sendParticles(ParticleTypes.ENCHANT, trial.attackTarget.x,
+                            trial.attackTarget.y + 1.0, trial.attackTarget.z, 35, 0.7, 0.8, 0.7, 0.08);
+                }
                 level.playSound(null, boss.blockPosition(), SoundEvents.EVOKER_PREPARE_ATTACK,
-                        SoundSource.HOSTILE, 1.2F, 0.7F);
+                        SoundSource.HOSTILE, 1.2F, 0.7F + trial.activeAttack * 0.18F);
             }
             case "crown" -> {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 0.1,
-                        player.getZ(), 70, 1.0, 0.08, 1.0, 0.03);
+                if (trial.activeAttack == 0) {
+                    ring(level, trial.attackTarget, 6.0, ParticleTypes.ELECTRIC_SPARK, 44);
+                } else if (trial.activeAttack == 1) {
+                    ring(level, trial.attackTarget, 2.8, ParticleTypes.END_ROD, 32);
+                    level.sendParticles(ParticleTypes.FIREWORK, trial.attackTarget.x,
+                            trial.attackTarget.y + 8.0, trial.attackTarget.z, 18, 0.8, 0.3, 0.8, 0.02);
+                } else {
+                    line(level, boss.position().add(0, 1.2, 0), trial.attackTarget.add(0, 1.0, 0),
+                            ParticleTypes.END_ROD, 22);
+                }
                 level.playSound(null, boss.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
-                        SoundSource.HOSTILE, 1.3F, 1.5F);
+                        SoundSource.HOSTILE, 1.3F, 1.2F + trial.activeAttack * 0.12F);
             }
             default -> {
-                level.sendParticles(ParticleTypes.LAVA, boss.getX(), boss.getY() + 0.2,
-                        boss.getZ(), 38, 0.9, 0.25, 0.9, 0.025);
-                level.sendParticles(ParticleTypes.FLAME, boss.getX(), boss.getY() + 0.2,
-                        boss.getZ(), 45, 1.0, 0.1, 1.0, 0.035);
+                if (trial.activeAttack == 0) {
+                    ring(level, boss.position(), 5.0, ParticleTypes.FLAME, 40);
+                    level.sendParticles(ParticleTypes.LAVA, boss.getX(), boss.getY() + 0.2,
+                            boss.getZ(), 30, 0.9, 0.25, 0.9, 0.025);
+                } else if (trial.activeAttack == 1) {
+                    line(level, boss.position(), trial.attackTarget, ParticleTypes.FLAME, 26);
+                    line(level, boss.position().add(0, 0.1, 0), trial.attackTarget,
+                            ParticleTypes.LAVA, 12);
+                } else {
+                    ring(level, boss.position(), 8.0, ParticleTypes.LAVA, 48);
+                    level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, boss.getX(),
+                            boss.getY() + 1.0, boss.getZ(), 45, 1.2, 0.8, 1.2, 0.025);
+                }
                 level.playSound(null, boss.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR,
-                        SoundSource.HOSTILE, 1.5F, 0.55F);
+                        SoundSource.HOSTILE, 1.5F, 0.48F + trial.activeAttack * 0.12F);
             }
         }
     }
@@ -360,52 +381,131 @@ public final class BossTrialManager {
         Mob boss = trial.boss;
         if (!boss.isAlive() || !player.isAlive()) return;
         ServerLevel level = trial.arenaLevel;
-        double distance = boss.distanceTo(player);
+        Vec3 target = trial.attackTarget;
+        Vec3 playerPos = player.position();
+        double targetDistance = playerPos.distanceTo(target);
         boolean enraged = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) < 0.45F;
+        float bonus = enraged ? 2.0F : 0.0F;
 
         switch (trial.artefact) {
             case "staff" -> {
-                // The Arcanist's bolt reaches across the arena but deals modest damage.
-                level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
-                        player.getZ(), 36, 0.45, 0.65, 0.45, 0.045);
-                level.sendParticles(ParticleTypes.ENCHANT, boss.getX(), boss.getY() + 1.5,
-                        boss.getZ(), 22, 0.45, 0.55, 0.45, 0.08);
-                player.hurt(player.damageSources().mobAttack(boss), enraged ? 7.0F : 5.0F);
-                player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 0));
+                if (trial.activeAttack == 0) {
+                    // Arcane bolt: reliable ranged pressure.
+                    level.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0,
+                            player.getZ(), 36, 0.45, 0.65, 0.45, 0.045);
+                    player.hurt(player.damageSources().mobAttack(boss), 5.0F + bonus);
+                    player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, 0));
+                } else if (trial.activeAttack == 1) {
+                    // Delayed rune detonation: step out of the marked circle.
+                    ring(level, target, 3.4, ParticleTypes.SOUL, 42);
+                    if (targetDistance <= 3.4) {
+                        player.hurt(player.damageSources().magic(), 8.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 45, 0));
+                    }
+                } else {
+                    // Rift burst: a close-range teleport strike. Keep distance to avoid it.
+                    level.sendParticles(ParticleTypes.PORTAL, boss.getX(), boss.getY() + 1.0,
+                            boss.getZ(), 100, 1.0, 1.2, 1.0, 0.15);
+                    if (boss.distanceTo(player) <= 8.0) {
+                        player.hurt(player.damageSources().magic(), 7.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+                    }
+                }
             }
             case "crown" -> {
-                // A marked shockwave with a small hit radius and restrained knockback.
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, boss.getX(), boss.getY() + 0.4,
-                        boss.getZ(), 95, 2.3, 0.25, 2.3, 0.12);
-                level.playSound(null, boss.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT,
-                        SoundSource.HOSTILE, 1.1F, 1.2F);
-                if (distance <= 6.5) {
-                    player.hurt(player.damageSources().mobAttack(boss), enraged ? 9.0F : 7.0F);
-                    player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 35, 0));
-                    Vec3 away = player.position().subtract(boss.position());
-                    if (away.lengthSqr() > 0.001) {
-                        player.setDeltaMovement(player.getDeltaMovement().add(away.normalize().scale(0.35)
-                                .add(0.0, 0.12, 0.0)));
+                if (trial.activeAttack == 0) {
+                    // Ground shockwave. Jump or get beyond the ring.
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, boss.getX(), boss.getY() + 0.4,
+                            boss.getZ(), 95, 2.3, 0.25, 2.3, 0.12);
+                    if (boss.distanceTo(player) <= 6.0) {
+                        player.hurt(player.damageSources().mobAttack(boss), 7.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 35, 0));
                     }
+                } else if (trial.activeAttack == 1) {
+                    // Astral starfall targets the player's earlier position.
+                    if (targetDistance <= 2.8) {
+                        player.hurt(player.damageSources().magic(), 9.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
+                    }
+                    level.sendParticles(ParticleTypes.END_ROD, target.x, target.y + 0.3,
+                            target.z, 70, 1.0, 0.5, 1.0, 0.08);
+                } else {
+                    // A narrow lance. Moving sideways breaks the line.
+                    if (distanceToSegment(playerPos.add(0, 0.9, 0),
+                            boss.position().add(0, 1.2, 0), target.add(0, 1.0, 0)) < 1.45) {
+                        player.hurt(player.damageSources().mobAttack(boss), 10.0F + bonus);
+                    }
+                    line(level, boss.position().add(0, 1.2, 0), target.add(0, 1.0, 0),
+                            ParticleTypes.ELECTRIC_SPARK, 35);
                 }
             }
             case "super_staff" -> {
-                // The Forgemaster's slam only punishes players who stay close.
-                level.sendParticles(ParticleTypes.FLAME, boss.getX(), boss.getY() + 0.35,
-                        boss.getZ(), 85, 2.6, 0.2, 2.6, 0.055);
-                level.sendParticles(ParticleTypes.CLOUD, boss.getX(), boss.getY() + 0.2,
-                        boss.getZ(), 35, 1.8, 0.08, 1.8, 0.06);
-                level.playSound(null, boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
-                        SoundSource.HOSTILE, 1.0F, 0.7F);
-                if (distance <= 5.5) {
-                    player.hurt(player.damageSources().mobAttack(boss), enraged ? 11.0F : 8.0F);
-                    Vec3 away = player.position().subtract(boss.position());
-                    if (away.lengthSqr() > 0.001) {
-                        player.setDeltaMovement(player.getDeltaMovement().add(away.normalize().scale(0.5)
-                                .add(0.0, 0.18, 0.0)));
+                if (trial.activeAttack == 0) {
+                    // Hammer slam: punish standing too close to the Forgemaster.
+                    level.sendParticles(ParticleTypes.FLAME, boss.getX(), boss.getY() + 0.35,
+                            boss.getZ(), 85, 2.6, 0.2, 2.6, 0.055);
+                    if (boss.distanceTo(player) <= 5.0) {
+                        player.hurt(player.damageSources().mobAttack(boss), 8.0F + bonus);
+                        knockBackGently(player, boss, 0.32);
                     }
+                } else if (trial.activeAttack == 1) {
+                    // Molten fissure travels along the marked line from the boss.
+                    if (distanceToSegment(playerPos.add(0, 0.8, 0),
+                            boss.position(), target) < 1.6) {
+                        player.hurt(player.damageSources().mobAttack(boss), 9.0F + bonus);
+                        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0));
+                    }
+                    line(level, boss.position(), target, ParticleTypes.FLAME, 45);
+                } else {
+                    // Furnace pulse is broad but can be escaped by creating distance.
+                    if (boss.distanceTo(player) <= 8.0) {
+                        player.hurt(player.damageSources().mobAttack(boss), 7.0F + bonus);
+                        knockBackGently(player, boss, 0.28);
+                    }
+                    ring(level, boss.position(), 8.0, ParticleTypes.LAVA, 52);
                 }
             }
+        }
+        trial.attackCooldown = switch (trial.artefact) {
+            case "staff" -> 76;
+            case "crown" -> 88;
+            default -> 98;
+        };
+    }
+
+    private static void ring(ServerLevel level, Vec3 centre, double radius,
+                             net.minecraft.core.particles.ParticleOptions particle, int count) {
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI * 2.0 * i / count;
+            level.sendParticles(particle, centre.x + Math.cos(angle) * radius,
+                    centre.y + 0.12, centre.z + Math.sin(angle) * radius,
+                    1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    private static void line(ServerLevel level, Vec3 from, Vec3 to,
+                             net.minecraft.core.particles.ParticleOptions particle, int count) {
+        Vec3 delta = to.subtract(from);
+        for (int i = 0; i <= count; i++) {
+            Vec3 point = from.add(delta.scale((double) i / count));
+            level.sendParticles(particle, point.x, point.y + 0.15, point.z, 1,
+                    0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    private static double distanceToSegment(Vec3 point, Vec3 start, Vec3 end) {
+        Vec3 segment = end.subtract(start);
+        double lengthSquared = segment.lengthSqr();
+        if (lengthSquared < 0.0001) return point.distanceTo(start);
+        double t = Math.max(0.0, Math.min(1.0, point.subtract(start).dot(segment) / lengthSquared));
+        return point.distanceTo(start.add(segment.scale(t)));
+    }
+
+    private static void knockBackGently(ServerPlayer player, Mob boss, double strength) {
+        Vec3 away = player.position().subtract(boss.position());
+        if (away.lengthSqr() > 0.001) {
+            player.setDeltaMovement(player.getDeltaMovement().add(
+                    away.normalize().scale(strength).add(0.0, 0.10, 0.0)));
         }
     }
 
@@ -566,6 +666,9 @@ public final class BossTrialManager {
         private boolean minionsSummoned;
         private int attackWindup;
         private int attackCooldown;
+        private int attackSequence;
+        private int activeAttack;
+        private Vec3 attackTarget = Vec3.ZERO;
         private final ServerBossEvent bossBar;
 
         private Trial(UUID owner, ServerLevel source, BlockPos sourcePos, String artefact,
