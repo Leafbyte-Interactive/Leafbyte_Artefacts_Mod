@@ -21,8 +21,7 @@
             {
               "type": "minecraft:skeleton",
               "weight": 25,
-              "minCount": 1,
-              "maxCount": 1
+              "count": 1
             }
           ]
         }
