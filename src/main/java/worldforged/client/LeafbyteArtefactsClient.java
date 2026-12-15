@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.Screen;\nimport net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;\nimport net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import worldforged.network.SuperExplosionPayload;
@@ -116,6 +116,22 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
 
         private static String key(KeyMapping mapping) {
             return mapping.getTranslatedKeyMessage().getString();
+        }
+
+        @Override
+        public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+            int panelWidth = Math.min(500, this.width - 28);
+            int panelHeight = Math.min(414, this.height - 24);
+            int left = (this.width - panelWidth) / 2;
+            int top = (this.height - panelHeight) / 2;
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT
+                    && click.x() >= left && click.x() <= left + panelWidth
+                    && click.y() >= top + panelHeight - 32 && click.y() <= top + panelHeight - 4) {
+                Minecraft client = Minecraft.getInstance();
+                client.gui.setScreen(new KeyBindsScreen(this, client.options));
+                return true;
+            }
+            return super.mouseClicked(click, doubled);
         }
 
         private void heading(GuiGraphicsExtractor graphics, String text, int x, int y) {
