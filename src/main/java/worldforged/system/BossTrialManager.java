@@ -352,7 +352,7 @@ public final class BossTrialManager {
         var accent = switch (artefact) {
             case "staff" -> Blocks.AMETHYST_BLOCK.defaultBlockState();
             case "crown" -> Blocks.SEA_LANTERN.defaultBlockState();
-            default -> Blocks.MAGMA_BLOCK.defaultBlockState();
+            default -> Blocks.POLISHED_BASALT.defaultBlockState();
         };
         for (int x = -half; x <= half; x++) {
             for (int z = -half; z <= half; z++) {
