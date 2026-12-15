@@ -42,11 +42,16 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(TrialCinematicPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     if (context.client().player == null) return;
-                    cinematicStartYaw = context.client().player.getYRot();
-                    cinematicStartPitch = context.client().player.getXRot();
+                    // Begin slightly off-axis, then sweep the camera onto the boss.
+                    // This makes the arrival cinematic visible even when the player was
+                    // already facing the arena's centre.
                     cinematicTargetYaw = payload.targetYaw();
                     cinematicTargetPitch = payload.targetPitch();
-                    cinematicPanTicks = 30;
+                    cinematicStartYaw = cinematicTargetYaw + 32.0F;
+                    cinematicStartPitch = Mth.clamp(cinematicTargetPitch + 9.0F, -80.0F, 80.0F);
+                    context.client().player.setYRot(cinematicStartYaw);
+                    context.client().player.setXRot(cinematicStartPitch);
+                    cinematicPanTicks = 45;
                     var layer = PlayerAnimationAccess.getPlayerAnimationLayer(
                             context.client().player, PLAYER_ANIMATION_LAYER);
                     if (layer instanceof PlayerAnimationController controller) {
@@ -72,7 +77,7 @@ public final class LeafbyteArtefactsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (cinematicPanTicks > 0 && client.player != null) {
-                float progress = (30 - cinematicPanTicks + 1) / 30.0F;
+                float progress = (45 - cinematicPanTicks + 1) / 45.0F;
                 client.player.setYRot(Mth.rotLerp(progress, cinematicStartYaw, cinematicTargetYaw));
                 client.player.setXRot(Mth.lerp(progress, cinematicStartPitch, cinematicTargetPitch));
                 cinematicPanTicks--;
