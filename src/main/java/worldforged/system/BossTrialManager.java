@@ -143,6 +143,9 @@ public final class BossTrialManager {
         if (trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.PedestalBlock) {
             worldforged.block.PedestalBlock.restoreDisplayedItem(trial.source, trial.sourcePos,
                     Identifier.fromNamespaceAndPath("worldforged", trial.artefact));
+        } else if (trial.artefact.equals("super_staff")
+                && trial.source.getBlockState(trial.sourcePos).getBlock() instanceof worldforged.block.FusionAltarBlock) {
+            worldforged.block.FusionAltarBlock.restoreAetheriumDisplay(trial.source, trial.sourcePos);
         }
     }
 
