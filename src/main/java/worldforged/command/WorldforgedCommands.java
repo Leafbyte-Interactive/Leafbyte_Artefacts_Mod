@@ -67,7 +67,7 @@ public final class WorldforgedCommands {
         int x = spawn.getX() + offsetX;
         int z = spawn.getZ() + offsetZ;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 1;
-        player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), player.getYRot(), player.getXRot());
+        player.teleportTo(level, x + 0.5, y, z + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
         player.sendSystemMessage(Component.literal("Teleported to the " + name + " landmark target."));
         return Command.SINGLE_SUCCESS;
     }
