@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import worldforged.block.FusionAltarBlock;
 import worldforged.item.ModItems;
+import worldforged.system.BossTrialManager;
 
 /** A server-driven fusion sequence visible to everyone nearby. */
 public final class AnvilFusionAnimation {
@@ -165,18 +166,13 @@ public final class AnvilFusionAnimation {
                 if (f.resultDisplay != null) f.resultDisplay.discard();
                 if (f.owner != null) {
                     ServerPlayer player = f.level.getServer().getPlayerList().getPlayer(f.owner);
-                    ItemStack reward = namedAetherium();
                     if (player != null) {
-                        if (!player.getInventory().add(reward)) {
-                            ItemEntity dropped = new ItemEntity(f.level, f.centre.x, f.centre.y + 1.0,
-                                    f.centre.z, reward);
-                            f.level.addFreshEntity(dropped);
-                        }
                         player.sendSystemMessage(Component.literal(
-                                "THE WORLDFORGING IS COMPLETE. Aetherium, the Worldforged, is yours."));
+                                "THE WORLDFORGING IS COMPLETE. The Forgemaster awaits."));
+                        BossTrialManager.begin(player, f.level, f.pos, "super_staff");
                     } else {
                         f.level.addFreshEntity(new ItemEntity(f.level, f.centre.x,
-                                f.centre.y + 1.0, f.centre.z, reward));
+                                f.centre.y + 1.0, f.centre.z, namedAetherium()));
                     }
                     if (f.level.getBlockState(f.pos).hasProperty(FusionAltarBlock.HAS_CROWN)) {
                         f.level.setBlock(f.pos, f.level.getBlockState(f.pos)
