@@ -310,17 +310,18 @@ public final class BossTrialManager {
         }
         if (trial.ticksActive < 50) return;
 
-        trial.activeAttack = trial.attackSequence++ % 3;
+        trial.activeAttack = trial.attackSequence++ % 4;
         trial.attackTarget = player.position();
         trial.attackWindup = switch (trial.artefact) {
-            case "staff" -> trial.activeAttack == 1 ? 42 : 28;
-            case "crown" -> trial.activeAttack == 2 ? 48 : 38;
-            default -> trial.activeAttack == 1 ? 52 : 43;
+            case "staff" -> trial.activeAttack == 1 ? 42 : (trial.activeAttack == 3 ? 34 : 28);
+            case "crown" -> trial.activeAttack == 2 ? 48 : (trial.activeAttack == 3 ? 52 : 38);
+            default -> trial.activeAttack == 1 ? 52 : (trial.activeAttack == 3 ? 58 : 43);
         };
+        boolean enraged = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) < 0.45F;
         trial.attackCooldown = switch (trial.artefact) {
-            case "staff" -> 82;
-            case "crown" -> 94;
-            default -> 105;
+            case "staff" -> enraged ? 58 : 82;
+            case "crown" -> enraged ? 66 : 94;
+            default -> enraged ? 72 : 105;
         };
 
         ServerLevel level = trial.arenaLevel;
@@ -334,11 +335,15 @@ public final class BossTrialManager {
                     ring(level, trial.attackTarget, 3.4, ParticleTypes.SOUL_FIRE_FLAME, 28);
                     level.sendParticles(ParticleTypes.REVERSE_PORTAL, trial.attackTarget.x,
                             trial.attackTarget.y + 0.1, trial.attackTarget.z, 45, 1.5, 0.2, 1.5, 0.03);
-                } else {
+                } else if (trial.activeAttack == 2) {
                     level.sendParticles(ParticleTypes.PORTAL, boss.getX(), boss.getY() + 1.0,
                             boss.getZ(), 90, 0.8, 1.0, 0.8, 0.12);
                     level.sendParticles(ParticleTypes.ENCHANT, trial.attackTarget.x,
                             trial.attackTarget.y + 1.0, trial.attackTarget.z, 35, 0.7, 0.8, 0.7, 0.08);
+                } else {
+                    ring(level, trial.attackTarget, 5.0, ParticleTypes.WITCH, 55);
+                    level.sendParticles(ParticleTypes.SOUL, trial.attackTarget.x,
+                            trial.attackTarget.y + 1.2, trial.attackTarget.z, 65, 1.0, 1.0, 1.0, 0.12);
                 }
                 level.playSound(null, boss.blockPosition(), SoundEvents.EVOKER_PREPARE_ATTACK,
                         SoundSource.HOSTILE, 1.2F, 0.7F + trial.activeAttack * 0.18F);
@@ -350,9 +355,13 @@ public final class BossTrialManager {
                     ring(level, trial.attackTarget, 2.8, ParticleTypes.END_ROD, 32);
                     level.sendParticles(ParticleTypes.FIREWORK, trial.attackTarget.x,
                             trial.attackTarget.y + 8.0, trial.attackTarget.z, 18, 0.8, 0.3, 0.8, 0.02);
-                } else {
+                } else if (trial.activeAttack == 2) {
                     line(level, boss.position().add(0, 1.2, 0), trial.attackTarget.add(0, 1.0, 0),
                             ParticleTypes.END_ROD, 22);
+                } else {
+                    ring(level, trial.attackTarget, 4.2, ParticleTypes.END_ROD, 64);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, trial.attackTarget.x,
+                            trial.attackTarget.y + 0.3, trial.attackTarget.z, 80, 1.8, 1.2, 1.8, 0.08);
                 }
                 level.playSound(null, boss.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
                         SoundSource.HOSTILE, 1.3F, 1.2F + trial.activeAttack * 0.12F);
@@ -366,10 +375,14 @@ public final class BossTrialManager {
                     line(level, boss.position(), trial.attackTarget, ParticleTypes.FLAME, 26);
                     line(level, boss.position().add(0, 0.1, 0), trial.attackTarget,
                             ParticleTypes.LAVA, 12);
-                } else {
+                } else if (trial.activeAttack == 2) {
                     ring(level, boss.position(), 8.0, ParticleTypes.LAVA, 48);
                     level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, boss.getX(),
                             boss.getY() + 1.0, boss.getZ(), 45, 1.2, 0.8, 1.2, 0.025);
+                } else {
+                    ring(level, trial.attackTarget, 4.0, ParticleTypes.FLAME, 70);
+                    level.sendParticles(ParticleTypes.LAVA, trial.attackTarget.x,
+                            trial.attackTarget.y + 5.0, trial.attackTarget.z, 30, 0.8, 1.2, 0.8, 0.04);
                 }
                 level.playSound(null, boss.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR,
                         SoundSource.HOSTILE, 1.5F, 0.48F + trial.activeAttack * 0.12F);
