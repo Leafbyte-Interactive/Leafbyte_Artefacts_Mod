@@ -18,6 +18,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import worldforged.network.TrialCinematicPayload;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -95,18 +98,37 @@ public final class BossTrialManager {
         trial.bossBar.setProgress(1.0F);
         ACTIVE.put(player.getUUID(), trial);
 
-        // The artefact is physically with its champion throughout the trial.
+        // Put the trial artefact in its proper visible equipment slot before the
+        // champion enters the arena. Preserve anything it displaces.
         ItemStack trialArtefact = new ItemStack(BuiltInRegistries.ITEM.getValue(
                 Identifier.fromNamespaceAndPath("worldforged",
                         artefact.equals("super_staff") ? "super_staff" : artefact)));
-        if (player.getMainHandItem().isEmpty()) {
+        if (artefact.equals("crown")) {
+            ItemStack oldHelmet = player.getItemBySlot(EquipmentSlot.HEAD).copy();
+            if (!oldHelmet.isEmpty()) {
+                if (!player.getInventory().add(oldHelmet.copy())) {
+                    player.drop(oldHelmet.copy(), true);
+                }
+            }
+            player.setItemSlot(EquipmentSlot.HEAD, trialArtefact);
+        } else {
+            ItemStack oldMainHand = player.getMainHandItem().copy();
+            if (!oldMainHand.isEmpty()) {
+                if (!player.getInventory().add(oldMainHand.copy())) {
+                    player.drop(oldMainHand.copy(), true);
+                }
+            }
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, trialArtefact);
-        } else if (player.getOffhandItem().isEmpty()) {
-            player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, trialArtefact);
-        } else if (!player.getInventory().add(trialArtefact)) {
-            trial.arenaLevel.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
-                    trial.arenaLevel, player.getX(), player.getY() + 0.5,
-                    player.getZ(), trialArtefact));
+        }
+
+        // The pickup/equipping animation plays at the pedestal before the trial
+        // begins. The short entrance grace period keeps the guardian from
+        // interrupting the animation with an immediate melee hit.
+        if (artefact.equals("staff") || artefact.equals("crown")) {
+            String pickupAnimation = artefact.equals("staff") ? "staff_pickup" : "crown_equip";
+            ServerPlayNetworking.send(player, new TrialCinematicPayload(
+                    player.getYRot(), player.getXRot(), pickupAnimation, 36,
+                    arena.getX() + 0.5, arena.getY() + 1.0, arena.getZ() + 0.5));
         }
 
         player.teleportTo(arenaLevel, arena.getX() + 0.5, arena.getY() + 1.0,
@@ -156,6 +178,20 @@ public final class BossTrialManager {
 
             if (player.isDeadOrDying()) {
                 fail(player, trial);
+                continue;
+            }
+
+            if (trial.entranceTicks > 0) {
+                trial.entranceTicks--;
+                if (trial.entranceTicks == 0) {
+                    trial.boss.setTarget(player);
+                    ServerLevel level = trial.arenaLevel;
+                    level.playSound(null, trial.arena, SoundEvents.WITHER_SPAWN,
+                            SoundSource.HOSTILE, 1.8F, 0.85F);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                            trial.boss.getX(), trial.boss.getY() + 1.0, trial.boss.getZ(),
+                            90, 1.2, 1.6, 1.2, 0.12);
+                }
                 continue;
             }
 
@@ -235,6 +271,13 @@ public final class BossTrialManager {
         trial.boss.discard();
         // Remove the trial copy on defeat, then return the display to its source.
         Identifier lostId = Identifier.fromNamespaceAndPath("worldforged", trial.artefact);
+        if (trial.artefact.equals("crown")
+                && BuiltInRegistries.ITEM.getKey(player.getItemBySlot(EquipmentSlot.HEAD).getItem()).equals(lostId)) {
+            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        } else if (!trial.artefact.equals("crown")
+                && BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).equals(lostId)) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(lostId)) {
@@ -335,7 +378,6 @@ public final class BossTrialManager {
         };
 
         ServerLevel level = trial.arenaLevel;
-        ((TrialBossEntity) boss).triggerAnim("combat", "attack");
         switch (trial.artefact) {
             case "staff" -> {
                 if (trial.activeAttack == 0) {
@@ -406,6 +448,29 @@ public final class BossTrialManager {
         ServerLevel level = trial.arenaLevel;
         Vec3 target = trial.attackTarget;
         Vec3 playerPos = player.position();
+        String attackAnimation = switch (trial.artefact) {
+            case "staff" -> switch (trial.activeAttack) {
+                case 0 -> "bolt";
+                case 1 -> "rune";
+                case 2 -> "rift";
+                default -> "detonation";
+            };
+            case "crown" -> switch (trial.activeAttack) {
+                case 0 -> "shockwave";
+                case 1 -> "starfall";
+                case 2 -> "lance";
+                default -> "judgement";
+            };
+            default -> switch (trial.activeAttack) {
+                case 0 -> "slam";
+                case 1 -> "fissure";
+                case 2 -> "pulse";
+                default -> "meteor";
+            };
+        };
+        if (boss instanceof TrialBossEntity geoBoss) {
+            geoBoss.triggerAnim("combat", attackAnimation);
+        }
         double targetDistance = playerPos.distanceTo(target);
         boolean enraged = boss.getHealth() / Math.max(1.0F, boss.getMaxHealth()) < 0.45F;
         float bonus = enraged ? 2.0F : 0.0F;
@@ -713,6 +778,7 @@ public final class BossTrialManager {
         private final float returnYaw;
         private final float returnPitch;
         private int ticksActive;
+        private int entranceTicks = 36;
         private boolean minionsSummoned;
         private int attackWindup;
         private int attackCooldown;
