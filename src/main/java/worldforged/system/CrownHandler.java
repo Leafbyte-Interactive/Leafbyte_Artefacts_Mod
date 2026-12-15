@@ -24,6 +24,7 @@ import worldforged.item.ModItems;
 public final class CrownHandler {
     private static final Set<UUID> LIGHTNING_SHIELD_ENABLED = new HashSet<>();
     private static final Map<UUID, Boolean> PREVIOUS_FLIGHT = new HashMap<>();
+    private static final Map<UUID, Boolean> PREVIOUS_INVULNERABLE = new HashMap<>();
     private static final Map<UUID, Long> NEXT_LIGHTNING_TICK = new HashMap<>();
     private static final EntityType<? extends LightningBolt> LIGHTNING_TYPE = findLightningType();
 
@@ -63,6 +64,15 @@ public final class CrownHandler {
 
             if (empowered && canReceiveEffects) {
                 PREVIOUS_FLIGHT.putIfAbsent(player.getUUID(), player.getAbilities().mayfly);
+                if (wieldingAetherion) {
+                    PREVIOUS_INVULNERABLE.putIfAbsent(player.getUUID(), player.getAbilities().invulnerable);
+                    if (!player.getAbilities().invulnerable) {
+                        player.getAbilities().invulnerable = true;
+                        player.onUpdateAbilities();
+                    }
+                } else {
+                    restoreInvulnerability(player);
+                }
                 if (!player.getAbilities().mayfly) {
                     player.getAbilities().mayfly = true;
                     player.onUpdateAbilities();
@@ -95,6 +105,7 @@ public final class CrownHandler {
                 }
             } else {
                 restoreFlight(player);
+                restoreInvulnerability(player);
             }
         }
     }
@@ -108,6 +119,15 @@ public final class CrownHandler {
             bolt.setPos(target.getX(), target.getY(), target.getZ());
             bolt.setCause(player);
             level.addFreshEntity(bolt);
+        }
+    }
+
+    private void restoreInvulnerability(ServerPlayer player) {
+        Boolean wasInvulnerable = PREVIOUS_INVULNERABLE.remove(player.getUUID());
+        if (wasInvulnerable != null && !player.isCreative() && !player.isSpectator()
+                && player.getAbilities().invulnerable != wasInvulnerable) {
+            player.getAbilities().invulnerable = wasInvulnerable;
+            player.onUpdateAbilities();
         }
     }
 
