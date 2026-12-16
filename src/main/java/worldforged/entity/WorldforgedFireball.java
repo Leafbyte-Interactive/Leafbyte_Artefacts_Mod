@@ -21,7 +21,6 @@ public final class WorldforgedFireball extends LargeFireball {
 
     @Override
     protected void onHit(HitResult hitResult) {
-        super.onHit(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.explode(this, this.getX(), this.getY(), this.getZ(),
                     this.terrainExplosionPower, false, Level.ExplosionInteraction.TNT);
