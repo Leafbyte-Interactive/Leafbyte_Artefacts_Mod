@@ -35,6 +35,7 @@ import worldforged.entity.ModEntities;
 import worldforged.entity.TrialBossEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -748,6 +749,16 @@ public final class BossTrialManager {
             for (int x = -15; x <= 15; x += 5) {
                 for (int z = -15; z <= 15; z += 5) {
                     level.setBlock(origin.offset(x, 12, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                }
+            }
+            // Invisible maximum-level light sources fill the gaps between the visible sconces.
+            // This keeps the Arcanist arena bright even when the ceiling and pillars cast shadows.
+            var invisibleLight = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15);
+            for (int x = -15; x <= 15; x += 5) {
+                for (int z = -15; z <= 15; z += 5) {
+                    for (int y : new int[]{2, 6, 10}) {
+                        level.setBlock(origin.offset(x, y, z), invisibleLight, 3);
+                    }
                 }
             }
             // Low-level light around the combat floor prevents deep shadows between pillars.
