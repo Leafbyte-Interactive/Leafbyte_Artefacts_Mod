@@ -33,7 +33,7 @@ public final class SuperStaffItem extends Item {
         Vec3 look = player.getLookAngle().normalize();
         Vec3 spawn = player.position().add(look.scale(1.9))
                 .add(0.0, player.getBbHeight() * 0.48, 0.0);
-        WorldforgedFireball fireball = new WorldforgedFireball(level, player, look.scale(1.8), 12);
+        WorldforgedFireball fireball = new WorldforgedFireball(level, player, look.scale(1.8), 16);
         fireball.setPos(spawn.x, spawn.y, spawn.z);
         level.addFreshEntity(fireball);
 
