@@ -9,12 +9,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import worldforged.system.StaffHandler;
+import worldforged.entity.WorldforgedFireball;
 
 public final class StaffItem extends Item {
     public StaffItem(Properties properties) {
@@ -31,7 +31,7 @@ public final class StaffItem extends Item {
             Vec3 look = player.getLookAngle().normalize();
             Vec3 spawn = player.position().add(look.scale(1.65))
                     .add(0.0, player.getBbHeight() * 0.48, 0.0);
-            LargeFireball fireball = new LargeFireball(level, player, look.scale(1.6), 3);
+            WorldforgedFireball fireball = new WorldforgedFireball(level, player, look.scale(1.6), 3);
             fireball.setPos(spawn.x, spawn.y, spawn.z);
             level.addFreshEntity(fireball);
 
