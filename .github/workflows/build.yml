@@ -48,6 +48,12 @@ jobs:
           MOD_JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
           test -n "$MOD_JAR"
           echo "MOD_JAR=$MOD_JAR" >> "$GITHUB_ENV"
+      - name: Verify landmark templates packaged
+        shell: bash
+        run: |
+          for structure in forge crown staff; do
+            jar tf "$MOD_JAR" | grep -Fx "data/worldforged/structure/$structure.nbt"
+          done
       - name: Upload mod JAR artifact
         uses: actions/upload-artifact@v4
         with:
