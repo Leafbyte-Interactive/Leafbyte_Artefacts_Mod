@@ -726,6 +726,24 @@ public final class BossTrialManager {
                 level.setBlock(origin.offset(x, 11, z), roomLight, 3);
             }
         }
+        // The Arcanist's chamber is deliberately brighter than the other
+        // sanctuaries: dense wall sconces and a broad ceiling-light grid keep
+        // the purple palette visible without flattening the room's atmosphere.
+        if (artefact.equals("staff")) {
+            for (int offset = -18; offset <= 18; offset += 3) {
+                for (int height : new int[]{2, 5, 8, 11}) {
+                    level.setBlock(origin.offset(offset, height, -18), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(offset, height, 18), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(-18, height, offset), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(18, height, offset), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                }
+            }
+            for (int x = -15; x <= 15; x += 5) {
+                for (int z = -15; z <= 15; z += 5) {
+                    level.setBlock(origin.offset(x, 11, z), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                }
+            }
+        }
         // Each sanctuary has its own floor plan and signature architecture.
         for (int x = -half + 2; x <= half - 2; x++) {
             for (int z = -half + 2; z <= half - 2; z++) {
