@@ -29,9 +29,9 @@ import java.util.Set;
 public final class WorldforgedSanctuary {
     private static final Logger LOGGER = LoggerFactory.getLogger("worldforged/landmarks");
     private static final int LANDMARK_DISTANCE = 2500;
-    private static final int SURFACE_SEARCH_RADIUS = 192;
-    private static final int SURFACE_SEARCH_STEP = 8;
-    private static final int TERRAIN_SAMPLE_STEP = 3;
+    private static final int SURFACE_SEARCH_RADIUS = 128;
+    private static final int SURFACE_SEARCH_STEP = 16;
+    private static final int TERRAIN_SAMPLE_STEP = 8;
     private static final int MAX_PREFERRED_TERRAIN_VARIATION = 5;
     private static final int FORGE_BIT = 1;
     private static final int CROWN_BIT = 2;
