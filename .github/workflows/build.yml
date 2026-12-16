@@ -32,7 +32,7 @@ jobs:
           import nbtlib
           from pathlib import Path
           for name in ("forge", "crown", "staff"):
-              path = Path("src/main/resources/data/worldforged/structures") / f"{name}.nbt"
+              path = Path("src/main/resources/data/worldforged/structure") / f"{name}.nbt"
               try:
                   root = nbtlib.load(path, gzipped=True)
                   print(f"STRUCTURE {name}: root={list(root.keys())}")
