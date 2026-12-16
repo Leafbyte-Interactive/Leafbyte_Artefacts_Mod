@@ -743,6 +743,20 @@ public final class BossTrialManager {
                     level.setBlock(origin.offset(x, 11, z), Blocks.GLOWSTONE.defaultBlockState(), 3);
                 }
             }
+            // Add a second, inset ceiling layer directly above the arena floor.
+            // The existing wall lights alone leave the centre of this large room dim.
+            for (int x = -15; x <= 15; x += 5) {
+                for (int z = -15; z <= 15; z += 5) {
+                    level.setBlock(origin.offset(x, 12, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                }
+            }
+            // Low-level light around the combat floor prevents deep shadows between pillars.
+            for (int offset = -15; offset <= 15; offset += 5) {
+                level.setBlock(origin.offset(offset, 2, -10), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                level.setBlock(origin.offset(offset, 2, 10), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                level.setBlock(origin.offset(-10, 2, offset), Blocks.GLOWSTONE.defaultBlockState(), 3);
+                level.setBlock(origin.offset(10, 2, offset), Blocks.GLOWSTONE.defaultBlockState(), 3);
+            }
         }
         // Each sanctuary has its own floor plan and signature architecture.
         for (int x = -half + 2; x <= half - 2; x++) {
